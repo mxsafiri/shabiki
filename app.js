@@ -114,7 +114,7 @@
   const STORE_KEY = "shabiki_v1";
   const defaultState = () => ({
     wallet: 5000, points: 0, cards: [], clubs: [], following: [], claimed: [],
-    lastFree: null, votes: {}, chatPts: 0, uid: 1, waitlist: false,
+    lastFree: null, votes: {}, chatPts: 0, uid: 1, waitlist: false, mints: {},
   });
   let state;
   try { state = { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; }
@@ -124,6 +124,7 @@
   state.cards.forEach(c => {
     if (!c.aid) c.aid = OLD_PID_TO_ART[c.pid] || "tz-twiga";
     delete c.pid; delete c.stats;
+    if (!c.claimedBy) { c.claimedBy = "you"; c.claimedOn = new Date().toISOString(); c.owners = 1; }
   });
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
 
@@ -207,14 +208,48 @@
   }
 
   // ---------- Card rendering ----------
-  function makeCard(aid, rarity) {
-    const r = RARITY[rarity];
-    return {
+  // ---------- Claim order ----------
+  // Every design + rarity has its own mint counter. Claim a card and you get the
+  // next number: the first three fans to claim are Founders, forever printed on the card.
+  const TIERS = [
+    { id: "founder", label: "Founder", max: 3,    mult: 10,   note: "First 3 to claim" },
+    { id: "top10",   label: "Top 10",  max: 10,   mult: 4,    note: "Claims #4–10" },
+    { id: "og",      label: "OG",      max: 100,  mult: 2,    note: "Claims #11–100" },
+    { id: "early",   label: "Early",   max: 1000, mult: 1.25, note: "Claims #101–1,000" },
+    { id: "fan",     label: "Fan",     max: Infinity, mult: 1, note: "After #1,000" },
+  ];
+  const tierOf = serial => TIERS.find(t => serial <= t.max);
+  const RARITY_PTS = { common: 10, rare: 40, epic: 150, legendary: 800 };
+  const fanScore = c => Math.round(RARITY_PTS[c.rarity] * tierOf(c.serial).mult);
+  const hash = str => [...str].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  // Demo: pretend other fans already claimed a few of each, so early numbers are still up for grabs
+  const START_CLAIMED = { common: [6, 60], rare: [1, 14], epic: [0, 5], legendary: [0, 1] };
+  function claimedSoFar(aid, rarity) {
+    const key = aid + ":" + rarity;
+    if (state.mints[key] == null) {
+      const [lo, hi] = START_CLAIMED[rarity];
+      state.mints[key] = lo + hash(key) % (hi - lo + 1);
+    }
+    return state.mints[key];
+  }
+  const DAY = 864e5;
+  function makeCard(aid, rarity, owner) {
+    const r = RARITY[rarity], key = aid + ":" + rarity;
+    let serial, claimedBy, claimedOn;
+    if (!owner) { // you claim it now: next number off the press
+      serial = Math.min(r.mint, claimedSoFar(aid, rarity) + 1);
+      state.mints[key] = serial;
+      claimedBy = "you"; claimedOn = new Date().toISOString();
+    } else {      // another fan's card, claimed earlier
+      serial = rand(1, Math.max(1, claimedSoFar(aid, rarity)));
+      claimedBy = owner; claimedOn = new Date(Date.now() - rand(1, 40) * DAY).toISOString();
+    }
+    const c = {
       uid: "c" + (state.uid++) + "-" + Date.now().toString(36),
-      aid, rarity,
-      serial: rand(1, r.mint),
-      value: Math.round(r.value * (0.8 + Math.random() * 0.6) / 50) * 50,
+      aid, rarity, serial, claimedBy, claimedOn, owners: owner ? rand(1, 3) : 1,
     };
+    c.value = Math.round(r.value * tierOf(serial).mult * (0.85 + Math.random() * 0.3) / 50) * 50;
+    return c;
   }
   const randomArtifact = () => pick(ARTIFACTS).id;
 
@@ -231,20 +266,37 @@
       <div class="grade"><small>${gradeSmall}</small><b>${gradeBig}</b></div></div>`;
 
   // Tradeable artifact: a perforated stamp of original artwork, sealed in a graded slab
+  const shortDate = iso => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  // Where a claim number sits in its edition, drawn as a ladder of tiers (log scale so early spots get room)
+  function claimLadder(serial, mint) {
+    const marks = [3, 10, 100, 1000].filter(m => m < mint);
+    const pos = n => Math.log10(n) / Math.log10(mint) * 100;
+    const segs = [0, ...marks.map(pos), 100];
+    const ids = TIERS.map(t => t.id);
+    return `<div class="ladder" aria-hidden="true">
+      ${segs.slice(0, -1).map((x, i) => `<i class="lt-${ids[i]}" style="left:${x}%;width:${segs[i + 1] - x}%"></i>`).join("")}
+      <b style="left:${Math.min(100, Math.max(0, pos(serial)))}%"></b>
+    </div>
+    <div class="ladder-ticks" aria-hidden="true"><span style="left:0">#1</span>${marks.map(m => `<span style="left:${pos(m)}%">${fmt(m)}</span>`).join("")}</div>`;
+  }
+
   function cardHTML(c, opts = {}) {
-    const a = artById[c.aid] || ARTIFACTS[0], r = RARITY[c.rarity];
-    const serial = `${String(c.serial).padStart(3, "0")}/${fmt(r.mint)}`;
+    const a = artById[c.aid] || ARTIFACTS[0], r = RARITY[c.rarity], t = tierOf(c.serial);
+    const no = String(c.serial).padStart(3, "0");
+    const serial = `${no}/${fmt(r.mint)}`;
     const label = slabLabel(c.serial, "Shabiki · Road to 2027", esc(a.title), `${r.label} · #${serial}`, c.rarity === "legendary" ? "GEM MT" : "MINT", GRADE[c.rarity]);
-    const flip = opts.noflip ? "" : `tabindex="0" role="button" aria-label="${esc(a.title)}, ${esc(a.nation)}, ${r.label} artifact. Press to flip."`;
-    return `<div class="card art r-${c.rarity}" data-uid="${c.uid}" style="--ink:${a.ink}" ${flip}>
+    const flip = opts.noflip ? "" : `tabindex="0" role="button" aria-label="${esc(a.title)}, ${esc(a.nation)}, ${r.label} artifact, claim number ${c.serial}, ${t.label}. Press to flip."`;
+    const by = c.claimedBy ? (c.claimedBy === "you" ? "You" : "@" + esc(c.claimedBy)) : "—";
+    const nation = a.nation.includes("·") ? "Pamoja" : a.nation;
+    return `<div class="card art r-${c.rarity} t-${t.id}" data-uid="${c.uid}" style="--ink:${a.ink}" ${flip}>
       <div class="card-inner">
         <div class="card-face card-front">
           ${label}
           <div class="cardbody"><div class="stamp">
             <div class="stamp-in">
               <div class="stamp-top"><span class="denom"><small>TZS</small>${fmt(DENOM[c.rarity])}</span><span class="series">Pamoja<br>Series</span></div>
-              <div class="stamp-art${a.img ? " has-img" : ""}">${a.img ? `<img src="${a.img}" alt="${esc(a.nation)} artwork: ${esc(a.title)}" loading="lazy">` : artSVG(a)}</div>
-              <div class="stamp-name">${esc(a.nation.includes("·") ? "Pamoja" : a.nation)}</div>
+              <div class="stamp-art${a.img ? " has-img" : ""}">${a.img ? `<img src="${a.img}" alt="${esc(a.nation)} artwork: ${esc(a.title)}" loading="lazy">` : artSVG(a)}${t.mult > 1 ? `<span class="claim-tag"><small>№</small>${no}<em>${t.label}</em></span>` : ""}</div>
+              <div class="stamp-name">${esc(nation)}</div>
               <div class="stamp-sub">${esc(a.title)}${a.host ? " · Host 2027" : ""}</div>
             </div>
             <div class="card-shine"></div>
@@ -252,18 +304,27 @@
         </div>
         <div class="card-face card-back">
           ${label}
-          <div class="cardbody"><div class="cb-in back-in">
-            <h4>${esc(a.title)}</h4>
-            <span class="bteam">${esc(a.nation)}${a.host ? " · 2027 host" : ""}</span>
-            <p class="lore">${esc(a.lore)}</p>
-            <div class="meta-rows">
-              <span><small>Rarity</small><b>${r.label}</b></span>
-              <span><small>Edition</small><b>#${serial}</b></span>
-              <span><small>Pool entries</small><b>${r.entries}</b></span>
+          <div class="cardbody"><div class="stamp"><div class="stamp-in cert">
+            <div class="cert-top"><span>Certificate of claim</span><span>${r.label}</span></div>
+            <div class="cert-no">
+              <span class="no"><small>№</small>${no}</span>
+              <span class="of">of ${fmt(r.mint)}<b class="tier-pill">${t.label}</b></span>
             </div>
-            <span class="card-value">≈ ${tzs(c.value)}</span>
-            <span class="serial">ORIGINAL ARTWORK · SHABIKI${c.staked ? " · STAKED" : ""}</span>
-          </div></div>
+            ${claimLadder(c.serial, r.mint)}
+            <div class="cert-rows">
+              <span><small>First claimed by</small><b>${by}</b></span>
+              <span><small>Claimed on</small><b>${c.claimedOn ? shortDate(c.claimedOn) : "—"}</b></span>
+              <span><small>Owners so far</small><b>${c.owners || 1}</b></span>
+              <span><small>Grade</small><b>${c.rarity === "legendary" ? "GEM MT" : "MINT"} ${GRADE[c.rarity]}</b></span>
+            </div>
+            <div class="cert-stats">
+              <span><small>Fan score</small><b>${fmt(fanScore(c))}</b></span>
+              <span><small>Pool entries</small><b>${r.entries}</b></span>
+              <span><small>Est. value</small><b>${fmt(c.value)}</b></span>
+            </div>
+            <p class="cert-lore">${esc(a.lore)}</p>
+            <div class="cert-foot"><span>${esc(nation)} · ${esc(a.title)}</span><span>${c.staked ? "Staked" : c.listed ? "Listed" : "Original art"}</span></div>
+          </div></div></div>
         </div>
       </div>
     </div>`;
@@ -468,7 +529,7 @@
     const best = cards[cards.length - 1].rarity;
     $("#pack-modal-title").textContent = best === "legendary" ? "🚨 LEGENDARY PULL! 🚨" : best === "epic" ? "Epic pull! 🔥" : "Nice pull!";
     $("#pack-stage").innerHTML = cards.map((c, i) =>
-      `<div class="reveal" style="animation-delay:${i * .25}s">${cardHTML(c)}<div class="reveal-label">${RARITY[c.rarity].label} · ≈ ${tzs(c.value)}</div></div>`).join("");
+      `<div class="reveal" style="animation-delay:${i * .25}s">${cardHTML(c)}<div class="reveal-label">${RARITY[c.rarity].label} · №${c.serial} · <b>${tierOf(c.serial).label}</b></div></div>`).join("");
     bindCardInteractions($("#pack-stage"));
     $("#pack-actions").innerHTML = `
       <a href="#collection" class="btn btn-ghost" data-close>View my binder</a>
@@ -478,6 +539,8 @@
       setTimeout(() => f.remove(), 1000);
       confetti(140);
     } else if (best === "epic") confetti(60);
+    const early = cards.filter(c => tierOf(c.serial).mult >= 4).sort((x, y) => x.serial - y.serial)[0];
+    if (early) setTimeout(() => toast(`<b>You're claimer №${early.serial}</b> of ${esc(artById[early.aid].title)}. ${tierOf(early.serial).label} status, printed on the card forever.`), 900);
     addPoints(50 * cards.length, `Opened ${cards.length} artifact${cards.length > 1 ? "s" : ""}`);
     refreshAll();
   }
@@ -550,7 +613,7 @@
   let offers = [];
   function makeOffer(wantRarity, giveRarity, forUid) {
     const fan = pick(FANS);
-    return { id: "o" + Math.random().toString(36).slice(2, 8), fan, want: wantRarity, give: makeCard(randomArtifact(), giveRarity), forUid };
+    return { id: "o" + Math.random().toString(36).slice(2, 8), fan, want: wantRarity, give: makeCard(randomArtifact(), giveRarity, fan.handle), forUid };
   }
   function genOffers() {
     offers = [];

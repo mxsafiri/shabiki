@@ -290,7 +290,7 @@ mark, .hl {
 
 /* holo frame */
 .cardbody {
-  flex: 1; border-radius: 2.6cqw; padding: 1.4cqw; background: var(--frame); background-size: 220% 220%;
+  flex: 1; min-height: 0; overflow: hidden; border-radius: 2.6cqw; padding: 1.4cqw; background: var(--frame); background-size: 220% 220%;
   position: relative;
 }
 .card.r-epic .cardbody, .card.r-legendary .cardbody { animation: holo 5s linear infinite; }
@@ -367,7 +367,8 @@ mark, .hl {
 .back-in .fact { font-size: 3.3cqw; opacity: .85; margin-top: auto; border-top: max(1px, .3cqw) dashed rgba(255,255,255,.3); padding-top: 2.4cqw; }
 .back-in .serial { font-size: 2.8cqw; font-weight: 800; letter-spacing: .1em; opacity: .7; }
 
-.card-wrap { display: flex; flex-direction: column; gap: 10px; }
+.card-wrap { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card-wrap > .card { width: 100%; }
 .card-wrap .card-actions { display: flex; gap: 6px; }
 .card-wrap .card-actions .btn { flex: 1; padding: 7px 10px; font-size: 12px; box-shadow: var(--shadow-pop); }
 
@@ -391,7 +392,7 @@ mark, .hl {
 .series { text-align: right; font-size: 2.4cqw; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .stamp-art { flex: 1; min-height: 0; border: max(1px, .4cqw) solid #141414; overflow: hidden; background: #e9dcc2; position: relative; }
 .stamp-art svg { width: 100%; height: 100%; display: block; }
-.stamp-art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.stamp-art img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
 .stamp-art.has-img::after { opacity: .35; }
 .stamp-art::after { /* printed-paper grain */
   content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .25;
@@ -443,7 +444,8 @@ mark, .hl {
 .section-dark .sub.light { color: #bdbdbd; }
 
 /* ---------- Collection ---------- */
-.collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px; min-height: 120px; }
+.collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 32px 26px; min-height: 120px; }
+@media (min-width: 1100px) { .collection { grid-template-columns: repeat(4, 1fr); } }
 .empty {
   grid-column: 1 / -1; border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 40px; text-align: center;
   background: var(--cream);
@@ -726,7 +728,7 @@ mark, .hl {
 @media (max-width: 560px) {
   .steps, .packs, .rewards { grid-template-columns: 1fr; }
   .pill-wallet { display: none; }
-  .collection { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .collection { grid-template-columns: minmax(0, 340px); justify-content: center; gap: 36px; }
   .card-name { font-size: 13px; }
   .memory-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .mem { font-size: 28px; }
@@ -742,3 +744,54 @@ mark, .hl {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- Claim order: № tag on the art, certificate on the back ---------- */
+.card { --tier: #9aa4ad; --tier-ink: #111; }
+.card.t-founder { --tier: linear-gradient(135deg, #fff3b0, #ffc400 45%, #ff9f1c); }
+.card.t-top10 { --tier: linear-gradient(135deg, #e9edf2, #aeb8c4 50%, #f6f8fa); }
+.card.t-og { --tier: #19c25a; }
+.card.t-early { --tier: #12c6ef; }
+.claim-tag {
+  position: absolute; right: 1.6cqw; top: 1.6cqw; z-index: 2; display: flex; align-items: baseline; gap: .6cqw;
+  background: var(--tier); color: var(--tier-ink); border: max(1px, .35cqw) solid #141414; border-radius: 1.2cqw;
+  padding: .6cqw 1.8cqw .7cqw; font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 75%; font-size: 5cqw; line-height: 1;
+  box-shadow: .6cqw .6cqw 0 #141414;
+}
+.claim-tag small { font-size: 3cqw; }
+.claim-tag em { font-style: normal; font-stretch: 100%; font-size: 2.3cqw; letter-spacing: .08em; text-transform: uppercase; margin-left: .6cqw; }
+.card.t-founder .claim-tag { animation: glint 3s ease-in-out infinite; }
+@keyframes glint { 50% { filter: brightness(1.18); } }
+
+.cert { gap: 2.2cqw; justify-content: space-between; }
+.cert-top { display: flex; justify-content: space-between; font-size: 2.5cqw; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; border-bottom: max(1px, .35cqw) solid #141414; padding-bottom: 1.4cqw; }
+.cert-no { display: flex; align-items: flex-end; justify-content: space-between; gap: 2cqw; }
+.cert-no .no { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 62%; font-size: 21cqw; line-height: .8; color: var(--ink); letter-spacing: -.02em; }
+.cert-no .no small { font-size: 8cqw; margin-right: .5cqw; }
+.cert-no .of { display: flex; flex-direction: column; align-items: flex-end; gap: 1.4cqw; font-size: 3cqw; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding-bottom: 1cqw; }
+.tier-pill { background: var(--tier); color: var(--tier-ink); border: max(1px, .35cqw) solid #141414; border-radius: 99px; padding: .6cqw 2.4cqw; font-size: 3cqw; letter-spacing: .08em; }
+.ladder { position: relative; height: 2.6cqw; border: max(1px, .35cqw) solid #141414; border-radius: 99px; overflow: visible; background: #e9dcc2; }
+.ladder i { position: absolute; top: 0; bottom: 0; }
+.ladder i:first-child { border-radius: 99px 0 0 99px; } .ladder i:last-of-type { border-radius: 0 99px 99px 0; }
+.ladder .lt-founder { background: #ffc400; } .ladder .lt-top10 { background: #b8c2cd; } .ladder .lt-og { background: #19c25a; }
+.ladder .lt-early { background: #12c6ef; } .ladder .lt-fan { background: #d7ccb6; }
+.ladder b { position: absolute; top: 50%; width: 4.2cqw; height: 4.2cqw; transform: translate(-50%, -50%); border-radius: 50%; background: #141414; border: max(1px, .6cqw) solid #fff; box-shadow: 0 0 0 max(1px, .3cqw) #141414; }
+.ladder-ticks { position: relative; height: 3cqw; font-size: 2.2cqw; font-weight: 700; opacity: .7; margin-top: -1cqw; }
+.ladder-ticks span { position: absolute; transform: translateX(-50%); }
+.ladder-ticks span:first-child { transform: none; }
+.cert-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4cqw 3cqw; border-top: max(1px, .3cqw) dashed #141414; padding-top: 2cqw; }
+.cert-rows span, .cert-stats span { display: flex; flex-direction: column; min-width: 0; }
+.cert-rows small, .cert-stats small { font-size: 2.2cqw; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .65; }
+.cert-rows b { font-size: 3.4cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cert-stats { display: grid; grid-template-columns: repeat(3, 1fr); background: #141414; color: #f3ead8; border-radius: 1.2cqw; padding: 1.8cqw 2.2cqw; gap: 2cqw; }
+.cert-stats b { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 75%; font-size: 5cqw; line-height: 1; }
+.cert-stats span:first-child b { color: #ffd400; }
+.cert-lore { font-size: 2.8cqw; line-height: 1.35; font-style: italic; opacity: .8; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cert-foot { display: flex; justify-content: space-between; gap: 2cqw; font-size: 2.3cqw; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; border-top: max(1px, .35cqw) solid #141414; padding-top: 1.4cqw; }
+.cert-foot span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* claim-order explainer above the binder */
+.tier-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 22px; }
+.tier-legend span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 12px 6px 6px; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.tier-legend b { font-family: var(--font-display); font-size: 11px; padding: 3px 9px; border-radius: 99px; color: #111; }
+.tier-legend .lg-founder b { background: linear-gradient(135deg, #fff3b0, #ffc400); } .tier-legend .lg-top10 b { background: #d5dce4; }
+.tier-legend .lg-og b { background: #19c25a; } .tier-legend .lg-early b { background: #12c6ef; } .tier-legend .lg-fan b { background: #d7ccb6; }
