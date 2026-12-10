@@ -67,21 +67,17 @@
 
   <main id="top">
     <!-- ============ HERO ============ -->
-    <section class="hero">
-      <div class="hero-mosaic" id="hero-mosaic" aria-hidden="true"></div>
-      <div class="hero-inner">
-        <div class="hero-brand">
-          <svg class="emblem-hero" role="img" aria-label="Shabiki emblem"><use href="#emblem"/></svg>
-          <p class="hero-kicker">Road to 2027 · Kenya · Tanzania · Uganda</p>
-          <h1 class="wordmark-xl">SHABIKI</h1>
-          <p class="hero-tag">Prove you're the realest fan.</p>
-          <a href="#how" class="hero-link">How it works ↓</a>
-          <button class="hero-replay" id="hero-replay" type="button" aria-label="Replay the intro animation">↻ Replay</button>
-        </div>
-        <aside class="hero-side" aria-label="Highlights">
-          <div class="side-card"><small>Pamoja Series</small><b>10 nations</b><span>Original artwork to collect</span></div>
-        </aside>
-        <div class="hero-grid" id="hero-grid" aria-label="Pamoja Series artifacts"></div>
+    <section class="hero hero-video">
+      <video class="hero-reel" id="hero-reel" autoplay muted loop playsinline preload="auto"
+        poster="assets/video/shabiki-hero-poster.jpg" aria-label="Shabiki intro: the Pamoja Series artifacts, claim order and prizes">
+        <source src="assets/video/shabiki-hero-720.mp4" type="video/mp4" media="(max-width: 900px)">
+        <source src="assets/video/shabiki-hero.mp4" type="video/mp4">
+      </video>
+      <div class="hero-overlay">
+        <h1 class="sr-only">Shabiki: prove you're the realest fan</h1>
+        <a href="#packs" class="btn btn-primary hero-cta">Claim free pack</a>
+        <a href="#how" class="hero-link">How it works ↓</a>
+        <button class="hero-pause" id="hero-pause" type="button" aria-pressed="false">❚❚ Pause</button>
       </div>
     </section>
 

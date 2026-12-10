@@ -408,29 +408,14 @@
 
   // ---------- Hero ----------
   function renderHero() {
-    // The Pamoja Series as a moving parade: two copies of the set so the loop is seamless
-    const cards = ARTIFACTS.map((a, i) => cardHTML({
-      uid: "hero-" + a.id, aid: a.id, rarity: a.special ? "legendary" : i % 4 === 1 ? "rare" : "common",
-      serial: [2, 7, 13, 5, 41, 9, 88, 3, 26, 1][i] || 50, value: RARITY.common.value,
-    }, { noflip: true }));
-    const set = (copy) => cards.map((html, i) =>
-      `<div class="hcard" style="--d:${(2.6 + i * .2).toFixed(2)}s"${copy ? ' aria-hidden="true"' : ""}>${html}</div>`).join("");
-    $("#hero-grid").innerHTML = `<div class="hero-track">${set(false)}${set(true)}</div>`;
-    // Wordmark letters rise one by one
-    const wm = $(".wordmark-xl");
-    if (wm && !wm.dataset.split) {
-      wm.dataset.split = "1"; wm.setAttribute("aria-label", wm.textContent.trim());
-      wm.innerHTML = [...wm.textContent.trim()].map((ch, i) => `<span aria-hidden="true" style="--i:${i}">${ch}</span>`).join("");
-    }
-    renderMosaic();
-    playIntro();
+    // The hero is a looping motion-graphics video; honour reduced motion and offer pause
+    const v = $("#hero-reel"); if (!v) return;
+    const btn = $("#hero-pause");
+    const set = playing => { btn.textContent = playing ? "❚❚ Pause" : "▶ Play"; btn.setAttribute("aria-pressed", String(!playing)); };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); set(false); }
+    btn.addEventListener("click", () => { if (v.paused) { v.play(); set(true); } else { v.pause(); set(false); } });
+    const p = v.play && v.autoplay ? v.play() : null; if (p && p.catch) p.catch(() => set(false));
   }
-  function playIntro() {
-    const hero = $(".hero"); if (!hero) return;
-    hero.classList.remove("play"); void hero.offsetWidth; // restart the CSS timeline
-    hero.classList.add("play");
-  }
-  document.addEventListener("click", e => { if (e.target.closest("#hero-replay")) playIntro(); });
   function renderMosaic() {
     const cols = ["#e4232b", "#ffd400", "#19c25a", "#12c6ef", "#1a1a1a", "#f28a1c", "#1f4fa8", "#19c25a"];
     let k = 0, paths = "";
@@ -446,6 +431,7 @@
     wheel(-40, 360, [[0, 130, 5], [130, 290, 8], [290, 450, 11], [450, 620, 14]]);
     const left = paths; paths = "";
     wheel(1260, 330, [[0, 110, 4], [110, 260, 7], [260, 420, 10], [420, 600, 13]]);
+    if (!$("#hero-mosaic")) return;
     $("#hero-mosaic").innerHTML = `<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><g stroke="#006b45" stroke-width="16" stroke-linejoin="round"><g class="wheel wheel-l">${left}</g><g class="wheel wheel-r">${paths}</g></g></svg>`;
   }
 
