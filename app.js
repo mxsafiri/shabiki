@@ -938,14 +938,15 @@
   function renderThreads() {
     $("#threads-list").innerHTML = THREADS.map((t, i) => {
       const v = state.votes[i] || 0;
-      return `<li class="thread">
+      const tm = TEAMS.find(x => x.name === t.club || x.short === t.club.toUpperCase());
+      return `<li class="thread${i === 0 ? " hot" : ""}">
         <div class="vote">
           <button data-vote="${i}" data-dir="1" class="${v === 1 ? "on" : ""}" aria-label="Upvote">▲</button>
           <span>${fmt(t.votes + v)}</span>
           <button data-vote="${i}" data-dir="-1" class="${v === -1 ? "on" : ""}" aria-label="Downvote">▼</button>
         </div>
         <div><h5>${esc(t.title)}</h5>
-          <div class="meta"><span>@${esc(t.by)}</span><span>${esc(t.club)}</span><span>💬 ${t.replies}</span><span>${t.time}</span></div>
+          <div class="meta"><span class="club-tag"${tm ? ` style="--c1:${tm.c1};--c2:${tm.c2}"` : ""}>${esc(t.club)}</span><span>@${esc(t.by)}</span><span>💬 ${t.replies}</span><span>${t.time}</span></div>
         </div>
       </li>`;
     }).join("");
@@ -1005,7 +1006,7 @@
         <span class="avatar" style="background:${f.color}">${place === 1 ? '<span class="crown">👑</span>' : ""}${esc(f.name[0])}</span>
         <b>${f.me ? "You!" : "@" + esc(f.handle)}</b>
         <span class="pts">${fmt(f.pts)} pts</span>
-        <div class="pod-block">${place}</div>
+        <div class="pod-block"><span class="pod-no">${place}</span><small>${["", "Super fan of the week", "Runner-up", "Third"][place]}</small></div>
       </div>`;
     }).join("");
     const rest = all.slice(3, 10);

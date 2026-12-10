@@ -1132,3 +1132,58 @@ mark, .hl {
 .reveal-label { display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-family: var(--font-display); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
 .reveal-label .rv-no { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 75%; font-size: 18px; letter-spacing: 0; }
 .reveal-label b { color: var(--yellow); }
+
+/* ---- Forum: fixture-list noticeboard ---- */
+.forum { background: var(--cream); border: 1.5px solid var(--ink); box-shadow: 0 5px 0 var(--ink); border-radius: 20px; }
+.forum h3, .chat h3 { font-size: 20px; text-transform: uppercase; letter-spacing: .01em; display: flex; align-items: center; gap: 10px; }
+.forum-head { border-bottom: 1.5px solid var(--ink); padding-bottom: 12px; }
+.threads { counter-reset: th; }
+.thread { grid-template-columns: 58px 1fr; background: #fff; border: 1.5px solid var(--ink); border-radius: 14px; padding: 10px 14px 10px 10px; position: relative; transition: transform .15s; }
+.thread:hover { transform: translateX(3px); }
+.thread.hot::after { content: "HOT"; position: absolute; top: -9px; right: 12px; font-family: var(--font-display); font-weight: 800; font-size: 10px; letter-spacing: .1em;
+  background: var(--red); color: #fff; padding: 3px 8px; border-radius: 4px; border: 1.5px solid var(--ink); transform: rotate(3deg); }
+.vote { background: var(--ink); color: var(--yellow); border-radius: 10px; padding: 4px 0; }
+.vote span { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 75%; font-size: 17px; line-height: 1.1; }
+.vote button { color: rgba(255,255,255,.55); font-size: 12px; padding: 2px 10px; }
+.vote button:hover { background: rgba(255,255,255,.1); color: #fff; }
+.vote button.on { color: var(--yellow); }
+.thread h5 { font-size: 15px; font-weight: 800; }
+.thread .meta { align-items: center; margin-top: 6px; }
+.club-tag { font-family: var(--font-display); font-weight: 700; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: #fff; padding: 3px 7px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--c1, #5d6661) 0 80%, var(--c2, #9aa4ad) 80%); border: 1px solid var(--ink); }
+
+/* ---- Chat: stadium scoreboard ---- */
+.chat { background: #0d1410; border: 1.5px solid var(--ink); box-shadow: 0 5px 0 var(--ink); border-radius: 20px; padding: 0; overflow: hidden; }
+.chat::before { content: ""; height: 10px; flex-shrink: 0; background: repeating-linear-gradient(-45deg, var(--yellow) 0 10px, #ffe766 10px 20px); border-bottom: 1.5px solid #000; }
+.chat-head { padding: 16px 20px 12px; margin: 0; border-bottom: 1px dashed rgba(255,255,255,.18);
+  background: repeating-conic-gradient(from 0deg at 100% 0%, rgba(255,255,255,.04) 0 4deg, transparent 4deg 8deg); }
+.live-pill { font-family: var(--font-display); font-weight: 800; font-size: 10px; letter-spacing: .12em; background: var(--red); color: #fff; padding: 4px 8px 4px 18px; border-radius: 4px; position: relative; }
+.live-pill::before { content: ""; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #fff; animation: hFade .8s ease-in-out infinite alternate; }
+.chat-log { padding: 14px 20px 10px; max-height: 360px; }
+.msg .bubble-msg { background: var(--cream); border: 1.5px solid #000; box-shadow: 0 2px 0 #000; border-radius: 14px 14px 14px 4px; }
+.msg .who { font-family: var(--font-display); font-size: 9px; letter-spacing: .08em; color: var(--pitch); }
+.msg.me .bubble-msg { background: var(--yellow); border-radius: 14px 14px 4px 14px; }
+.msg.me .who { color: var(--ink); }
+.chat-form { margin: 0 16px 16px; background: #fff; border: 1.5px solid #000; box-shadow: 0 3px 0 #000; }
+
+/* ---- Leaderboard: trophy plinths ---- */
+.pod .avatar { border: 3px solid var(--ink); box-shadow: 0 0 0 4px var(--medal, #fff); }
+.pod.p1 { --medal: #ffd400; } .pod.p2 { --medal: #c9d1d6; } .pod.p3 { --medal: #e09a5b; }
+.pod b { font-family: var(--font-display); font-size: 13px; }
+.pod .pts { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 75%; font-size: 15px; border: 1.5px solid var(--ink); }
+.pod-block { border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0; flex-direction: column; gap: 4px; align-content: center; position: relative; overflow: hidden; color: var(--ink);
+  background: repeating-conic-gradient(from 0deg at 50% 110%, rgba(255,255,255,.28) 0 6deg, transparent 6deg 12deg), var(--medal); }
+.pod.p1 .pod-block { background: repeating-conic-gradient(from 0deg at 50% 110%, rgba(255,255,255,.35) 0 6deg, transparent 6deg 12deg), linear-gradient(160deg, #ffe766, #ffb800); }
+.pod.p2 .pod-block { background: repeating-conic-gradient(from 0deg at 50% 110%, rgba(255,255,255,.4) 0 6deg, transparent 6deg 12deg), linear-gradient(160deg, #eef2f4, #a9b4bb); }
+.pod.p3 .pod-block { background: repeating-conic-gradient(from 0deg at 50% 110%, rgba(255,255,255,.3) 0 6deg, transparent 6deg 12deg), linear-gradient(160deg, #f3b884, #b8662c); }
+.pod-block::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 8px; background: repeating-linear-gradient(-45deg, rgba(0,0,0,.25) 0 6px, transparent 6px 12px); }
+.pod-no { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 62%; font-size: 64px; line-height: .85; text-shadow: 3px 3px 0 rgba(255,255,255,.5); }
+.pod-block small { font-family: var(--font-display); font-weight: 700; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; padding: 0 6px; text-align: center; }
+.lb-row { background: var(--cream); border: 1.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); }
+.lb-row .rank { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 62%; font-size: 30px; line-height: 1; }
+.lb-row .badge { font-family: var(--font-display); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; border: 1.5px solid currentColor; border-radius: 4px; transform: rotate(-2deg); }
+.lb-row .score { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 75%; font-size: 22px; }
+.lb-row.me { background: var(--yellow); color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.earn-guide span { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid var(--ink); border-radius: 8px; box-shadow: 0 2px 0 var(--ink); padding: 5px 12px 5px 5px; font-size: 13px; font-weight: 600; }
+.earn-guide b { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 75%; font-size: 15px; background: var(--ink); color: var(--yellow); border-radius: 5px; padding: 2px 7px; }
+.club-tag { background: var(--c1, #5d6661); box-shadow: inset 5px 0 0 var(--c2, #9aa4ad); padding-left: 10px; }
