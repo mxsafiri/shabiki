@@ -51,10 +51,11 @@
       <svg class="emblem-sm" aria-hidden="true"><use href="#emblem"/></svg><span class="wordmark">SHABIKI</span>
     </a>
     <nav class="nav-links" aria-label="Main">
+      <a href="#spend">Spend</a>
+      <a href="#partners">Partners</a>
       <a href="#packs">Packs</a>
       <a href="#collection">Collection</a>
       <a href="#watch">Player Watch</a>
-      <a href="#spend">Spend</a>
       <a href="#play">Play</a>
       <a href="#clubs">Fan Clubs</a>
       <a href="#leaderboard">Leaderboard</a>
@@ -88,6 +89,127 @@
     <div class="ticker" aria-label="Live activity">
       <div class="ticker-track" id="ticker-track"></div>
     </div>
+
+    <!-- ============ SPEND ============ -->
+    <section id="spend" class="section section-teal">
+      <div class="section-head">
+        <span class="eyebrow light">Super Fan perks · Spend in real life</span>
+        <h2>Spend your <span class="hl hl-dark">fandom</span></h2>
+        <p class="sub light">Super fans spend for real. Your artifacts earn Fan Credit every week, and you spend it on sport, leisure and food at local partners: matchdays, pitches, gyms, restaurants, cruises and hotels.</p>
+      </div>
+
+      <ol class="money-flow" aria-label="How Fan Credit works">
+        <li><b>01</b><span>Pay from TZS 500</span><small>M-Pesa · Tigo Pesa · Airtel Money</small></li>
+        <li><b>02</b><span>Claim your artifact</span><small>Numbered in claim order</small></li>
+        <li><b>03</b><span>Earn Fan Credit weekly</span><small>Rarer cards and earlier numbers earn more</small></li>
+        <li><b>04</b><span>Spend at local partners</span><small>The partner is paid straight to mobile money</small></li>
+      </ol>
+
+      <div class="pool credit">
+        <div class="pool-main">
+          <span class="pool-label">Your Fan Credit · <span id="credit-week">this week</span></span>
+          <div class="pool-amount"><span id="credit-amount">0</span> <small>FC</small></div>
+          <div class="pool-bar"><span id="credit-bar"></span></div>
+          <div class="pool-meta">
+            <span>New partner offers in <b id="pool-countdown">--</b></span>
+            <span>Cards earning this week: <b id="credit-active">0 / 0</b></span>
+          </div>
+        </div>
+        <div class="pool-side">
+          <span class="pool-side-label">Credit per card, every week</span>
+          <div class="entry-chips">
+            <span class="r-common"><b>200</b>Common</span><span class="r-rare"><b>800</b>Rare</span>
+            <span class="r-epic"><b>3K</b>Epic</span><span class="r-legendary"><b>12K</b>Legendary</span>
+          </div>
+          <p class="credit-note">Early claim numbers earn more: Founder ×2 · Top 10 ×1.5 · OG ×1.25. Your cards stay yours and stay tradeable.</p>
+          <button class="btn btn-primary" id="collect-credit">Collect this week's credit</button>
+        </div>
+      </div>
+
+      <div class="offers-head">
+        <h3>This week's partner offers</h3>
+        <div class="filters small" id="offer-filters">
+          <button class="chip on" data-cat="all">All</button><button class="chip" data-cat="sport">Sport</button>
+          <button class="chip" data-cat="leisure">Leisure</button><button class="chip" data-cat="food">Food &amp; drink</button><button class="chip" data-cat="stay">Stays</button>
+        </div>
+        <a class="btn btn-small btn-ghost" href="#advertise">Own a business? List your offer</a>
+      </div>
+      <div class="rewards offers" id="rewards-grid"></div>
+    </section>
+
+    <!-- ============ PARTNERS ============ -->
+    <section id="partners" class="section section-cream">
+      <div class="section-head">
+        <span class="eyebrow">Partner spotlight</span>
+        <h2>Where super fans <span class="hl">go out</span></h2>
+        <p class="sub">Local businesses that back the fans. Follow them for new offers, and chase this week's sponsored prize.</p>
+      </div>
+
+      <div class="spotlight">
+        <div class="spot-art">
+          <img src="assets/artifacts/tz-twiga.jpg" alt="" loading="lazy" />
+          <span class="spot-tag">Sponsored · Prize of the week</span>
+        </div>
+        <div class="spot-body">
+          <span class="spot-partner">Coral Bay Hotel · Zanzibar <em>sample partner</em></span>
+          <h3>2-night staycation for two</h3>
+          <p>Ocean room, breakfast and a sunset dhow cruise. It goes to the fan who finishes the week at <b>#1 on the Super Fan leaderboard</b>. Earned, not drawn.</p>
+          <div class="spot-race" id="spot-race"></div>
+          <div class="spot-actions">
+            <a href="#leaderboard" class="btn btn-primary">See the race</a>
+            <button class="btn btn-ghost" data-follow-biz="coral">+ Follow Coral Bay</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="biz-head">
+        <h3>Local partners</h3>
+        <div class="filters small" id="biz-cities">
+          <button class="chip on" data-city="all">All cities</button><button class="chip" data-city="Dar es Salaam">Dar es Salaam</button>
+          <button class="chip" data-city="Zanzibar">Zanzibar</button><button class="chip" data-city="Arusha">Arusha</button><button class="chip" data-city="Mwanza">Mwanza</button>
+        </div>
+      </div>
+      <div class="biz-grid" id="biz-grid"></div>
+
+      <div class="advertise" id="advertise">
+        <div class="adv-copy">
+          <span class="eyebrow">For businesses</span>
+          <h2>Get in front of the <span class="hl">fans</span></h2>
+          <p class="sub">Shabiki fans are out on matchdays and weekends, with Fan Credit to spend. Put your hotel, restaurant, pitch or shop where they look, and see exactly what it brings in.</p>
+          <ul class="placements">
+            <li><b>Offer card</b><span>Your deal in Spend your fandom, filtered by city and category</span></li>
+            <li><b>Spotlight</b><span>The big banner at the top of this section for a week</span></li>
+            <li><b>Prize sponsor</b><span>Your staycation, dinner or experience as the Super Fan prize, named on the leaderboard and in the intro video</span></li>
+            <li><b>Matchday chat</b><span>A pinned "brought to you by" message in the live chat on derby day</span></li>
+            <li><b>Pack sponsor</b><span>"Opened with Coral Bay" on the pack wrapper and reveal screen</span></li>
+          </ul>
+        </div>
+        <div class="adv-side">
+          <div class="dash">
+            <div class="dash-top"><span>Partner dashboard</span><em>Example</em></div>
+            <div class="dash-kpis">
+              <span><b>48,200</b><small>Offer views</small></span>
+              <span><b>3,140</b><small>Follows</small></span>
+              <span><b>612</b><small>Redemptions</small></span>
+              <span><b>TZS 4.1M</b><small>Paid to you</small></span>
+            </div>
+            <div class="dash-bars" aria-hidden="true">
+              <i style="--h:35%"></i><i style="--h:42%"></i><i style="--h:38%"></i><i style="--h:55%"></i><i style="--h:48%"></i><i style="--h:90%"></i><i style="--h:72%"></i>
+            </div>
+            <div class="dash-days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+            <p class="dash-note">Saturday spike: derby day. Redemptions are paid to your mobile money.</p>
+          </div>
+          <form class="biz-form" id="biz-form">
+            <input type="text" placeholder="Business name" required aria-label="Business name" />
+            <select required aria-label="Business type">
+              <option value="">Type of business</option><option>Hotel or stay</option><option>Restaurant or café</option><option>Sports: pitch, gym, shop</option><option>Leisure or activity</option><option>Other</option>
+            </select>
+            <input type="tel" placeholder="Phone number" required pattern="[0-9+ ]{9,15}" aria-label="Phone number" />
+            <button type="submit" class="btn btn-primary">Become a partner</button>
+          </form>
+        </div>
+      </div>
+    </section>
 
     <!-- ============ HOW IT WORKS ============ -->
     <section id="how" class="section">
@@ -182,53 +304,6 @@
       <div class="watch-grid" id="watch-grid"></div>
     </section>
 
-    <!-- ============ SPEND ============ -->
-    <section id="spend" class="section section-teal">
-      <div class="section-head">
-        <span class="eyebrow light">Super Fan perks · Spend in real life</span>
-        <h2>Spend your <span class="hl hl-dark">fandom</span></h2>
-        <p class="sub light">Super fans spend for real. Your artifacts earn Fan Credit every week, and you spend it on sport, leisure and food at local partners: matchdays, pitches, gyms, restaurants, cruises and hotels.</p>
-      </div>
-
-      <ol class="money-flow" aria-label="How Fan Credit works">
-        <li><b>01</b><span>Pay from TZS 500</span><small>M-Pesa · Tigo Pesa · Airtel Money</small></li>
-        <li><b>02</b><span>Claim your artifact</span><small>Numbered in claim order</small></li>
-        <li><b>03</b><span>Earn Fan Credit weekly</span><small>Rarer cards and earlier numbers earn more</small></li>
-        <li><b>04</b><span>Spend at local partners</span><small>The partner is paid straight to mobile money</small></li>
-      </ol>
-
-      <div class="pool credit">
-        <div class="pool-main">
-          <span class="pool-label">Your Fan Credit · <span id="credit-week">this week</span></span>
-          <div class="pool-amount"><span id="credit-amount">0</span> <small>FC</small></div>
-          <div class="pool-bar"><span id="credit-bar"></span></div>
-          <div class="pool-meta">
-            <span>New partner offers in <b id="pool-countdown">--</b></span>
-            <span>Cards earning this week: <b id="credit-active">0 / 0</b></span>
-          </div>
-        </div>
-        <div class="pool-side">
-          <span class="pool-side-label">Credit per card, every week</span>
-          <div class="entry-chips">
-            <span class="r-common"><b>200</b>Common</span><span class="r-rare"><b>800</b>Rare</span>
-            <span class="r-epic"><b>3K</b>Epic</span><span class="r-legendary"><b>12K</b>Legendary</span>
-          </div>
-          <p class="credit-note">Early claim numbers earn more: Founder ×2 · Top 10 ×1.5 · OG ×1.25. Your cards stay yours and stay tradeable.</p>
-          <button class="btn btn-primary" id="collect-credit">Collect this week's credit</button>
-        </div>
-      </div>
-
-      <div class="offers-head">
-        <h3>This week's partner offers</h3>
-        <div class="filters small" id="offer-filters">
-          <button class="chip on" data-cat="all">All</button><button class="chip" data-cat="sport">Sport</button>
-          <button class="chip" data-cat="leisure">Leisure</button><button class="chip" data-cat="food">Food &amp; drink</button><button class="chip" data-cat="stay">Stays</button>
-        </div>
-        <button class="btn btn-small btn-ghost" id="list-business">Own a business? List your offer</button>
-      </div>
-      <div class="rewards offers" id="rewards-grid"></div>
-    </section>
-
     <!-- ============ PLAY ============ -->
     <section id="play" class="section section-cream">
       <div class="section-head">
@@ -284,7 +359,7 @@
       <div class="section-head">
         <span class="eyebrow">Super fan of the week</span>
         <h2>The <span class="hl">leaderboard</span></h2>
-        <p class="sub">Resets in <b id="lb-countdown">--</b>. The top fan wins a signed jersey and VIP matchday.</p>
+        <p class="sub">Resets in <b id="lb-countdown">--</b>. This week's #1 Super Fan takes home a 2-night Zanzibar staycation, sponsored by Coral Bay Hotel.</p>
       </div>
       <div class="podium" id="podium"></div>
       <ol class="lb-list" id="lb-list"></ol>

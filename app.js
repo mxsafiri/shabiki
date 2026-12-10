@@ -739,7 +739,6 @@
     confetti(40);
     refreshAll();
   });
-  $("#list-business").addEventListener("click", () => toast("🏪 Partner sign-ups open at launch. Hotels, restaurants and shops can put offers in front of fans every week."));
 
   let offerCat = "all";
   $("#offer-filters").addEventListener("click", e => {
@@ -782,6 +781,56 @@
     toast(`🎟️ <b>${esc(o.title)}</b> at ${esc(o.partner)}. Code <b>${state.vouchers[o.id]}</b> (demo)`);
     refreshAll();
   });
+
+  // ---------- Partners: spotlight, directory, advertise ----------
+  const BUSINESSES = [
+    { id: "coral", name: "Coral Bay Hotel", kind: "Hotel", city: "Zanzibar", bg: "#ffd400", offer: "30% off a weekend stay", fans: 4210 },
+    { id: "kili", name: "Kilimanjaro Grill", kind: "Restaurant", city: "Arusha", bg: "#e4232b", offer: "Nyama choma for two", fans: 2380 },
+    { id: "turf", name: "Mnazi Mmoja Turf", kind: "5-a-side pitch", city: "Dar es Salaam", bg: "#0f9a45", offer: "1 hour pitch hire", fans: 1960 },
+    { id: "kits", name: "Kariakoo Kits", kind: "Sports shop", city: "Dar es Salaam", bg: "#12c6ef", offer: "25% off a home jersey", fans: 3120 },
+    { id: "dhow", name: "Dhow Tours", kind: "Activity", city: "Zanzibar", bg: "#1f4fa8", offer: "Sunset dhow cruise", fans: 1480 },
+    { id: "mama", name: "Mama Zuri Café", kind: "Café", city: "Mwanza", bg: "#f28a1c", offer: "Chai & mandazi on matchday", fans: 890 },
+    { id: "fit", name: "Arusha Fit Club", kind: "Gym", city: "Arusha", bg: "#5d6661", offer: "1-week gym pass", fans: 760 },
+    { id: "stadium", name: "Stadium Pass", kind: "Matchday", city: "Dar es Salaam", bg: "#19c25a", offer: "Derby ticket + fan bus", fans: 5340 },
+  ];
+  let bizCity = "all";
+  state.bizFollows = state.bizFollows || [];
+  function renderPartners() {
+    $("#biz-grid").innerHTML = BUSINESSES.filter(b => bizCity === "all" || b.city === bizCity).map(b => {
+      const on = state.bizFollows.includes(b.id);
+      const mono = b.name.split(" ").map(w => w[0]).join("").slice(0, 2);
+      return `<article class="biz" style="--bc:${b.bg}">
+        <div class="biz-top"><span class="biz-mono">${esc(mono)}</span><span class="biz-kind">${esc(b.kind)} · ${esc(b.city)}</span></div>
+        <h4>${esc(b.name)}</h4>
+        <p class="biz-offer"><small>This week</small>${esc(b.offer)}</p>
+        <div class="biz-foot"><span><b>${fmt(b.fans + (on ? 1 : 0))}</b> fans follow</span>
+          <button class="btn btn-small ${on ? "joined" : "btn-dark"}" data-follow-biz="${b.id}">${on ? "✓ Following" : "+ Follow"}</button></div>
+      </article>`;
+    }).join("");
+    const coral = $('.spot-actions [data-follow-biz="coral"]');
+    if (coral) coral.textContent = state.bizFollows.includes("coral") ? "✓ Following Coral Bay" : "+ Follow Coral Bay";
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-follow-biz]"); if (!b) return;
+    const id = b.dataset.followBiz, biz = BUSINESSES.find(x => x.id === id);
+    if (state.bizFollows.includes(id)) state.bizFollows = state.bizFollows.filter(x => x !== id);
+    else { state.bizFollows.push(id); addPoints(5, `Following ${biz.name}`); }
+    save(); renderPartners();
+  });
+  $("#biz-cities").addEventListener("click", e => {
+    const b = e.target.closest("[data-city]"); if (!b) return;
+    bizCity = b.dataset.city; $$("#biz-cities .chip").forEach(x => x.classList.toggle("on", x === b)); renderPartners();
+  });
+  $("#biz-form").addEventListener("submit", e => {
+    e.preventDefault();
+    e.currentTarget.innerHTML = `<p class="biz-thanks">🏪 Asante! Our partner team will call you to set up your first offer. (Demo: nothing was sent.)</p>`;
+  });
+  function renderSpotRace() {
+    const me = { handle: "you", pts: state.points, me: true };
+    const all = [...FANS, me].sort((a, b) => b.pts - a.pts).slice(0, 3);
+    const top = all[0].pts || 1;
+    $("#spot-race").innerHTML = all.map((f, i) => `<div class="race-row${f.me ? " me" : ""}"><span class="race-pos">${i + 1}</span><span class="race-name">${f.me ? "You" : "@" + esc(f.handle)}</span><i><em style="width:${Math.max(4, f.pts / top * 100)}%"></em></i><b>${fmt(f.pts)}</b></div>`).join("");
+  }
 
   // ---------- Games ----------
   let gameTimer = null;
@@ -1085,7 +1134,7 @@
 
   // ---------- Boot ----------
   function refreshAll() {
-    renderHud(); renderPacks(); renderCollection(); renderTrades(); renderPool(); renderRewards(); renderLeaderboard();
+    renderHud(); renderPacks(); renderCollection(); renderTrades(); renderPool(); renderRewards(); renderLeaderboard(); renderSpotRace(); renderPartners();
   }
   renderHero();
   renderTicker();
