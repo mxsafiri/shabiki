@@ -148,13 +148,12 @@ mark, .hl {
 .hero-grid .card:hover { transform: translateY(-6px) rotate(-1deg); }
 @media (max-width: 960px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "side" "cards"; }
-  .hero-side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero-side { grid-template-columns: 1fr; }
   .hero-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
   .hero-grid .card { flex: 0 0 150px; scroll-snap-align: start; }
 }
 @media (max-width: 560px) {
-  .hero-side { grid-template-columns: 1fr 1fr; }
-  .hero-side .side-card:last-child { display: none; }
+  .hero-side { grid-template-columns: 1fr; }
   .side-card b { font-size: 24px; }
   .pill-cta { flex-direction: column; border-radius: 22px; padding: 14px; gap: 10px; }
   .pill-text { text-align: center; }
