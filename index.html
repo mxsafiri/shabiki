@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shabiki — Prove you're a real super fan</title>
   <meta name="claude:search" content="Interactive landing page for a gamified African football super fan app. Visitors follow real players on sample stat cards, rip open packs of original stamp-style artwork artifacts, trade them, claim prize rewards, play quizzes and puzzles, join fan clubs and climb a weekly leaderboard. Bright mint, teal and cream design with bold speech-bubble chips." />
-  <meta name="description" content="Collect, trade and win with Shabiki. Collect Road to 2027 fan artifacts from TZS 500, follow Africa's top players, play quizzes, join fan clubs and become Super Fan of the Week." />
+  <meta name="description" content="Collect, trade and spend with Shabiki. Collect Road to 2027 fan artifacts from TZS 500, follow Africa's top players, play quizzes, join fan clubs and become Super Fan of the Week." />
   <meta name="theme-color" content="#006b45" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -54,7 +54,7 @@
       <a href="#packs">Packs</a>
       <a href="#collection">Collection</a>
       <a href="#watch">Player Watch</a>
-      <a href="#win">Win</a>
+      <a href="#spend">Spend</a>
       <a href="#play">Play</a>
       <a href="#clubs">Fan Clubs</a>
       <a href="#leaderboard">Leaderboard</a>
@@ -116,9 +116,9 @@
         </article>
         <article class="step s-orange">
           <span class="step-num">04</span>
-          <h3>Win</h3>
-          <p>Claim your cards against cash-backed prize pools and brand rewards: jerseys, tickets, hotels.</p>
-          <div class="step-art">🏆</div>
+          <h3>Spend</h3>
+          <p>Your cards earn Fan Credit every week. Spend it at partner hotels, restaurants, shops and matchdays.</p>
+          <div class="step-art">🛍️</div>
         </article>
       </div>
     </section>
@@ -182,35 +182,51 @@
       <div class="watch-grid" id="watch-grid"></div>
     </section>
 
-    <!-- ============ WIN ============ -->
-    <section id="win" class="section section-teal">
+    <!-- ============ SPEND ============ -->
+    <section id="spend" class="section section-teal">
       <div class="section-head">
-        <span class="eyebrow light">Real rewards</span>
-        <h2>Cash in your <span class="hl hl-dark">fandom</span></h2>
-        <p class="sub light">Use your artifacts to enter cash-backed prize pools or claim gifts from partner brands.</p>
+        <span class="eyebrow light">Super Fan perks · Spend in real life</span>
+        <h2>Spend your <span class="hl hl-dark">fandom</span></h2>
+        <p class="sub light">Super fans spend for real. Your artifacts earn Fan Credit every week, and you spend it on sport, leisure and food at local partners: matchdays, pitches, gyms, restaurants, cruises and hotels.</p>
       </div>
 
-      <div class="pool">
+      <ol class="money-flow" aria-label="How Fan Credit works">
+        <li><b>01</b><span>Pay from TZS 500</span><small>M-Pesa · Tigo Pesa · Airtel Money</small></li>
+        <li><b>02</b><span>Claim your artifact</span><small>Numbered in claim order</small></li>
+        <li><b>03</b><span>Earn Fan Credit weekly</span><small>Rarer cards and earlier numbers earn more</small></li>
+        <li><b>04</b><span>Spend at local partners</span><small>The partner is paid straight to mobile money</small></li>
+      </ol>
+
+      <div class="pool credit">
         <div class="pool-main">
-          <span class="pool-label">Weekly cash pool · Draw №12</span>
-          <div class="pool-amount">TZS <span id="pool-amount">25,000,000</span></div>
-          <div class="pool-bar"><span id="pool-bar-fill"></span></div>
+          <span class="pool-label">Your Fan Credit · <span id="credit-week">this week</span></span>
+          <div class="pool-amount"><span id="credit-amount">0</span> <small>FC</small></div>
+          <div class="pool-bar"><span id="credit-bar"></span></div>
           <div class="pool-meta">
-            <span>Draw in <b id="pool-countdown">--</b></span>
-            <span>Your entries: <b id="pool-entries">0</b></span>
+            <span>New partner offers in <b id="pool-countdown">--</b></span>
+            <span>Cards earning this week: <b id="credit-active">0 / 0</b></span>
           </div>
         </div>
         <div class="pool-side">
-          <span class="pool-side-label">Entries per artifact staked</span>
+          <span class="pool-side-label">Credit per card, every week</span>
           <div class="entry-chips">
-            <span class="r-common"><b>1</b>Common</span><span class="r-rare"><b>3</b>Rare</span>
-            <span class="r-epic"><b>8</b>Epic</span><span class="r-legendary"><b>25</b>Legendary</span>
+            <span class="r-common"><b>200</b>Common</span><span class="r-rare"><b>800</b>Rare</span>
+            <span class="r-epic"><b>3K</b>Epic</span><span class="r-legendary"><b>12K</b>Legendary</span>
           </div>
-          <button class="btn btn-primary" id="enter-pool">Stake my artifacts</button>
+          <p class="credit-note">Early claim numbers earn more: Founder ×2 · Top 10 ×1.5 · OG ×1.25. Your cards stay yours and stay tradeable.</p>
+          <button class="btn btn-primary" id="collect-credit">Collect this week's credit</button>
         </div>
       </div>
 
-      <div class="rewards" id="rewards-grid"></div>
+      <div class="offers-head">
+        <h3>This week's partner offers</h3>
+        <div class="filters small" id="offer-filters">
+          <button class="chip on" data-cat="all">All</button><button class="chip" data-cat="sport">Sport</button>
+          <button class="chip" data-cat="leisure">Leisure</button><button class="chip" data-cat="food">Food &amp; drink</button><button class="chip" data-cat="stay">Stays</button>
+        </div>
+        <button class="btn btn-small btn-ghost" id="list-business">Own a business? List your offer</button>
+      </div>
+      <div class="rewards offers" id="rewards-grid"></div>
     </section>
 
     <!-- ============ PLAY ============ -->
@@ -305,7 +321,7 @@
     <span class="logo"><svg class="emblem-sm" aria-hidden="true"><use href="#emblem"/></svg><span class="wordmark">SHABIKI</span></span>
     <p>Made for the fans of East Africa. Player Watch cards are samples, not for sale. Stats from Wikipedia; photos credited on each card.</p>
     <p class="fine">Shabiki is not affiliated with or endorsed by any player, club, league, federation or CAF. Artifacts are original artwork.</p>
-    <p class="fine">Prize pools and brand rewards are shown for illustration. Final terms will be published at launch.</p>
+    <p class="fine">Fan Credit is a loyalty perk funded by partner businesses. It isn't cash, can't be withdrawn or bought, and involves no draws or chance. Partners and offers shown are samples.</p>
   </footer>
 
   <!-- ============ PACK MODAL ============ -->

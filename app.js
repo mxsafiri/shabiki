@@ -20,10 +20,10 @@
 
   const RARITIES = ["common", "rare", "epic", "legendary"];
   const RARITY = {
-    common:    { label: "Common",    mint: 10000, value: 300,   entries: 1,  stat: [45, 70] },
-    rare:      { label: "Rare",      mint: 2000,  value: 1500,  entries: 3,  stat: [60, 82] },
-    epic:      { label: "Epic",      mint: 500,   value: 6000,  entries: 8,  stat: [72, 90] },
-    legendary: { label: "Legendary", mint: 100,   value: 40000, entries: 25, stat: [85, 99] },
+    common:    { label: "Common",    mint: 10000, value: 300,   credit: 200,   stat: [45, 70] },
+    rare:      { label: "Rare",      mint: 2000,  value: 1500,  credit: 800,   stat: [60, 82] },
+    epic:      { label: "Epic",      mint: 500,   value: 6000,  credit: 3000,  stat: [72, 90] },
+    legendary: { label: "Legendary", mint: 100,   value: 40000, credit: 12000, stat: [85, 99] },
   };
   const RARITY_COLOR = { common: "#9aa4ad", rare: "#2f8cff", epic: "#a24bff", legendary: "#ffb800" };
 
@@ -34,15 +34,17 @@
     { id: "legend", art: "sn-lion",  name: "Legend",     price: 5000, cards: 5, odds: [30, 40, 22, 8], bg: "linear-gradient(160deg,#ffd400,#e4232b)", badge: "Epic+ guaranteed", guarantee: "epic" },
   ];
 
-  const REWARDS = [
-    { id: "tickets", icon: '<path d="M8 20h48v8a6 6 0 0 0 0 12v8H8v-8a6 6 0 0 0 0-12z"/><path d="M40 20v28" stroke-dasharray="3 4"/><path d="M16 30h16M16 38h12"/>', title: "2× Matchday Tickets", brand: "Partner · Stadium Pass", emoji: "🎟️", bg: "#19c25a",
-      req: "Own 5 artifacts", check: s => [s.cards.length, 5] },
-    { id: "jersey", icon: '<path d="M22 10l-14 8 6 12 6-3v27h24V27l6 3 6-12-14-8c-2 5-6 8-10 8s-8-3-10-8z"/><path d="M28 30h8"/>', title: "Official Home Jersey", brand: "Partner · Kit Supplier", emoji: "👕", bg: "#e4232b",
-      req: "Own 3 Rare or better", check: s => [s.cards.filter(c => c.rarity !== "common").length, 3] },
-    { id: "data", icon: '<path d="M12 52V42M24 52V34M36 52V26M48 52V16"/><path d="M8 56h48"/>', title: "10GB Data Bundle", brand: "Partner · Mobile Network", emoji: "📶", bg: "#12c6ef",
-      req: "Collect all 3 host nations: Kenya, Tanzania, Uganda", check: s => [HOSTS.filter(h => s.cards.some(c => c.aid === h)).length, 3] },
-    { id: "hotel", icon: '<path d="M32 54V26"/><path d="M32 26c-4-8-14-10-20-6 8 0 14 2 20 6zM32 26c4-8 14-10 20-6-8 0-14 2-20 6zM32 26c-8-2-14 4-14 12 4-6 8-10 14-12zM32 26c8-2 14 4 14 12-4-6-8-10-14-12z"/><path d="M10 56c8-5 36-5 44 0"/>', title: "Zanzibar Hotel Weekend", brand: "Partner · Beach Resort", emoji: "🏝️", bg: "#ffd400",
-      req: "Own 1 Legendary artifact", check: s => [s.cards.filter(c => c.rarity === "legendary").length, 1] },
+  // Partner offers: businesses fund these perks and advertise to fans. Fan Credit is not cash.
+  const OFFERS = [
+    { id: "o0", icon: '<path d="M32 54V26"/><path d="M32 26c-4-8-14-10-20-6 8 0 14 2 20 6zM32 26c4-8 14-10 20-6-8 0-14 2-20 6zM32 26c-8-2-14 4-14 12 4-6 8-10 14-12zM32 26c8-2 14 4 14 12-4-6-8-10-14-12z"/><path d="M10 56c8-5 36-5 44 0"/>', partner: "Coral Bay Hotel", cat: "stay", kind: "Hotel · Zanzibar", title: "30% off a weekend stay", cost: 25000, bg: "#ffd400", featured: true },
+    { id: "o1", icon: '<path d="M8 20h48v8a6 6 0 0 0 0 12v8H8v-8a6 6 0 0 0 0-12z"/><path d="M40 20v28" stroke-dasharray="3 4"/><path d="M16 30h16M16 38h12"/>', partner: "Stadium Pass", cat: "sport", kind: "Matchday · Dar es Salaam", title: "Derby ticket + fan bus", cost: 10000, bg: "#19c25a" },
+    { id: "o2", icon: '<path d="M10 30h44a22 22 0 0 1-44 0z"/><path d="M20 52l-4 6M44 52l4 6"/><path d="M22 22c0-4 4-4 4-8M32 22c0-4 4-4 4-8M42 22c0-4 4-4 4-8"/>', partner: "Kilimanjaro Grill", cat: "food", kind: "Restaurant · Arusha", title: "Nyama choma for two", cost: 6000, bg: "#e4232b" },
+    { id: "o3", icon: '<path d="M22 10l-14 8 6 12 6-3v27h24V27l6 3 6-12-14-8c-2 5-6 8-10 8s-8-3-10-8z"/><path d="M28 30h8"/>', partner: "Kariakoo Kits", cat: "sport", kind: "Sports shop · Dar es Salaam", title: "25% off a home jersey", cost: 8000, bg: "#12c6ef" },
+    { id: "o4", icon: '<path d="M12 26h34v14a14 14 0 0 1-14 14h-6a14 14 0 0 1-14-14z"/><path d="M46 30h4a6 6 0 0 1 0 12h-5"/><path d="M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8"/>', partner: "Mama Zuri Café", cat: "food", kind: "Café · Mwanza", title: "Chai & mandazi on matchday", cost: 1000, bg: "#f28a1c" },
+    { id: "o6", icon: '<path d="M8 40h48l-6 12H14z"/><path d="M30 40V10l18 26H30"/><path d="M30 16L16 36h14"/>', partner: "Dhow Tours", cat: "leisure", kind: "Activity · Zanzibar", title: "Sunset dhow cruise for two", cost: 12000, bg: "#1f4fa8" },
+    { id: "o7", icon: '<circle cx="32" cy="32" r="22"/><path d="M32 22l9 6-3 11H26l-3-11z"/><path d="M32 10v12M41 28l12-4M38 39l7 10M26 39l-7 10M23 28l-12-4"/>', partner: "Mnazi Mmoja Turf", cat: "sport", kind: "5-a-side · Dar es Salaam", title: "1 hour pitch hire for your crew", cost: 5000, bg: "#0f9a45" },
+    { id: "o8", icon: '<path d="M8 32h48"/><path d="M14 22v20M20 18v28M44 18v28M50 22v20"/>', partner: "Arusha Fit Club", cat: "sport", kind: "Gym · Arusha", title: "1-week gym pass", cost: 3000, bg: "#5d6661" },
+    { id: "o5", icon: '<path d="M12 52V42M24 52V34M36 52V26M48 52V16"/><path d="M8 56h48"/>', partner: "Partner network", cat: "leisure", kind: "Mobile · Tanzania", title: "10GB data bundle", cost: 0, bg: "#a24bff", needs: "hosts", req: "Free when you own Kenya, Tanzania and Uganda" },
   ];
 
   const FANS = [
@@ -101,11 +103,11 @@
     ["rehema", "Quiz today was tough, got 4/5"],
     ["tumaini", "Super fan of the week is MINE this time 👑"],
     ["omari_ultra", "Simba nguvu moja 🦁🔴"],
-    ["grace_l", "How do I claim the jersey reward?"],
-    ["hassan_r", "@grace_l own 3 rares and hit claim 👕"],
+    ["grace_l", "How do I get the jersey discount?"],
+    ["hassan_r", "@grace_l collect your weekly credit then redeem at Kariakoo Kits 👕"],
     ["marywanjiru", "Yanga daima 💚💛"],
     ["pnyerere", "Ref needs glasses 😂"],
-    ["neema_fc", "Pool is at 25M this week, let's goooo 💰"],
+    ["neema_fc", "Coral Bay has 30% off this week, used my Fan Credit 🏝️"],
   ];
 
   const AVATAR_COLORS = ["#ffd6ec", "#c9f5df", "#ffe07a", "#cfe8ff", "#ffd0b0", "#e2c6ff"];
@@ -113,11 +115,11 @@
   // ---------- State ----------
   const STORE_KEY = "shabiki_v1";
   const defaultState = () => ({
-    wallet: 5000, points: 0, cards: [], clubs: [], following: [], claimed: [],
+    wallet: 5000, points: 0, cards: [], clubs: [], following: [], claimed: [], credit: 0, vouchers: {},
     lastFree: null, votes: {}, chatPts: 0, uid: 1, waitlist: false, mints: {},
   });
   let state;
-  try { state = { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; }
+  try { state = { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; state.cards.forEach(c => delete c.staked); state.vouchers = state.vouchers || {}; }
   catch { state = defaultState(); }
   // Migrate cards saved before artifacts replaced player cards
   const OLD_PID_TO_ART = { p10: "ng-eagle", p11: "sn-lion", p12: "ma-lion", p13: "ci-tembo", p14: "eg-ahram" };
@@ -319,11 +321,11 @@
             </div>
             <div class="cert-stats">
               <span><small>Fan score</small><b>${fmt(fanScore(c))}</b></span>
-              <span><small>Pool entries</small><b>${r.entries}</b></span>
+              <span><small>Weekly credit</small><b>${fmt(cardCredit(c))} FC</b></span>
               <span><small>Est. value</small><b>${fmt(c.value)}</b></span>
             </div>
             <p class="cert-lore">${esc(a.lore)}</p>
-            <div class="cert-foot"><span>${esc(nation)} · ${esc(a.title)}</span><span>${c.staked ? "Staked" : c.listed ? "Listed" : "Original art"}</span></div>
+            <div class="cert-foot"><span>${esc(nation)} · ${esc(a.title)}</span><span>${c.listed ? "Listed" : "Original art"}</span></div>
           </div></div></div>
         </div>
       </div>
@@ -427,7 +429,7 @@
   // Two intro reels to compare: the player reel (default) and the nations reel
   const REELS = {
     players: { src: "assets/video/mashabiki-players", label: "Mashabiki intro: players, their numbers and the cards fans collect" },
-    nations: { src: "assets/video/shabiki-hero", label: "Shabiki intro: the Pamoja Series artifacts, claim order and prizes" },
+    nations: { src: "assets/video/shabiki-hero", label: "Shabiki intro: the Pamoja Series artifacts, claim order and partner perks" },
   };
   function renderHero() {
     const v = $("#hero-reel"); if (!v) return;
@@ -473,10 +475,10 @@
     const verbs = [
       (f, p, r) => `<b>@${f}</b> pulled <span class="r" style="background:${RARITY_COLOR[r]}">${RARITY[r].label.toUpperCase()}</span> ${p}`,
       (f, p) => `<b>@${f}</b> traded for ${p}`,
-      (f) => `<b>@${f}</b> claimed 2× Matchday Tickets 🎟️`,
+      (f) => `<b>@${f}</b> redeemed a matchday ticket with Fan Credit 🎟️`,
       (f) => `<b>@${f}</b> scored 5/5 on the daily quiz 🧠`,
       (f) => `<b>@${f}</b> completed the 2027 hosts set: Kenya, Tanzania, Uganda`,
-      (f) => `<b>@${f}</b> won ${tzs(pick([25000, 50000, 120000]))} from the cash pool 💰`,
+      (f) => `<b>@${f}</b> spent ${fmt(pick([1000, 6000, 25000]))} FC at ${pick(["Kilimanjaro Grill", "Coral Bay Hotel", "Kariakoo Kits", "Mama Zuri Café"])} 🛍️`,
     ];
     for (let i = 0; i < 12; i++) {
       const f = pick(FANS).handle, p = pick(ARTIFACTS).title, r = pick(["rare", "epic", "legendary"]);
@@ -583,7 +585,7 @@
     bindCardInteractions($("#pack-stage"));
     $("#pack-actions").innerHTML = `
       <a href="#collection" class="btn btn-ghost" data-close>View my binder</a>
-      <a href="#win" class="btn btn-primary" data-close>Claim rewards</a>`;
+      <a href="#spend" class="btn btn-primary" data-close>Collect Fan Credit</a>`;
     if (best === "legendary") {
       const f = document.createElement("div"); f.className = "legend-flash"; document.body.appendChild(f);
       setTimeout(() => f.remove(), 1000);
@@ -621,7 +623,7 @@
     if (!cards.length) { grid.innerHTML = `<div class="empty"><p>No ${filter} artifacts yet. Keep ripping!</p></div>`; return; }
     grid.innerHTML = cards.map(c => `<div class="card-wrap">${cardHTML(c)}
       <div class="card-actions">
-        <button class="btn btn-ghost" data-list="${c.uid}" ${c.staked || c.listed ? "disabled" : ""}>${c.staked ? "Staked" : c.listed ? "Listed" : "Sell"}</button>
+        <button class="btn btn-ghost" data-list="${c.uid}" ${c.listed ? "disabled" : ""}>${c.listed ? "Listed" : "Sell"}</button>
         <button class="btn btn-ghost" data-chat="${c.uid}">Chat</button>
       </div></div>`).join("");
     bindCardInteractions(grid);
@@ -675,9 +677,9 @@
     }
   }
   function tradeableFor(o) {
-    if (o.forUid) return state.cards.find(c => c.uid === o.forUid && !c.staked);
+    if (o.forUid) return state.cards.find(c => c.uid === o.forUid);
     // prefer a duplicate player, else any non-staked card of that rarity
-    const pool = state.cards.filter(c => c.rarity === o.want && !c.staked);
+    const pool = state.cards.filter(c => c.rarity === o.want);
     const counts = {}; state.cards.forEach(c => counts[c.aid] = (counts[c.aid] || 0) + 1);
     return pool.sort((a, b) => counts[b.aid] - counts[a.aid])[0];
   }
@@ -713,56 +715,72 @@
   });
   $("#refresh-trades").addEventListener("click", () => { genOffers(); renderTrades(); });
 
-  // ---------- Win: pool + rewards ----------
-  let poolAmount = 25000000;
-  function stakedEntries() { return state.cards.filter(c => c.staked).reduce((s, c) => s + RARITY[c.rarity].entries, 0); }
+  // ---------- Spend: Fan Credit + partner offers ----------
+  const weekKey = () => nextSunday().toISOString().slice(0, 10);
+  const CREDIT_MULT = { founder: 2, top10: 1.5, og: 1.25, early: 1, fan: 1 };
+  const cardCredit = c => Math.round(RARITY[c.rarity].credit * CREDIT_MULT[tierOf(c.serial).id]);
+  const pendingCards = () => state.cards.filter(c => c.creditWeek !== weekKey());
   function renderPool() {
-    $("#pool-amount").textContent = fmt(poolAmount);
-    $("#pool-entries").textContent = fmt(stakedEntries());
-    const unstaked = state.cards.filter(c => !c.staked).length;
-    const btn = $("#enter-pool");
-    btn.disabled = unstaked === 0;
-    btn.textContent = unstaked ? `Stake ${unstaked} artifact${unstaked > 1 ? "s" : ""}` : (state.cards.length ? "All artifacts staked ✓" : "Collect artifacts to enter");
+    const pend = pendingCards(), gain = pend.reduce((s, c) => s + cardCredit(c), 0);
+    $("#credit-amount").textContent = fmt(state.credit);
+    $("#credit-week").textContent = "week ending " + shortDate(nextSunday().toISOString());
+    $("#credit-active").textContent = `${state.cards.length - pend.length} / ${state.cards.length}`;
+    $("#credit-bar").style.width = (state.cards.length ? (state.cards.length - pend.length) / state.cards.length * 100 : 0) + "%";
+    const btn = $("#collect-credit");
+    btn.disabled = !pend.length;
+    btn.textContent = pend.length ? `Collect +${fmt(gain)} FC from ${pend.length} card${pend.length > 1 ? "s" : ""}` : (state.cards.length ? "Collected ✓ · back next week" : "Collect cards to earn credit");
   }
-  $("#enter-pool").addEventListener("click", () => {
-    const toStake = state.cards.filter(c => !c.staked);
-    if (!toStake.length) return;
-    const gained = toStake.reduce((s, c) => s + RARITY[c.rarity].entries, 0);
-    toStake.forEach(c => { c.staked = true; c.listed = false; });
-    save();
-    addPoints(10 * toStake.length, `${gained} pool entries`);
+  $("#collect-credit").addEventListener("click", () => {
+    const pend = pendingCards(); if (!pend.length) return;
+    const gain = pend.reduce((s, c) => s + cardCredit(c), 0), wk = weekKey();
+    pend.forEach(c => { c.creditWeek = wk; });
+    state.credit += gain; save();
+    addPoints(5 * pend.length, `+${fmt(gain)} Fan Credit`);
     confetti(40);
     refreshAll();
   });
+  $("#list-business").addEventListener("click", () => toast("🏪 Partner sign-ups open at launch. Hotels, restaurants and shops can put offers in front of fans every week."));
 
+  let offerCat = "all";
+  $("#offer-filters").addEventListener("click", e => {
+    const b = e.target.closest("[data-cat]"); if (!b) return;
+    offerCat = b.dataset.cat; $$("#offer-filters .chip").forEach(x => x.classList.toggle("on", x === b)); renderRewards();
+  });
+  const hasHosts = () => HOSTS.every(h => state.cards.some(c => c.aid === h));
   function renderRewards() {
-    $("#rewards-grid").innerHTML = REWARDS.map(r => {
-      const [have, need] = r.check(state);
-      const done = state.claimed.includes(r.id);
-      const ready = have >= need;
-      return `<article class="reward ${done ? "claimed" : ""}">
-        <div class="reward-art" style="--rc:${r.bg}">
-          <svg viewBox="0 0 64 64" aria-hidden="true">${r.icon}</svg>
-          <span class="reward-tag">${esc(r.brand.replace("Partner · ", ""))}</span>
+    $("#rewards-grid").innerHTML = OFFERS.filter(o => offerCat === "all" || o.cat === offerCat).map(o => {
+      const code = state.vouchers[o.id];
+      const ok = o.needs ? hasHosts() : state.credit >= o.cost;
+      const have = o.needs ? HOSTS.filter(h => state.cards.some(c => c.aid === h)).length : Math.min(state.credit, o.cost);
+      const need = o.needs ? 3 : o.cost;
+      return `<article class="reward offer ${code ? "claimed" : ""} ${o.featured ? "featured" : ""}">
+        <div class="reward-art" style="--rc:${o.bg}">
+          <svg viewBox="0 0 64 64" aria-hidden="true">${o.icon}</svg>
+          <span class="reward-tag">${esc(o.kind)}</span>
+          ${o.featured ? '<span class="feat-tag">Partner of the week</span>' : ""}
         </div>
         <div class="reward-body">
-          <span class="brand">Partner reward</span>
-          <h4>${esc(r.title)}</h4>
-          <span class="req">${esc(r.req)}</span>
-          <div class="pips" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${Math.min(have, need)}">${Array.from({ length: need }, (_, i) => `<i class="${i < have ? "on" : ""}"></i>`).join("")}<b>${Math.min(have, need)}/${need}</b></div>
-        <button class="btn ${ready && !done ? "btn-primary" : "btn-ghost"}" data-claim="${r.id}" ${ready && !done ? "" : "disabled"}>${done ? "Claimed ✓" : ready ? "Claim reward" : "Keep collecting"}</button>
+          <span class="brand">${esc(o.partner)} · sample partner</span>
+          <h4>${esc(o.title)}</h4>
+          <span class="offer-cost">${o.cost ? `<b>${fmt(o.cost)}</b> FC` : `<b>FREE</b>`}<small>${o.needs ? esc(o.req) : ""}</small></span>
+          <div class="credit-meter" aria-hidden="true"><i style="width:${Math.min(100, have / need * 100)}%"></i></div>
+          ${code ? `<div class="voucher"><small>Show at the counter</small><b>${code}</b></div>` : ""}
+          <button class="btn ${ok && !code ? "btn-primary" : "btn-ghost"}" data-claim="${o.id}" ${ok && !code ? "" : "disabled"}>${code ? "Redeemed ✓" : ok ? "Redeem" : o.needs ? "Collect the 3 hosts" : `Need ${fmt(o.cost - state.credit)} more FC`}</button>
         </div>
       </article>`;
     }).join("");
   }
   $("#rewards-grid").addEventListener("click", e => {
     const b = e.target.closest("[data-claim]"); if (!b) return;
-    const r = REWARDS.find(x => x.id === b.dataset.claim);
-    state.claimed.push(r.id); save();
-    confetti(120);
-    addPoints(100, `Claimed ${r.title}`);
-    toast(`🎉 <b>${esc(r.title)}</b> claimed! (demo: we'll notify you at launch)`);
-    renderRewards();
+    const o = OFFERS.find(x => x.id === b.dataset.claim);
+    if (state.vouchers[o.id] || (o.needs ? !hasHosts() : state.credit < o.cost)) return;
+    state.credit -= o.cost;
+    state.vouchers[o.id] = "SHB-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + String(rand(10, 99));
+    save();
+    confetti(80);
+    addPoints(50, `Redeemed at ${o.partner}`);
+    toast(`🎟️ <b>${esc(o.title)}</b> at ${esc(o.partner)}. Code <b>${state.vouchers[o.id]}</b> (demo)`);
+    refreshAll();
   });
 
   // ---------- Games ----------
@@ -1050,15 +1068,10 @@
     const ms = nextSunday() - Date.now();
     const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
     const str = `${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
-    $("#pool-countdown").textContent = str;
+    const pc = $("#pool-countdown"); if (pc) pc.textContent = str;
     $("#lb-countdown").textContent = str;
   }
   setInterval(tick, 1000); tick();
-  setInterval(() => {
-    poolAmount += rand(500, 4500);
-    $("#pool-amount").textContent = fmt(poolAmount);
-    $("#pool-bar-fill").style.width = Math.min(96, 62 + (poolAmount - 25000000) / 40000) + "%";
-  }, 2500);
 
   // ---------- Waitlist ----------
   $("#waitlist-form").addEventListener("submit", e => {

@@ -3,7 +3,7 @@
 Interactive landing page for **Shabiki**, the gamified home for proving you're a real super fan.
 
 Fans claim baseball-card style **artifacts**, collect and trade them, and cash them in against
-real **cash prize pools** and **brand rewards** (jerseys, match tickets, hotel stays). Packs start at **TZS 500**.
+**Fan Credit** that super fans spend at local partners (matchdays, pitches, gyms, restaurants, cruises, hotels). Packs start at **TZS 500**.
 
 ## What's on the page
 
@@ -13,7 +13,7 @@ real **cash prize pools** and **brand rewards** (jerseys, match tickets, hotel s
 | Packs | Free daily, Starter (TZS 500), Pro (TZS 2,000) and Legend (TZS 5,000) packs with drop odds, plus a rip-open animation |
 | Collection | Binder with rarity filters, 3D tilt, flip-to-stats cards and listing for trade |
 | Trade floor | Accept swap offers from other fans; listed cards get offers |
-| Win | Weekly cash pool with countdown (stake artifacts for entries) and brand rewards that unlock as you collect |
+| Spend | Cards earn Fan Credit every week (rarer cards and earlier claim numbers earn more). Spend it on partner offers by category; each redemption gives a voucher code. No draws or chance. |
 | Play | Timed daily quiz, word scramble and memory match, all earning points |
 | Fan clubs | Join clubs, follow players, vote on forum threads and chat live |
 | Leaderboard | Super Fan of the Week podium that updates with your points |
@@ -71,4 +71,5 @@ Drop the repo into Vercel, Netlify or GitHub Pages as a static site.
 - Backend for accounts, inventory and an anti-fraud ledger for artifacts
 - Mobile-money checkout (M-Pesa, Tigo Pesa, Airtel Money)
 - Real-time chat and forums (e.g. WebSockets)
-- Partner brand dashboard for reward pools
+- Partner dashboard: list offers, scan voucher codes, get paid out to mobile money
+- PSP integration (collections for packs, disbursements to partners on redemption)
