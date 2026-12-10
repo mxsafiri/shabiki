@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shabiki — Prove you're a real super fan</title>
+  <meta name="description" content="Collect, trade and win with Shabiki. Claim baseball-card style fan artifacts from TZS 500, play quizzes, join fan clubs and become Super Fan of the Week." />
+  <meta name="theme-color" content="#3DDC97" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <a href="#top" class="logo" aria-label="Shabiki home">
+      <span class="logo-bubble">shabiki</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#packs">Packs</a>
+      <a href="#collection">Collection</a>
+      <a href="#win">Win</a>
+      <a href="#play">Play</a>
+      <a href="#clubs">Fan Clubs</a>
+      <a href="#leaderboard">Leaderboard</a>
+    </nav>
+    <div class="nav-hud">
+      <span class="pill pill-wallet" title="Demo wallet"><span aria-hidden="true">💰</span> <b id="hud-wallet">TZS 5,000</b></span>
+      <span class="pill pill-points" title="Fan points"><span aria-hidden="true">🔥</span> <b id="hud-points">0</b> pts</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="bubble-stack" aria-hidden="true">
+          <span class="bubble b-white">Wewe ni</span>
+          <span class="bubble b-pink tilt-r">shabiki</span>
+          <span class="bubble b-white tilt-l">wa kweli?</span>
+        </div>
+        <h1>Prove you're the <mark>realest</mark> fan.</h1>
+        <p class="lead">Collect baseball-card style fan artifacts, trade them with other fans and cash them in for real prizes: cash pools, jerseys, match tickets and hotel stays. Packs start at <b>TZS 500</b>.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary" data-open-pack="free">Claim your free pack</button>
+          <a href="#how" class="btn btn-ghost">How it works</a>
+        </div>
+        <ul class="hero-stats">
+          <li><b>TZS 25M</b><span>weekly prize pools</span></li>
+          <li><b>120k+</b><span>fans on the waitlist</span></li>
+          <li><b>TZS 500</b><span>to get in the game</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-status"><span>9:41</span><span>●●● ᯤ ▮</span></div>
+          <div class="phone-top">
+            <span class="phone-chip">Football ⌄</span>
+          </div>
+          <div class="phone-tabs">
+            <span class="on">All</span><span>New</span><span>Top cards</span><span>Trending</span>
+          </div>
+          <div class="phone-feed">
+            <div class="feed-item">
+              <span class="tag">#DarLions</span>
+              <svg viewBox="0 0 60 20" class="spark"><polyline points="0,15 10,12 20,14 30,6 40,9 50,3 60,5" /></svg>
+              <span class="price">TZS 18,500<small>+32%</small></span>
+            </div>
+            <div id="hero-card-slot" class="hero-card-slot"></div>
+          </div>
+        </div>
+        <div id="hero-fan" class="hero-fan"></div>
+        <span class="float-bubble fb-1">Collect ✦</span>
+        <span class="float-bubble fb-2">Trade ⇄</span>
+        <span class="float-bubble fb-3">Win 🏆</span>
+      </div>
+    </section>
+
+    <!-- ============ TICKER ============ -->
+    <div class="ticker" aria-label="Live activity">
+      <div class="ticker-track" id="ticker-track"></div>
+    </div>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section id="how" class="section">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>Four steps to <span class="hl">super fan</span></h2>
+      </div>
+      <div class="steps">
+        <article class="step s-cream">
+          <span class="step-num">01</span>
+          <h3>Claim</h3>
+          <p>Grab a free daily pack or rip one open from just TZS 500 with M-Pesa, Tigo Pesa or Airtel Money.</p>
+          <div class="step-art">🎴</div>
+        </article>
+        <article class="step s-teal">
+          <span class="step-num">02</span>
+          <h3>Collect</h3>
+          <p>Every artifact is a numbered, limited fan card for a player or a moment. Common to Legendary.</p>
+          <div class="step-art">✦</div>
+        </article>
+        <article class="step s-mint">
+          <span class="step-num">03</span>
+          <h3>Trade</h3>
+          <p>Swap duplicates with fans across the country to complete sets and level up your binder.</p>
+          <div class="step-art">⇄</div>
+        </article>
+        <article class="step s-orange">
+          <span class="step-num">04</span>
+          <h3>Win</h3>
+          <p>Claim your cards against cash-backed prize pools and brand rewards: jerseys, tickets, hotels.</p>
+          <div class="step-art">🏆</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ PACKS ============ -->
+    <section id="packs" class="section section-mint">
+      <div class="section-head">
+        <span class="eyebrow">Rip a pack</span>
+        <h2>Claim your <span class="hl">artifacts</span></h2>
+        <p class="sub">Demo mode: you start with a TZS 5,000 wallet. Nothing is charged.</p>
+      </div>
+      <div class="packs" id="packs-grid"></div>
+    </section>
+
+    <!-- ============ COLLECTION ============ -->
+    <section id="collection" class="section">
+      <div class="section-head row">
+        <div>
+          <span class="eyebrow">Your binder</span>
+          <h2>My <span class="hl">collection</span></h2>
+        </div>
+        <div class="filters" id="rarity-filters" role="tablist" aria-label="Filter by rarity">
+          <button class="chip on" data-filter="all">All</button>
+          <button class="chip" data-filter="common">Common</button>
+          <button class="chip" data-filter="rare">Rare</button>
+          <button class="chip" data-filter="epic">Epic</button>
+          <button class="chip" data-filter="legendary">Legendary</button>
+        </div>
+      </div>
+      <p class="hint">Tap a card to flip it and see its stats.</p>
+      <div class="collection" id="collection-grid"></div>
+
+      <div class="trade-floor">
+        <div class="trade-head">
+          <h3>⇄ Trade floor</h3>
+          <button class="btn btn-small btn-ghost" id="refresh-trades">Refresh offers</button>
+        </div>
+        <div class="trades" id="trades-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ WIN ============ -->
+    <section id="win" class="section section-teal">
+      <div class="section-head">
+        <span class="eyebrow light">Real rewards</span>
+        <h2>Cash in your <span class="hl hl-dark">fandom</span></h2>
+        <p class="sub light">Use your artifacts to enter cash-backed prize pools or claim gifts from partner brands.</p>
+      </div>
+
+      <div class="pool">
+        <div class="pool-main">
+          <span class="pool-label">This week's cash pool</span>
+          <div class="pool-amount">TZS <span id="pool-amount">25,000,000</span></div>
+          <div class="pool-bar"><span id="pool-bar-fill"></span></div>
+          <div class="pool-meta">
+            <span>Draw in <b id="pool-countdown">--</b></span>
+            <span>Your entries: <b id="pool-entries">0</b></span>
+          </div>
+        </div>
+        <div class="pool-side">
+          <p>Each artifact you stake gives you entries: Common 1 · Rare 3 · Epic 8 · Legendary 25.</p>
+          <button class="btn btn-primary" id="enter-pool">Stake my artifacts</button>
+        </div>
+      </div>
+
+      <div class="rewards" id="rewards-grid"></div>
+    </section>
+
+    <!-- ============ PLAY ============ -->
+    <section id="play" class="section section-cream">
+      <div class="section-head">
+        <span class="eyebrow">Earn points</span>
+        <h2>Play. Prove it. <span class="hl">Climb.</span></h2>
+      </div>
+      <div class="game-tabs" role="tablist">
+        <button class="chip on" data-game="quiz">🧠 Daily quiz</button>
+        <button class="chip" data-game="scramble">🔤 Word scramble</button>
+        <button class="chip" data-game="memory">🃏 Memory match</button>
+      </div>
+      <div class="game-panel" id="game-panel"></div>
+    </section>
+
+    <!-- ============ CLUBS ============ -->
+    <section id="clubs" class="section">
+      <div class="section-head">
+        <span class="eyebrow">Community</span>
+        <h2>Fan clubs &amp; <span class="hl">forums</span></h2>
+        <p class="sub">Follow a team or player, join a club and talk it out with other fans.</p>
+      </div>
+
+      <div class="clubs" id="clubs-grid"></div>
+
+      <div class="community">
+        <div class="forum">
+          <div class="forum-head">
+            <h3>🔥 Hot threads</h3>
+            <div class="filters small"><button class="chip on">Hot</button><button class="chip">New</button></div>
+          </div>
+          <ul class="threads" id="threads-list"></ul>
+        </div>
+
+        <div class="chat">
+          <div class="chat-head">
+            <div>
+              <h3>Live: Matchday chat</h3>
+              <span class="online"><i></i> <b id="online-count">2,431</b> fans online</span>
+            </div>
+          </div>
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <form class="chat-form" id="chat-form">
+            <input type="text" id="chat-input" placeholder="Say something to the fans…" maxlength="140" autocomplete="off" />
+            <button type="button" class="emoji-btn" data-emoji="🔥" aria-label="Send fire">🔥</button>
+            <button type="submit" class="btn btn-primary btn-small">Send</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="players">
+        <h3>Follow players</h3>
+        <div class="players-row" id="players-row"></div>
+      </div>
+    </section>
+
+    <!-- ============ LEADERBOARD ============ -->
+    <section id="leaderboard" class="section section-mint">
+      <div class="section-head">
+        <span class="eyebrow">Super fan of the week</span>
+        <h2>The <span class="hl">leaderboard</span></h2>
+        <p class="sub">Resets in <b id="lb-countdown">--</b>. The top fan wins a signed jersey and VIP matchday.</p>
+      </div>
+      <div class="podium" id="podium"></div>
+      <ol class="lb-list" id="lb-list"></ol>
+      <div class="earn-guide">
+        <span>Open a pack <b>+50</b></span>
+        <span>Quiz answer <b>+20</b></span>
+        <span>Puzzle solved <b>+40</b></span>
+        <span>Trade <b>+30</b></span>
+        <span>Join a club <b>+10</b></span>
+        <span>Chat <b>+5</b></span>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="cta" id="waitlist">
+      <div class="cta-card">
+        <div class="bubble-stack small" aria-hidden="true">
+          <span class="bubble b-white">Get</span>
+          <span class="bubble b-mint tilt-r">early</span>
+          <span class="bubble b-white tilt-l">access</span>
+        </div>
+        <h2>Be first in the stadium.</h2>
+        <p>Join the waitlist and get <b>3 free packs</b> plus a Founding Fan artifact on launch day.</p>
+        <form class="waitlist" id="waitlist-form">
+          <input type="tel" id="waitlist-phone" placeholder="Phone number, e.g. 07XX XXX XXX" required pattern="[0-9+ ]{9,15}" aria-label="Phone number" />
+          <button type="submit" class="btn btn-primary">Join waitlist</button>
+        </form>
+        <div class="stores">
+          <span class="store">▶ Google Play</span>
+          <span class="store"> App Store</span>
+          <small>Coming soon to both</small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="logo-bubble small">shabiki</span>
+    <p>Made for the fans of East Africa. Team and player names on this page are placeholders for the demo.</p>
+    <p class="fine">Prize pools and brand rewards are shown for illustration. Final terms will be published at launch.</p>
+  </footer>
+
+  <!-- ============ PACK MODAL ============ -->
+  <div class="modal" id="pack-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pack-modal-title">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-body">
+      <button class="modal-close" data-close aria-label="Close">✕</button>
+      <h3 id="pack-modal-title">Opening pack…</h3>
+      <div class="pack-stage" id="pack-stage"></div>
+      <div class="modal-actions" id="pack-actions"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
