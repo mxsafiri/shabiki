@@ -243,7 +243,7 @@
           <div class="cardbody"><div class="stamp">
             <div class="stamp-in">
               <div class="stamp-top"><span class="denom"><small>TZS</small>${fmt(DENOM[c.rarity])}</span><span class="series">Pamoja<br>Series</span></div>
-              <div class="stamp-art">${artSVG(a)}</div>
+              <div class="stamp-art${a.img ? " has-img" : ""}">${a.img ? `<img src="${a.img}" alt="${esc(a.nation)} artwork: ${esc(a.title)}" loading="lazy">` : artSVG(a)}</div>
               <div class="stamp-name">${esc(a.nation.includes("·") ? "Pamoja" : a.nation)}</div>
               <div class="stamp-sub">${esc(a.title)}${a.host ? " · Host 2027" : ""}</div>
             </div>
