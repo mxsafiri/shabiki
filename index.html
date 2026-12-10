@@ -69,15 +69,18 @@
     <!-- ============ HERO ============ -->
     <section class="hero hero-video">
       <video class="hero-reel" id="hero-reel" autoplay muted loop playsinline preload="auto"
-        poster="assets/video/shabiki-hero-poster.jpg" aria-label="Shabiki intro: the Pamoja Series artifacts, claim order and prizes">
-        <source src="assets/video/shabiki-hero-720.mp4" type="video/mp4" media="(max-width: 900px)">
-        <source src="assets/video/shabiki-hero.mp4" type="video/mp4">
-      </video>
+        poster="assets/video/mashabiki-players-poster.jpg" aria-label="Mashabiki intro: players, their numbers and the cards fans collect"></video>
       <div class="hero-overlay">
-        <h1 class="sr-only">Shabiki: prove you're the realest fan</h1>
+        <h1 class="sr-only">Mashabiki: prove you're the realest fan</h1>
         <a href="#packs" class="btn btn-primary hero-cta">Claim free pack</a>
         <a href="#how" class="hero-link">How it works ↓</a>
-        <button class="hero-pause" id="hero-pause" type="button" aria-pressed="false">❚❚ Pause</button>
+        <div class="hero-ctrls">
+          <div class="reel-switch" role="group" aria-label="Choose intro video">
+            <button type="button" data-reel="players" class="on">Players</button>
+            <button type="button" data-reel="nations">Nations</button>
+          </div>
+          <button class="hero-pause" id="hero-pause" type="button" aria-pressed="false">❚❚ Pause</button>
+        </div>
       </div>
     </section>
 

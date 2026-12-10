@@ -424,14 +424,29 @@
   }
 
   // ---------- Hero ----------
+  // Two intro reels to compare: the player reel (default) and the nations reel
+  const REELS = {
+    players: { src: "assets/video/mashabiki-players", label: "Mashabiki intro: players, their numbers and the cards fans collect" },
+    nations: { src: "assets/video/shabiki-hero", label: "Shabiki intro: the Pamoja Series artifacts, claim order and prizes" },
+  };
   function renderHero() {
-    // The hero is a looping motion-graphics video; honour reduced motion and offer pause
     const v = $("#hero-reel"); if (!v) return;
     const btn = $("#hero-pause");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const small = window.matchMedia("(max-width: 900px)").matches;
     const set = playing => { btn.textContent = playing ? "❚❚ Pause" : "▶ Play"; btn.setAttribute("aria-pressed", String(!playing)); };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); set(false); }
+    const load = key => {
+      const r = REELS[key] || REELS.players;
+      v.poster = r.src.replace(/(mashabiki-players|shabiki-hero)$/, "$1-poster") + ".jpg";
+      v.src = r.src + (small ? "-720" : "") + ".mp4";
+      v.setAttribute("aria-label", r.label);
+      $$(".reel-switch [data-reel]").forEach(b => b.classList.toggle("on", b.dataset.reel === key));
+      if (reduce) { v.pause(); set(false); return; }
+      const p = v.play(); if (p && p.catch) p.catch(() => set(false)); set(true);
+    };
+    load(new URLSearchParams(location.search).get("reel") || "players");
+    $(".reel-switch").addEventListener("click", e => { const b = e.target.closest("[data-reel]"); if (b) load(b.dataset.reel); });
     btn.addEventListener("click", () => { if (v.paused) { v.play(); set(true); } else { v.pause(); set(false); } });
-    const p = v.play && v.autoplay ? v.play() : null; if (p && p.catch) p.catch(() => set(false));
   }
   function renderMosaic() {
     const cols = ["#e4232b", "#ffd400", "#19c25a", "#12c6ef", "#1a1a1a", "#f28a1c", "#1f4fa8", "#19c25a"];
