@@ -1,4 +1,4 @@
-# Shabiki copy deck
+# Mashabiki copy deck
 
 Every word a fan sees, top to bottom. Order: hero → first action (quiz) → how it works → offers → packs → collection → players → clubs → leaderboard → partners → waitlist. Short, action-first: fans tap, they don't read.
 

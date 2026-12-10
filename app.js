@@ -1,5 +1,5 @@
 /* =========================================================
-   Shabiki: interactive landing page (demo, no backend)
+   Mashabiki: interactive landing page (demo, no backend)
    State lives in localStorage so fans keep their binder.
    ========================================================= */
 (() => {
@@ -286,7 +286,7 @@
     const a = artById[c.aid] || ARTIFACTS[0], r = RARITY[c.rarity], t = tierOf(c.serial);
     const no = String(c.serial).padStart(3, "0");
     const serial = `${no}/${fmt(r.mint)}`;
-    const label = slabLabel(c.serial, "Shabiki · Road to 2027", esc(a.title), `${r.label} · #${serial}`, c.rarity === "legendary" ? "GEM MT" : "MINT", GRADE[c.rarity]);
+    const label = slabLabel(c.serial, "Mashabiki · Road to 2027", esc(a.title), `${r.label} · #${serial}`, c.rarity === "legendary" ? "GEM MT" : "MINT", GRADE[c.rarity]);
     const flip = opts.noflip ? "" : `tabindex="0" role="button" aria-label="${esc(a.title)}, ${esc(a.nation)}, ${r.label} artifact, claim number ${c.serial}, ${t.label}. Press to flip."`;
     const by = c.claimedBy ? (c.claimedBy === "you" ? "You" : "@" + esc(c.claimedBy)) : "—";
     const nation = a.nation.includes("·") ? "Pamoja" : a.nation;
@@ -429,7 +429,7 @@
   // Two intro reels to compare: the player reel (default) and the nations reel
   const REELS = {
     players: { src: "assets/video/mashabiki-players", label: "Mashabiki intro: players, their numbers and the cards fans collect" },
-    nations: { src: "assets/video/shabiki-hero", label: "Shabiki intro: the Pamoja Series artifacts, claim order and partner perks" },
+    nations: { src: "assets/video/shabiki-hero", label: "Mashabiki intro: the Pamoja Series artifacts, claim order and partner perks" },
   };
   function renderHero() {
     const v = $("#hero-reel"); if (!v) return;

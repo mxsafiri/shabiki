@@ -1,5 +1,5 @@
 /* =========================================================
-   Shabiki roster
+   Mashabiki roster
 
    teams   : clubs and national teams for fan clubs and flags
              (colours and flags only, no club/federation logos)

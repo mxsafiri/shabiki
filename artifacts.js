@@ -1,5 +1,5 @@
 /* =========================================================
-   Road to 2027 · Pamoja Series: tradeable Shabiki artifacts.
+   Road to 2027 · Pamoja Series: tradeable Mashabiki artifacts.
    Original artwork of national symbols (no club, federation or
    tournament logos). These are what fans collect, trade and claim.
    ========================================================= */

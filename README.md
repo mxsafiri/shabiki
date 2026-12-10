@@ -1,6 +1,6 @@
-# Shabiki: Super Fan Portal
+# Mashabiki: Super Fan Portal
 
-Interactive landing page for **Shabiki**, the gamified home for proving you're a real super fan.
+Interactive landing page for **Mashabiki**, the gamified home for proving you're a real super fan.
 
 Fans claim baseball-card style **artifacts**, collect and trade them, and cash them in against
 **Fan Credit** that super fans spend at local partners (matchdays, pitches, gyms, restaurants, cruises, hotels). Packs start at **TZS 500**.
