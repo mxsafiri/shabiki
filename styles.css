@@ -1299,3 +1299,32 @@ mark, .hl {
 .gs-badge { background: var(--ink); color: var(--yellow); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 13px; }
 .btn-xl { font-size: 20px; padding: 20px 46px; }
 .next-step { font-weight: 700; margin: 6px 0 4px; }
+
+/* Offers: unlock challenge */
+.offers-head .streak { display: flex; align-items: center; gap: 12px; margin-left: auto; font-weight: 700; font-size: 14px; color: var(--white); }
+.streak .dots { display: inline-flex; gap: 6px; }
+.streak .dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--yellow); }
+.streak .dots i.on { background: var(--yellow); }
+.offer-live { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: #b5361f; margin: 2px 0 4px; }
+.offer-live span:last-child { color: var(--ink); background: var(--yellow); border-radius: 999px; padding: 1px 8px; }
+.offer-cost small { margin-right: 6px; }
+.offers-more { text-align: center; margin-top: 22px; }
+.offers-more .btn { background: var(--white); }
+.ch-body { max-width: 620px; width: 100%; text-align: center; }
+.ch-body h3 { font-size: clamp(22px, 3.4vw, 30px); margin: 6px 0 12px; }
+.ch-live { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; font-weight: 700; font-size: 14px; margin-bottom: 14px; }
+.ch-live .pulse { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e4232b; margin-right: 6px; animation: chpulse 1s infinite; }
+@keyframes chpulse { 50% { opacity: .25; } }
+.ch-intro { display: grid; gap: 14px; justify-items: center; padding: 10px 0; }
+.ch-timer { display: inline-block; margin-bottom: 12px; }
+.ch-body .answers { text-align: left; }
+.ch-score { font-family: var(--font-display); font-size: 72px; font-weight: 900; line-height: 1; margin-top: 8px; }
+.ch-bonus { font-weight: 700; margin-top: 12px; }
+.ch-body .voucher { margin: 12px auto 0; max-width: 340px; }
+@media (max-width: 640px) { .offers-head .streak { margin-left: 0; width: 100%; } }
+.ch-body .answer { color: var(--ink); }
+.ch-body .answer .k { color: var(--ink); border-color: var(--ink); }
+.ch-body .voucher { background: var(--yellow); color: var(--ink); border-color: var(--ink); }
+.ch-body .voucher b { color: var(--ink); font-size: 26px; letter-spacing: .06em; }
+.ch-body .voucher small { color: var(--ink); }
+#ch-stage > .eyebrow { padding: 0 44px; }

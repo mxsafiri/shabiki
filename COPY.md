@@ -1,6 +1,6 @@
 # Shabiki copy deck
 
-Every word a fan sees, top to bottom. Order: hero → first action (quiz) → offers → partners → how it works → packs → collection → players → clubs → leaderboard → waitlist. Short, action-first: fans tap, they don't read.
+Every word a fan sees, top to bottom. Order: hero → first action (quiz) → how it works → offers → packs → collection → players → clubs → leaderboard → partners → waitlist. Short, action-first: fans tap, they don't read.
 
 ## The word kit
 
@@ -12,11 +12,11 @@ The same few words do the work everywhere, so fans learn them once.
 | **Claim** | Get a card first | "Claim free pack", "Claim cards", "Claim yours first" |
 | **№** | Your claim number | "Lower № = status", "Founder №1–3" |
 | **FC** | Fan Credit | "TZS 500 = 500 FC", "+2,000 FC", "6,000 FC to go" |
-| **Spend** | Use credit at a partner | "Spend it for real", "Spend it" |
+| **Unlock** | Win an offer by beating a challenge | "Unlock it", "Unlocked ✓", "Beat the challenge. Unlock the offer." |
 | **Collect** | Bank your credit | "Collect +5,000 FC", "Collected ✓" |
 | **Super fan** | What you prove every week | "Are you a super fan? Claim it.", "Super fans get offers", "Super fan of the week" |
 
-**One rule behind all of it:** every TZS 500 = 500 FC, for every fan. Rarity and № are bragging rights, never money.
+**Rules behind all of it:** every TZS 500 = 500 FC, for every fan. Credit is a level that lets you enter offers; it is never spent. Offers are won by skill challenges, never by chance. Rarity and № are bragging rights.
 
 ## Hero
 
@@ -35,42 +35,31 @@ The same few words do the work everywhere, so fans learn them once.
 ## Super fans get offers
 
 - Eyebrow: Super fan perks
-- Sub: Every pack earns credit. Spend it for real.
-- Steps: **Buy a pack** From TZS 500 → **Claim cards** Lower № = status → **Earn credit** TZS 500 = 500 FC → **Spend it** Food · sport · stays
+- Sub: Beat the challenge. Unlock the offer.
 - Wallet: Your credit · New offers in 2d 23h · Earned: 5,000 FC
-- Side: Every pack pays — 500 Starter · 2K Pro · 5K Legend
-- Note: Same for every fan. Rarity = bragging rights.
+- Side: Every pack pays: 500 Starter · 2K Pro · 5K Legend
+- Note: Same for every fan. Credit opens offers. It's never spent.
 - Button: Collect +5,000 FC / Collected ✓ / Buy a pack first
-- Offers: This week's offers · All · Sport · Leisure · Food & drink · Stays · List your business
-- Offer buttons: Redeem / 6,000 FC to go / Own all 3 hosts / Show this
+- Offers head: This week's offers · Beat 3 challenges → free Rare card ○○○
+- Offer card: 🔥 33 going for it · 10 spots left · Enter with 6,000 FC
+- Offer button: Unlock it / 1,000 FC to enter / Own all 3 hosts / Try again tomorrow / Sold out / Unlocked ✓
+- Shows 3 offers, then: See all 9 offers / Show less
 
-## Prize of the week
+## Unlock challenge (pop-up)
 
-- Finish #1. Go to Zanzibar.
-- Sponsored · Coral Bay Hotel · Zanzibar
-- 2-night staycation for two
-- Top fan on Sunday wins it. Earned, not drawn.
-- Buttons: Earn points · + Follow Coral Bay
-
-## Local partners
-
-- City chips: All cities · Dar es Salaam · Zanzibar · Arusha · Mwanza
-- Each card: business, this week's offer, "4,210 fans", + Follow
-
-## For businesses
-
-- Get the fans in
-- Fans with credit to spend. Put your offer in front of them.
-- Offer card: Your deal in Spend · Spotlight: Top banner, 1 week · Prize sponsor: Your prize for the #1 fan · Matchday chat: Pinned on derby day · Pack sponsor: Your name on the packs
-- Dashboard note: Derby day spike. Paid to mobile money.
-- Button: Become a partner
+- Partner name · offer
+- 49 fans going for it · 5 spots left (count climbs live)
+- 3 questions · 10s each. Get 2 right to unlock. / **Go**
+- Win: 2/3 · Unlocked! 🔓 · Show this at Mama Zuri Café · SHB-XXXX-00 · 2 more to a free Rare card. / My binder · Done
+- Every 3rd win: 🎁 3 challenges beaten: a free Rare card is in your binder.
+- Lose: So close. You needed 2. Try again tomorrow. / Practise in Play · Done
 
 ## How it works: 4 steps to super fan
 
 1. **Claim** Free daily pack, or rip one from TZS 500.
 2. **Collect** Numbered, limited cards. Common to Legendary.
 3. **Trade** Swap duplicates. Finish your sets.
-4. **Spend** Every pack earns credit. Spend it at local spots.
+4. **Unlock** Beat a challenge. Get real offers.
 
 ## Packs: Collect the Road to 2027
 
@@ -101,6 +90,27 @@ The same few words do the work everywhere, so fans learn them once.
 - #1 on Sunday wins the Zanzibar staycation. Resets in 2d 23h.
 - Points: +50 Open a pack · +20 Quiz answer · +40 Puzzle solved · +30 Trade · +10 Join a club · +5 Chat
 
+## Prize of the week
+
+- Finish #1. Go to Zanzibar.
+- Sponsored · Coral Bay Hotel · Zanzibar
+- 2-night staycation for two
+- Top fan on Sunday wins it. Earned, not drawn.
+- Buttons: Earn points · + Follow Coral Bay
+
+## Local partners
+
+- City chips: All cities · Dar es Salaam · Zanzibar · Arusha · Mwanza
+- Each card: business, this week's offer, "4,210 fans", + Follow
+
+## For businesses
+
+- Get the fans in
+- Fans with credit to spend. Put your offer in front of them.
+- Offer card: Your deal as a fan challenge · Spotlight: Top banner, 1 week · Prize sponsor: Your prize for the #1 fan · Matchday chat: Pinned on derby day · Pack sponsor: Your name on the packs
+- Dashboard note: Derby day spike. Paid to mobile money.
+- Button: Become a partner
+
 ## Waitlist
 
 - Be first in the stadium.
@@ -109,4 +119,4 @@ The same few words do the work everywhere, so fans learn them once.
 
 ## Fine print (footer)
 
-Fan Credit is a loyalty perk funded by partner businesses. Every TZS 500 on packs earns the same 500 FC, whatever cards you pull. It isn't cash, can't be withdrawn, and involves no draws or chance.
+Fan Credit is a loyalty level: every TZS 500 on packs earns the same 500 FC, whatever cards you pull. Credit is never spent, isn't cash and can't be withdrawn. Partner offers are unlocked by skill challenges, never by draws or chance.

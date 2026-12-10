@@ -107,7 +107,7 @@
     ["hassan_r", "@grace_l every pack = credit. Redeem at Kariakoo Kits 👕"],
     ["marywanjiru", "Yanga daima 💚💛"],
     ["pnyerere", "Ref needs glasses 😂"],
-    ["neema_fc", "Coral Bay has 30% off this week, used my Fan Credit 🏝️"],
+    ["neema_fc", "Beat the Coral Bay challenge 3/3, staycation unlocked 🏝️"],
   ];
 
   const AVATAR_COLORS = ["#ffd6ec", "#c9f5df", "#ffe07a", "#cfe8ff", "#ffd0b0", "#e2c6ff"];
@@ -475,10 +475,10 @@
     const verbs = [
       (f, p, r) => `<b>@${f}</b> pulled <span class="r" style="background:${RARITY_COLOR[r]}">${RARITY[r].label.toUpperCase()}</span> ${p}`,
       (f, p) => `<b>@${f}</b> traded for ${p}`,
-      (f) => `<b>@${f}</b> redeemed a matchday ticket with Fan Credit 🎟️`,
+      (f) => `<b>@${f}</b> unlocked a derby ticket 🎟️`,
       (f) => `<b>@${f}</b> scored 5/5 on the daily quiz 🧠`,
       (f) => `<b>@${f}</b> completed the 2027 hosts set: Kenya, Tanzania, Uganda`,
-      (f) => `<b>@${f}</b> spent ${fmt(pick([1000, 6000, 25000]))} FC at ${pick(["Kilimanjaro Grill", "Coral Bay Hotel", "Kariakoo Kits", "Mama Zuri Café"])} 🛍️`,
+      (f) => `<b>@${f}</b> beat the challenge at ${pick(["Kilimanjaro Grill", "Coral Bay Hotel", "Kariakoo Kits", "Mama Zuri Café"])} 🔓`,
     ];
     for (let i = 0; i < 12; i++) {
       const f = pick(FANS).handle, p = pick(ARTIFACTS).title, r = pick(["rare", "epic", "legendary"]);
@@ -720,6 +720,7 @@
 
   // ---------- Spend: Fan Credit + partner offers ----------
   const FC_PER_TZS = 1; // every TZS 500 = 500 FC, for every fan
+  const weekKeyStr = () => nextSunday().toISOString().slice(0, 10);
   function renderPool() {
     const gain = state.pendingCredit || 0, top = Math.max(...OFFERS.map(o => o.cost || 0));
     $("#credit-amount").textContent = fmt(state.credit);
@@ -738,18 +739,30 @@
     refreshAll();
   });
 
-  let offerCat = "all";
-  $("#offer-filters").addEventListener("click", e => {
-    const b = e.target.closest("[data-cat]"); if (!b) return;
-    offerCat = b.dataset.cat; $$("#offer-filters .chip").forEach(x => x.classList.toggle("on", x === b)); renderRewards();
-  });
-  const hasHosts = () => HOSTS.every(h => state.cards.some(c => c.aid === h));
+  // Offers are unlocked by a short skill challenge, not bought. Credit is a level that lets you enter.
+  let showAllOffers = false;
+  const SHOW_N = 3;
+  const offerSeed = o => hash(o.id + weekKeyStr());
+  const spotsLeft = o => Math.max(0, 4 + offerSeed(o) % 9 - (state.vouchers[o.id] ? 1 : 0));
+  const goingFor = o => 18 + offerSeed(o) % 60;
+  const triedToday = o => (state.tries || {})[o.id] === today();
+  function renderStreak() {
+    const n = (state.clears || 0) % 3;
+    $("#streak").innerHTML = `<span>Beat 3 challenges → free Rare card</span><span class="dots">${[0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
+  }
   function renderRewards() {
-    $("#rewards-grid").innerHTML = OFFERS.filter(o => offerCat === "all" || o.cat === offerCat).map(o => {
+    renderStreak();
+    const list = [...OFFERS].sort((x, y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0) || (x.needs ? 1 : 0) - (y.needs ? 1 : 0) || x.cost - y.cost);
+    const shown = showAllOffers ? list : list.slice(0, SHOW_N);
+    $("#offers-more").textContent = showAllOffers ? "Show less" : `See all ${OFFERS.length} offers`;
+    $("#rewards-grid").innerHTML = shown.map(o => {
       const code = state.vouchers[o.id];
       const ok = o.needs ? hasHosts() : state.credit >= o.cost;
       const have = o.needs ? HOSTS.filter(h => state.cards.some(c => c.aid === h)).length : Math.min(state.credit, o.cost);
       const need = o.needs ? 3 : o.cost;
+      const tried = triedToday(o), left = spotsLeft(o);
+      const label = code ? "Unlocked ✓" : !ok ? (o.needs ? "Own all 3 hosts" : `${fmt(o.cost - state.credit)} FC to enter`) : tried ? "Try again tomorrow" : left ? "Unlock it" : "Sold out";
+      const live = !code && ok && !tried && left;
       return `<article class="reward offer ${code ? "claimed" : ""} ${o.featured ? "featured" : ""}">
         <div class="reward-art" style="--rc:${o.bg}">
           <svg viewBox="0 0 64 64" aria-hidden="true">${o.icon}</svg>
@@ -759,26 +772,81 @@
         <div class="reward-body">
           <span class="brand">${esc(o.partner)}</span>
           <h4>${esc(o.title)}</h4>
-          <span class="offer-cost">${o.cost ? `<b>${fmt(o.cost)}</b> FC` : `<b>FREE</b>`}<small>${o.needs ? esc(o.req) : ""}</small></span>
+          <div class="offer-live"><span>🔥 ${goingFor(o)} going for it</span><span>${left} spots left</span></div>
+          <span class="offer-cost">${o.needs ? `<small>${esc(o.req)}</small>` : `<small>Enter with</small><b>${fmt(o.cost)}</b> FC`}</span>
           <div class="credit-meter" aria-hidden="true"><i style="width:${Math.min(100, have / need * 100)}%"></i></div>
           ${code ? `<div class="voucher"><small>Show this</small><b>${code}</b></div>` : ""}
-          <button class="btn ${ok && !code ? "btn-primary" : "btn-ghost"}" data-claim="${o.id}" ${ok && !code ? "" : "disabled"}>${code ? "Redeemed ✓" : ok ? "Redeem" : o.needs ? "Own all 3 hosts" : `${fmt(o.cost - state.credit)} FC to go`}</button>
+          <button class="btn ${live ? "btn-primary" : "btn-ghost"}" data-claim="${o.id}" ${live ? "" : "disabled"}>${label}</button>
         </div>
       </article>`;
     }).join("");
   }
+  $("#offers-more").addEventListener("click", () => { showAllOffers = !showAllOffers; renderRewards(); });
   $("#rewards-grid").addEventListener("click", e => {
-    const b = e.target.closest("[data-claim]"); if (!b) return;
-    const o = OFFERS.find(x => x.id === b.dataset.claim);
-    if (state.vouchers[o.id] || (o.needs ? !hasHosts() : state.credit < o.cost)) return;
-    state.credit -= o.cost;
-    state.vouchers[o.id] = "SHB-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + String(rand(10, 99));
-    save();
-    confetti(80);
-    addPoints(50, `Redeemed at ${o.partner}`);
-    toast(`🎟️ <b>${esc(o.title)}</b> at ${esc(o.partner)}. Code <b>${state.vouchers[o.id]}</b> (demo)`);
-    refreshAll();
+    const b = e.target.closest("[data-claim]"); if (!b || b.disabled) return;
+    startChallenge(OFFERS.find(x => x.id === b.dataset.claim));
   });
+
+  // ---------- Unlock challenge ----------
+  let chTimer = null, liveTimer = null;
+  const stopCh = () => { clearInterval(chTimer); clearInterval(liveTimer); };
+  function startChallenge(o) {
+    const modal = $("#ch-modal"), stage = $("#ch-stage");
+    const qs = shuffle(QUIZ).slice(0, 3);
+    let i = 0, score = 0, going = goingFor(o), left = spotsLeft(o);
+    state.tries = state.tries || {}; state.tries[o.id] = today(); save();
+    const liveRow = () => `<div class="ch-live"><span><i class="pulse"></i><b id="ch-going">${going}</b> fans going for it</span><span><b id="ch-left">${left}</b> spots left</span></div>`;
+    stage.innerHTML = `<span class="eyebrow">${esc(o.partner)}</span><h3 id="ch-title">${esc(o.title)}</h3>${liveRow()}
+      <div class="ch-intro"><p><b>3 questions · 10s each.</b> Get 2 right to unlock.</p>
+      <button class="btn btn-primary btn-xl" id="ch-go">Go</button></div>`;
+    openModal(modal);
+    liveTimer = setInterval(() => {
+      going += rand(0, 2); const g = $("#ch-going"); if (g) g.textContent = going;
+    }, 1500);
+    $("#ch-go").addEventListener("click", ask);
+    function ask() {
+      clearInterval(chTimer);
+      if (i >= qs.length) return end();
+      const q = qs[i]; let t = 10;
+      stage.innerHTML = `<span class="eyebrow">${esc(o.partner)} · ${i + 1} of 3</span><h3 id="ch-title">${esc(q.q)}</h3>${liveRow()}
+        <span class="q-timer ch-timer" id="ch-t">${t}s</span>
+        <div class="answers">${q.a.map((a, k) => `<button class="answer" data-k="${k}"><span class="k">${"ABCD"[k]}</span>${esc(a)}</button>`).join("")}</div>`;
+      const answer = k => {
+        clearInterval(chTimer);
+        $$(".answer", stage).forEach(x => { x.disabled = true; if (+x.dataset.k === q.c) x.classList.add("correct"); else if (+x.dataset.k === k) x.classList.add("wrong"); });
+        if (k === q.c) score++;
+        i++; setTimeout(ask, 900);
+      };
+      $$(".answer", stage).forEach(x => x.addEventListener("click", () => answer(+x.dataset.k)));
+      chTimer = setInterval(() => { t--; const el = $("#ch-t"); if (!el) return clearInterval(chTimer); el.textContent = t + "s"; el.classList.toggle("low", t <= 3); if (t <= 0) answer(-1); }, 1000);
+    }
+    function end() {
+      stopCh();
+      const won = score >= 2;
+      let extra = "";
+      if (won) {
+        state.vouchers[o.id] = "SHB-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + String(rand(10, 99));
+        state.clears = (state.clears || 0) + 1;
+        addPoints(50, `Unlocked at ${o.partner}`);
+        if (state.clears % 3 === 0) {
+          const c = makeCard(randomArtifact(), "rare"); state.cards.push(c);
+          extra = `<p class="ch-bonus">🎁 3 challenges beaten: a free <b>Rare</b> card is in your binder.</p>`;
+        } else {
+          extra = `<p class="ch-bonus">${3 - state.clears % 3} more to a free Rare card.</p>`;
+        }
+        save(); confetti(90);
+      }
+      stage.innerHTML = `<span class="eyebrow">${esc(o.partner)}</span>
+        <div class="ch-score">${score}/3</div>
+        <h3 id="ch-title">${won ? "Unlocked! 🔓" : "So close."}</h3>
+        ${won ? `<div class="voucher"><small>Show this at ${esc(o.partner)}</small><b>${state.vouchers[o.id]}</b></div>${extra}`
+              : `<p>You needed 2. Try again tomorrow.</p>`}
+        <div class="modal-actions">${won ? `<a href="#collection" class="btn btn-ghost" data-close>My binder</a>` : `<a href="#play" class="btn btn-ghost" data-close>Practise in Play</a>`}<button class="btn btn-primary" data-close>Done</button></div>`;
+      refreshAll();
+    }
+  }
+  document.addEventListener("click", e => { if (e.target.closest("#ch-modal [data-close]")) stopCh(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") stopCh(); });
 
   // ---------- Partners: spotlight, directory, advertise ----------
   const BUSINESSES = [

@@ -53,12 +53,12 @@
     <nav class="nav-links" aria-label="Main">
       <a href="#play">Play</a>
       <a href="#spend">Offers</a>
-      <a href="#partners">Partners</a>
       <a href="#packs">Packs</a>
       <a href="#collection">Collection</a>
       <a href="#watch">Player Watch</a>
       <a href="#clubs">Fan Clubs</a>
       <a href="#leaderboard">Leaderboard</a>
+      <a href="#partners">Partners</a>
     </nav>
     <div class="nav-hud">
       <span class="pill pill-wallet" title="Demo wallet"><span aria-hidden="true">💰</span> <b id="hud-wallet">TZS 5,000</b></span>
@@ -104,126 +104,6 @@
       <div class="game-panel" id="game-panel"></div>
     </section>
 
-    <!-- ============ SPEND ============ -->
-    <section id="spend" class="section section-teal">
-      <div class="section-head">
-        <span class="eyebrow light">Super fan perks</span>
-        <h2>Super fans <span class="hl hl-dark">get offers</span></h2>
-        <p class="sub light">Every pack earns credit. Spend it for real.</p>
-      </div>
-
-      <ol class="money-flow" aria-label="How Fan Credit works">
-        <li><b>01</b><span>Buy a pack</span><small>From TZS 500</small></li>
-        <li><b>02</b><span>Claim cards</span><small>Lower № = status</small></li>
-        <li><b>03</b><span>Earn credit</span><small>TZS 500 = 500 FC</small></li>
-        <li><b>04</b><span>Spend it</span><small>Food · sport · stays</small></li>
-      </ol>
-
-      <div class="pool credit">
-        <div class="pool-main">
-          <span class="pool-label">Your credit <span id="credit-week" hidden></span></span>
-          <div class="pool-amount"><span id="credit-amount">0</span> <small>FC</small></div>
-          <div class="pool-bar"><span id="credit-bar"></span></div>
-          <div class="pool-meta">
-            <span>New offers in <b id="pool-countdown">--</b></span>
-            <span>Earned: <b id="credit-active">0 FC</b></span>
-          </div>
-        </div>
-        <div class="pool-side">
-          <span class="pool-side-label">Every pack pays</span>
-          <div class="entry-chips">
-            <span class="r-rare"><b>500</b>Starter</span><span class="r-epic"><b>2K</b>Pro</span>
-            <span class="r-legendary"><b>5K</b>Legend</span>
-          </div>
-          <p class="credit-note">Same for every fan. Rarity = bragging rights.</p>
-          <button class="btn btn-primary" id="collect-credit">Collect this week's credit</button>
-        </div>
-      </div>
-
-      <div class="offers-head">
-        <h3>This week's offers</h3>
-        <div class="filters small" id="offer-filters">
-          <button class="chip on" data-cat="all">All</button><button class="chip" data-cat="sport">Sport</button>
-          <button class="chip" data-cat="leisure">Leisure</button><button class="chip" data-cat="food">Food &amp; drink</button><button class="chip" data-cat="stay">Stays</button>
-        </div>
-        <a class="btn btn-small btn-ghost" href="#advertise">List your business</a>
-      </div>
-      <div class="rewards offers" id="rewards-grid"></div>
-    </section>
-
-    <!-- ============ PARTNERS ============ -->
-    <section id="partners" class="section section-cream">
-      <div class="section-head">
-        <span class="eyebrow">Prize of the week</span>
-        <h2>Finish #1. <span class="hl">Go to Zanzibar.</span></h2>
-              </div>
-
-      <div class="spotlight">
-        <div class="spot-art">
-          <img src="assets/artifacts/tz-twiga.jpg" alt="" loading="lazy" />
-          <span class="spot-tag">Sponsored</span>
-        </div>
-        <div class="spot-body">
-          <span class="spot-partner">Coral Bay Hotel · Zanzibar</span>
-          <h3>2-night staycation for two</h3>
-          <p>Top fan on Sunday wins it. <b>Earned, not drawn.</b></p>
-          <div class="spot-race" id="spot-race"></div>
-          <div class="spot-actions">
-            <a href="#play" class="btn btn-primary">Earn points</a>
-            <button class="btn btn-ghost" data-follow-biz="coral">+ Follow Coral Bay</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="biz-head">
-        <h3>Local partners</h3>
-        <div class="filters small" id="biz-cities">
-          <button class="chip on" data-city="all">All cities</button><button class="chip" data-city="Dar es Salaam">Dar es Salaam</button>
-          <button class="chip" data-city="Zanzibar">Zanzibar</button><button class="chip" data-city="Arusha">Arusha</button><button class="chip" data-city="Mwanza">Mwanza</button>
-        </div>
-      </div>
-      <div class="biz-grid" id="biz-grid"></div>
-
-      <div class="advertise" id="advertise">
-        <div class="adv-copy">
-          <span class="eyebrow">For businesses</span>
-          <h2>Get the <span class="hl">fans</span> in</h2>
-          <p class="sub">Fans with credit to spend. Put your offer in front of them.</p>
-          <ul class="placements">
-            <li><b>Offer card</b><span>Your deal in Spend</span></li>
-            <li><b>Spotlight</b><span>Top banner, 1 week</span></li>
-            <li><b>Prize sponsor</b><span>Your prize for the #1 fan</span></li>
-            <li><b>Matchday chat</b><span>Pinned on derby day</span></li>
-            <li><b>Pack sponsor</b><span>Your name on the packs</span></li>
-          </ul>
-        </div>
-        <div class="adv-side">
-          <div class="dash">
-            <div class="dash-top"><span>Partner dashboard</span><em>Example</em></div>
-            <div class="dash-kpis">
-              <span><b>48,200</b><small>Offer views</small></span>
-              <span><b>3,140</b><small>Follows</small></span>
-              <span><b>612</b><small>Redemptions</small></span>
-              <span><b>TZS 4.1M</b><small>Paid to you</small></span>
-            </div>
-            <div class="dash-bars" aria-hidden="true">
-              <i style="--h:35%"></i><i style="--h:42%"></i><i style="--h:38%"></i><i style="--h:55%"></i><i style="--h:48%"></i><i style="--h:90%"></i><i style="--h:72%"></i>
-            </div>
-            <div class="dash-days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-            <p class="dash-note">Derby day spike. Paid to mobile money.</p>
-          </div>
-          <form class="biz-form" id="biz-form">
-            <input type="text" placeholder="Business name" required aria-label="Business name" />
-            <select required aria-label="Business type">
-              <option value="">Type of business</option><option>Hotel or stay</option><option>Restaurant or café</option><option>Sports: pitch, gym, shop</option><option>Leisure or activity</option><option>Other</option>
-            </select>
-            <input type="tel" placeholder="Phone number" required pattern="[0-9+ ]{9,15}" aria-label="Phone number" />
-            <button type="submit" class="btn btn-primary">Become a partner</button>
-          </form>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ HOW IT WORKS ============ -->
     <section id="how" class="section">
       <div class="section-head">
@@ -251,12 +131,52 @@
         </article>
         <article class="step s-orange">
           <span class="step-num">04</span>
-          <h3>Spend</h3>
-          <p>Every pack earns credit. Spend it at local spots.</p>
+          <h3>Unlock</h3>
+          <p>Beat a challenge. Get real offers.</p>
           <div class="step-art">🛍️</div>
         </article>
       </div>
     </section>
+
+    <!-- ============ SPEND ============ -->
+    <section id="spend" class="section section-teal">
+      <div class="section-head">
+        <span class="eyebrow light">Super fan perks</span>
+        <h2>Super fans <span class="hl hl-dark">get offers</span></h2>
+        <p class="sub light">Beat the challenge. Unlock the offer.</p>
+      </div>
+
+
+      <div class="pool credit">
+        <div class="pool-main">
+          <span class="pool-label">Your credit <span id="credit-week" hidden></span></span>
+          <div class="pool-amount"><span id="credit-amount">0</span> <small>FC</small></div>
+          <div class="pool-bar"><span id="credit-bar"></span></div>
+          <div class="pool-meta">
+            <span>New offers in <b id="pool-countdown">--</b></span>
+            <span>Earned: <b id="credit-active">0 FC</b></span>
+          </div>
+        </div>
+        <div class="pool-side">
+          <span class="pool-side-label">Every pack pays</span>
+          <div class="entry-chips">
+            <span class="r-rare"><b>500</b>Starter</span><span class="r-epic"><b>2K</b>Pro</span>
+            <span class="r-legendary"><b>5K</b>Legend</span>
+          </div>
+          <p class="credit-note">Same for every fan. Credit opens offers. It's never spent.</p>
+          <button class="btn btn-primary" id="collect-credit">Collect this week's credit</button>
+        </div>
+      </div>
+
+      <div class="offers-head">
+        <h3>This week's offers</h3>
+        <div class="streak" id="streak"></div>
+      </div>
+      <div class="rewards offers" id="rewards-grid"></div>
+      <div class="offers-more"><button class="btn btn-ghost" id="offers-more">See all offers</button></div>
+    </section>
+
+
     <!-- ============ PACKS ============ -->
     <section id="packs" class="section section-mint">
       <div class="section-head">
@@ -375,6 +295,79 @@
     </section>
 
     <!-- ============ CTA ============ -->
+    <!-- ============ PARTNERS ============ -->
+    <section id="partners" class="section section-cream">
+      <div class="section-head">
+        <span class="eyebrow">Prize of the week</span>
+        <h2>Finish #1. <span class="hl">Go to Zanzibar.</span></h2>
+              </div>
+
+      <div class="spotlight">
+        <div class="spot-art">
+          <img src="assets/artifacts/tz-twiga.jpg" alt="" loading="lazy" />
+          <span class="spot-tag">Sponsored</span>
+        </div>
+        <div class="spot-body">
+          <span class="spot-partner">Coral Bay Hotel · Zanzibar</span>
+          <h3>2-night staycation for two</h3>
+          <p>Top fan on Sunday wins it. <b>Earned, not drawn.</b></p>
+          <div class="spot-race" id="spot-race"></div>
+          <div class="spot-actions">
+            <a href="#play" class="btn btn-primary">Earn points</a>
+            <button class="btn btn-ghost" data-follow-biz="coral">+ Follow Coral Bay</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="biz-head">
+        <h3>Local partners</h3>
+        <div class="filters small" id="biz-cities">
+          <button class="chip on" data-city="all">All cities</button><button class="chip" data-city="Dar es Salaam">Dar es Salaam</button>
+          <button class="chip" data-city="Zanzibar">Zanzibar</button><button class="chip" data-city="Arusha">Arusha</button><button class="chip" data-city="Mwanza">Mwanza</button>
+        </div>
+      </div>
+      <div class="biz-grid" id="biz-grid"></div>
+
+      <div class="advertise" id="advertise">
+        <div class="adv-copy">
+          <span class="eyebrow">For businesses</span>
+          <h2>Get the <span class="hl">fans</span> in</h2>
+          <p class="sub">Fans with credit to spend. Put your offer in front of them.</p>
+          <ul class="placements">
+            <li><b>Offer card</b><span>Your deal as a fan challenge</span></li>
+            <li><b>Spotlight</b><span>Top banner, 1 week</span></li>
+            <li><b>Prize sponsor</b><span>Your prize for the #1 fan</span></li>
+            <li><b>Matchday chat</b><span>Pinned on derby day</span></li>
+            <li><b>Pack sponsor</b><span>Your name on the packs</span></li>
+          </ul>
+        </div>
+        <div class="adv-side">
+          <div class="dash">
+            <div class="dash-top"><span>Partner dashboard</span><em>Example</em></div>
+            <div class="dash-kpis">
+              <span><b>48,200</b><small>Offer views</small></span>
+              <span><b>3,140</b><small>Follows</small></span>
+              <span><b>612</b><small>Redemptions</small></span>
+              <span><b>TZS 4.1M</b><small>Paid to you</small></span>
+            </div>
+            <div class="dash-bars" aria-hidden="true">
+              <i style="--h:35%"></i><i style="--h:42%"></i><i style="--h:38%"></i><i style="--h:55%"></i><i style="--h:48%"></i><i style="--h:90%"></i><i style="--h:72%"></i>
+            </div>
+            <div class="dash-days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+            <p class="dash-note">Derby day spike. Paid to mobile money.</p>
+          </div>
+          <form class="biz-form" id="biz-form">
+            <input type="text" placeholder="Business name" required aria-label="Business name" />
+            <select required aria-label="Business type">
+              <option value="">Type of business</option><option>Hotel or stay</option><option>Restaurant or café</option><option>Sports: pitch, gym, shop</option><option>Leisure or activity</option><option>Other</option>
+            </select>
+            <input type="tel" placeholder="Phone number" required pattern="[0-9+ ]{9,15}" aria-label="Phone number" />
+            <button type="submit" class="btn btn-primary">Become a partner</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <section class="cta" id="waitlist">
       <div class="cta-card">
         <svg class="emblem-cta" aria-hidden="true"><use href="#emblem"/></svg>
@@ -397,7 +390,7 @@
     <span class="logo"><svg class="emblem-sm" aria-hidden="true"><use href="#emblem"/></svg><span class="wordmark">SHABIKI</span></span>
     <p>Made for the fans of East Africa. Player Watch cards are samples, not for sale. Stats from Wikipedia; photos credited on each card.</p>
     <p class="fine">Shabiki is not affiliated with or endorsed by any player, club, league, federation or CAF. Artifacts are original artwork.</p>
-    <p class="fine">Fan Credit is a loyalty perk funded by partner businesses. Every TZS 500 on packs earns the same 500 FC, whatever cards you pull. It isn't cash, can't be withdrawn, and involves no draws or chance. Partners and offers shown are samples.</p>
+    <p class="fine">Fan Credit is a loyalty level: every TZS 500 on packs earns the same 500 FC, whatever cards you pull. Credit is never spent, isn't cash and can't be withdrawn. Partner offers are unlocked by skill challenges, never by draws or chance. Partners and offers shown are samples.</p>
   </footer>
 
   <!-- ============ PACK MODAL ============ -->
@@ -408,6 +401,14 @@
       <h3 id="pack-modal-title">Opening pack…</h3>
       <div class="pack-stage" id="pack-stage"></div>
       <div class="modal-actions" id="pack-actions"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="ch-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ch-title">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-body ch-body">
+      <button class="modal-close" data-close aria-label="Close">✕</button>
+      <div id="ch-stage"></div>
     </div>
   </div>
 
