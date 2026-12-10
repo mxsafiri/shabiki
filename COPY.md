@@ -21,7 +21,6 @@ The same few words do the work everywhere, so fans learn them once.
 ## Hero
 
 - Get started (jumps to the quiz and starts it)
-- How it works ↓
 - Players · Nations
 
 ## First action: Are you a super fan? Claim it.
