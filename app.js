@@ -347,10 +347,32 @@
 
   // ---------- Hero ----------
   function renderHero() {
-    const demo = [makeCard("ke-lion", "legendary"), makeCard("tz-twiga", "epic"), makeCard("ug-crane", "rare")];
-    $("#hero-card-slot").innerHTML = cardHTML(demo[0], { noflip: true });
-    $("#hero-fan").innerHTML = cardHTML(demo[2], { noflip: true }) + cardHTML(demo[1], { noflip: true });
+    // The whole Pamoja Series as a showcase grid (the sketch's card wall)
+    $("#hero-grid").innerHTML = ARTIFACTS.map((a, i) => cardHTML({
+      uid: "hero-" + a.id, aid: a.id, rarity: a.special ? "legendary" : i % 4 === 1 ? "rare" : "common",
+      serial: 7 + i * 13, value: RARITY.common.value,
+    }, { noflip: true })).join("");
+    renderMosaic();
   }
+
+  // Original beadwork mosaic: two segmented wheels in the host-nation colours
+  function renderMosaic() {
+    const cols = ["#e4232b", "#ffd400", "#19c25a", "#12c6ef", "#1a1a1a", "#f28a1c", "#1f4fa8", "#19c25a"];
+    let k = 0, paths = "";
+    const P = (cx, cy, r, a) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+    const wheel = (cx, cy, rings) => {
+      rings.forEach(([r0, r1, n], ri) => {
+        for (let i = 0; i < n; i++) {
+          const a0 = (i / n) * Math.PI * 2 + ri * .4, a1 = ((i + 1) / n) * Math.PI * 2 + ri * .4, big = a1 - a0 > Math.PI ? 1 : 0;
+          paths += `<path d="M${P(cx, cy, r0, a0)} L${P(cx, cy, r1, a0)} A${r1} ${r1} 0 ${big} 1 ${P(cx, cy, r1, a1)} L${P(cx, cy, r0, a1)} A${r0} ${r0} 0 ${big} 0 ${P(cx, cy, r0, a0)}Z" fill="${cols[(k++ * 5 + ri) % cols.length]}"/>`;
+        }
+      });
+    };
+    wheel(-40, 360, [[0, 130, 5], [130, 290, 8], [290, 450, 11], [450, 620, 14]]);
+    wheel(1260, 330, [[0, 110, 4], [110, 260, 7], [260, 420, 10], [420, 600, 13]]);
+    $("#hero-mosaic").innerHTML = `<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><g stroke="#006b45" stroke-width="16" stroke-linejoin="round">${paths}</g></svg>`;
+  }
+
 
   function renderTicker() {
     const items = [];
@@ -486,7 +508,8 @@
     if (!cards.length) { grid.innerHTML = `<div class="empty"><p>No ${filter} artifacts yet. Keep ripping!</p></div>`; return; }
     grid.innerHTML = cards.map(c => `<div class="card-wrap">${cardHTML(c)}
       <div class="card-actions">
-        <button class="btn btn-ghost" data-list="${c.uid}" ${c.staked || c.listed ? "disabled" : ""}>${c.staked ? "Staked" : c.listed ? "Listed" : "List for trade"}</button>
+        <button class="btn btn-ghost" data-list="${c.uid}" ${c.staked || c.listed ? "disabled" : ""}>${c.staked ? "Staked" : c.listed ? "Listed" : "Sell"}</button>
+        <button class="btn btn-ghost" data-chat="${c.uid}">Chat</button>
       </div></div>`).join("");
     bindCardInteractions(grid);
   }
@@ -499,6 +522,17 @@
   });
 
   $("#collection-grid").addEventListener("click", e => {
+    const ch = e.target.closest("[data-chat]");
+    if (ch) {
+      // Take the card to the fan chat to haggle
+      const card = state.cards.find(c => c.uid === ch.dataset.chat); if (!card) return;
+      const a = artById[card.aid];
+      document.getElementById("clubs").scrollIntoView();
+      const input = $("#chat-input");
+      input.value = `Anyone trading for my ${a.title} (${RARITY[card.rarity].label})? 👀`;
+      setTimeout(() => input.focus({ preventScroll: true }), 400);
+      return;
+    }
     const b = e.target.closest("[data-list]"); if (!b) return;
     const card = state.cards.find(c => c.uid === b.dataset.list); if (!card) return;
     card.listed = true; save(); renderCollection();
