@@ -50,7 +50,7 @@
     <a href="#top" class="logo" aria-label="Mashabiki home">
       <svg class="emblem-sm" aria-hidden="true"><use href="#emblem"/></svg><span class="wordmark">MASHABIKI</span>
     </a>
-    <nav class="nav-links" aria-label="Main">
+    <nav class="nav-links" aria-label="Main" id="nav-links">
       <a href="#play">Play</a>
       <a href="#spend">Offers</a>
       <a href="#packs">Packs</a>
@@ -385,6 +385,29 @@
       </div>
     </section>
   </main>
+
+  <!-- ============ MOBILE TAB BAR ============ -->
+  <nav class="tabbar" aria-label="Quick actions">
+    <a href="#play" data-tab="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/></svg><span>Play</span></a>
+    <a href="#spend" data-tab="spend"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/><circle cx="12" cy="15" r="1.4"/></svg><span>Offers</span><i class="tb-badge" id="tb-offers" hidden></i></a>
+    <a href="#packs" data-tab="packs" class="tb-rip"><span class="tb-rip-btn"><b>RIP</b><small id="tb-rip-sub">pack</small></span><i class="tb-badge tb-free" id="tb-free" hidden>FREE</i></a>
+    <a href="#collection" data-tab="collection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="M6 9h5M6 12h5"/></svg><span>Binder</span><i class="tb-badge" id="tb-binder" hidden></i></a>
+    <button type="button" id="tb-more" aria-expanded="false" aria-controls="tb-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg><span>More</span></button>
+  </nav>
+  <div class="tb-sheet" id="tb-sheet" aria-hidden="true">
+    <div class="tb-sheet-backdrop" data-sheet-close></div>
+    <div class="tb-sheet-body" role="dialog" aria-label="All sections">
+      <span class="tb-grab" aria-hidden="true"></span>
+      <div class="tb-tiles">
+        <a href="#leaderboard" class="tb-tile t-yellow"><b>🏆</b><span>Ranks</span><small id="tb-rank">#—</small></a>
+        <a href="#watch" class="tb-tile t-dark"><b>⭐</b><span>Player Watch</span><small>10 stars</small></a>
+        <a href="#clubs" class="tb-tile t-green"><b>💬</b><span>Fan Clubs</span><small id="tb-clubs">Join yours</small></a>
+        <a href="#how" class="tb-tile t-cream"><b>①</b><span>How it works</span><small>4 steps</small></a>
+        <a href="#partners" class="tb-tile t-red"><b>🏝️</b><span>Partners</span><small>Prize of the week</small></a>
+        <a href="#waitlist" class="tb-tile t-blue"><b>📲</b><span>Waitlist</span><small>3 free packs</small></a>
+      </div>
+    </div>
+  </div>
 
   <footer class="footer">
     <span class="logo"><svg class="emblem-sm" aria-hidden="true"><use href="#emblem"/></svg><span class="wordmark">MASHABIKI</span></span>

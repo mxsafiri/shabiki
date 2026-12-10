@@ -742,6 +742,7 @@
   // Offers are unlocked by a short skill challenge, not bought. Credit is a level that lets you enter.
   let showAllOffers = false;
   const SHOW_N = 3;
+  const hasHosts = () => HOSTS.every(h => state.cards.some(c => c.aid === h));
   const offerSeed = o => hash(o.id + weekKeyStr());
   const spotsLeft = o => Math.max(0, 4 + offerSeed(o) % 9 - (state.vouchers[o.id] ? 1 : 0));
   const goingFor = o => 18 + offerSeed(o) % 60;
@@ -1179,6 +1180,7 @@
     }).join("");
     const rest = all.slice(3, 10);
     const myRank = all.findIndex(f => f.me) + 1;
+    lastRank = myRank;
     const rows = rest.map((f, k) => row(f, k + 4));
     if (myRank > 10) rows.push(`<li class="lb-row" style="justify-content:center;border-style:dashed;background:transparent;display:flex">…</li>`, row(me, myRank));
     $("#lb-list").innerHTML = rows.join("");
@@ -1191,6 +1193,37 @@
       </li>`;
     }
   }
+
+  // ---------- Nav: active section + mobile tab bar ----------
+  let lastRank = 0;
+  const NAV_IDS = ["play", "how", "spend", "packs", "collection", "watch", "clubs", "leaderboard", "partners", "waitlist"];
+  function setActive(id) {
+    $$("#nav-links a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
+    $$(".tabbar [data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === id));
+    const inMore = !["play", "spend", "packs", "collection"].includes(id) && id;
+    $("#tb-more").classList.toggle("on", !!inMore);
+  }
+  const navObs = new IntersectionObserver(entries => {
+    const vis = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (vis) setActive(vis.target.id);
+  }, { rootMargin: "-35% 0px -55% 0px", threshold: [0, .25, .5] });
+  NAV_IDS.forEach(id => { const el = document.getElementById(id); if (el) navObs.observe(el); });
+  function renderTabbar() {
+    const unlockable = OFFERS.filter(o => !state.vouchers[o.id] && (o.needs ? hasHosts() : state.credit >= o.cost) && !triedToday(o) && spotsLeft(o)).length;
+    const ob = $("#tb-offers"); ob.hidden = !unlockable; ob.textContent = unlockable;
+    const bb = $("#tb-binder"); bb.hidden = !state.cards.length; bb.textContent = state.cards.length;
+    $("#tb-free").hidden = !freeAvailable();
+    $("#tb-rank").textContent = lastRank ? "You're #" + lastRank : "#—";
+    $("#tb-clubs").textContent = state.clubs.length ? state.clubs.length + " joined" : "Join yours";
+  }
+  const sheet = $("#tb-sheet");
+  const toggleSheet = open => {
+    sheet.classList.toggle("open", open); sheet.setAttribute("aria-hidden", String(!open));
+    $("#tb-more").setAttribute("aria-expanded", String(open));
+  };
+  $("#tb-more").addEventListener("click", () => toggleSheet(!sheet.classList.contains("open")));
+  sheet.addEventListener("click", e => { if (e.target.closest("[data-sheet-close], .tb-tile")) toggleSheet(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") toggleSheet(false); });
 
   // ---------- Countdowns ----------
   function nextSunday() {
@@ -1220,7 +1253,7 @@
 
   // ---------- Boot ----------
   function refreshAll() {
-    renderHud(); renderPacks(); renderCollection(); renderTrades(); renderPool(); renderRewards(); renderLeaderboard(); renderSpotRace(); renderPartners();
+    renderHud(); renderPacks(); renderCollection(); renderTrades(); renderPool(); renderRewards(); renderLeaderboard(); renderSpotRace(); renderPartners(); renderTabbar();
   }
   renderHero();
   renderTicker();
