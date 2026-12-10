@@ -51,12 +51,12 @@
       <svg class="emblem-sm" aria-hidden="true"><use href="#emblem"/></svg><span class="wordmark">SHABIKI</span>
     </a>
     <nav class="nav-links" aria-label="Main">
-      <a href="#spend">Spend</a>
+      <a href="#play">Play</a>
+      <a href="#spend">Offers</a>
       <a href="#partners">Partners</a>
       <a href="#packs">Packs</a>
       <a href="#collection">Collection</a>
       <a href="#watch">Player Watch</a>
-      <a href="#play">Play</a>
       <a href="#clubs">Fan Clubs</a>
       <a href="#leaderboard">Leaderboard</a>
     </nav>
@@ -73,7 +73,7 @@
         poster="assets/video/mashabiki-players-poster.jpg" aria-label="Mashabiki intro: players, their numbers and the cards fans collect"></video>
       <div class="hero-overlay">
         <h1 class="sr-only">Mashabiki: prove you're the realest fan</h1>
-        <a href="#packs" class="btn btn-primary hero-cta">Claim free pack</a>
+        <a href="#play" class="btn btn-primary hero-cta" data-get-started>Get started</a>
         <a href="#how" class="hero-link">How it works ↓</a>
         <div class="hero-ctrls">
           <div class="reel-switch" role="group" aria-label="Choose intro video">
@@ -90,11 +90,25 @@
       <div class="ticker-track" id="ticker-track"></div>
     </div>
 
+    <section id="play" class="section section-cream">
+      <div class="section-head">
+        <span class="eyebrow">Every week</span>
+        <h2>Are you a super fan? <span class="hl">Claim it.</span></h2>
+        <p class="sub">Be a super fan every week. Get offers.</p>
+      </div>
+      <div class="game-tabs" role="tablist">
+        <button class="chip on" data-game="quiz">🧠 Daily quiz</button>
+        <button class="chip" data-game="scramble">🔤 Word scramble</button>
+        <button class="chip" data-game="memory">🃏 Memory match</button>
+      </div>
+      <div class="game-panel" id="game-panel"></div>
+    </section>
+
     <!-- ============ SPEND ============ -->
     <section id="spend" class="section section-teal">
       <div class="section-head">
-        <span class="eyebrow light">Super Fan perks</span>
-        <h2>Spend your <span class="hl hl-dark">fandom</span></h2>
+        <span class="eyebrow light">Super fan perks</span>
+        <h2>Super fans <span class="hl hl-dark">get offers</span></h2>
         <p class="sub light">Every pack earns credit. Spend it for real.</p>
       </div>
 
@@ -304,18 +318,6 @@
     </section>
 
     <!-- ============ PLAY ============ -->
-    <section id="play" class="section section-cream">
-      <div class="section-head">
-        <span class="eyebrow">Earn points</span>
-        <h2>Play. Prove it. <span class="hl">Climb.</span></h2>
-      </div>
-      <div class="game-tabs" role="tablist">
-        <button class="chip on" data-game="quiz">🧠 Daily quiz</button>
-        <button class="chip" data-game="scramble">🔤 Word scramble</button>
-        <button class="chip" data-game="memory">🃏 Memory match</button>
-      </div>
-      <div class="game-panel" id="game-panel"></div>
-    </section>
 
     <!-- ============ CLUBS ============ -->
     <section id="clubs" class="section">

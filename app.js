@@ -842,6 +842,25 @@
   });
   function startGame(g) { stopTimer(); ({ quiz: startQuiz, scramble: startScramble, memory: startMemory })[g](); }
 
+  // First action: a big "Get started" that kicks off the quiz
+  function startScreen() {
+    stopTimer();
+    panel.innerHTML = `<div class="game-start">
+        <span class="gs-badge">🧠 5 questions · 15s each</span>
+        <h3>Prove it in 60 seconds.</h3>
+        <button class="btn btn-primary btn-xl" id="go-quiz">Get started</button>
+        <small>+20 pts per answer · +50 for 5/5</small>
+      </div>`;
+    $("#go-quiz").addEventListener("click", startQuiz);
+  }
+  document.addEventListener("click", e => {
+    if (!e.target.closest("[data-get-started]")) return;
+    e.preventDefault();
+    $("#play").scrollIntoView({ behavior: "smooth", block: "start" });
+    $$(".game-tabs .chip").forEach(x => x.classList.toggle("on", x.dataset.game === "quiz"));
+    setTimeout(startQuiz, 500);
+  });
+
   // Quiz
   function startQuiz() {
     const qs = shuffle(QUIZ).slice(0, 5);
@@ -884,7 +903,8 @@
       const msg = score === 5 ? "Certified super fan. 👑" : score >= 3 ? "Solid! You know your football." : "Hmm… are you sure you're a real fan? 👀";
       if (score === 5) { confetti(100); addPoints(50, "Perfect quiz bonus"); }
       panel.innerHTML = `<div class="game-result"><div class="big">${score}/5</div><p>${msg}</p>
-        <div class="row-btns"><button class="btn btn-primary" id="again">Play again</button><a href="#leaderboard" class="btn btn-ghost">See leaderboard</a></div></div>`;
+        <p class="next-step">Next: claim your free pack. Every pack earns offers.</p>
+        <div class="row-btns"><a href="#packs" class="btn btn-primary">Claim free pack</a><button class="btn btn-ghost" id="again">Play again</button></div></div>`;
       $("#again").addEventListener("click", startQuiz);
     };
     show();
@@ -1140,7 +1160,7 @@
   renderClubs();
   renderPlayers();
   renderThreads();
-  startQuiz();
+  startScreen();
   refreshAll();
   if (state.waitlist) $("#waitlist-form").innerHTML = `<p style="font-weight:700;font-size:18px">✓ You're already on the waitlist.</p>`;
 })();

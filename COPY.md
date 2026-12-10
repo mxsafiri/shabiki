@@ -1,6 +1,6 @@
 # Shabiki copy deck
 
-Every word a fan sees, top to bottom. Short, action-first: fans tap, they don't read.
+Every word a fan sees, top to bottom. Order: hero → first action (quiz) → offers → partners → how it works → packs → collection → players → clubs → leaderboard → waitlist. Short, action-first: fans tap, they don't read.
 
 ## The word kit
 
@@ -12,19 +12,27 @@ The same few words do the work everywhere, so fans learn them once.
 | **Claim** | Get a card first | "Claim free pack", "Claim cards", "Claim yours first" |
 | **№** | Your claim number | "Lower № = status", "Founder №1–3" |
 | **FC** | Fan Credit | "TZS 500 = 500 FC", "+2,000 FC", "6,000 FC to go" |
-| **Spend** | Use credit at a partner | "Spend your fandom", "Spend it for real", "Spend it" |
+| **Spend** | Use credit at a partner | "Spend it for real", "Spend it" |
 | **Collect** | Bank your credit | "Collect +5,000 FC", "Collected ✓" |
-| **Super fan** | Top fan of the week | "4 steps to super fan", "Super fan of the week" |
+| **Super fan** | What you prove every week | "Are you a super fan? Claim it.", "Super fans get offers", "Super fan of the week" |
 
 **One rule behind all of it:** every TZS 500 = 500 FC, for every fan. Rarity and № are bragging rights, never money.
 
 ## Hero
 
-- Claim free pack
+- Get started (jumps to the quiz and starts it)
 - How it works ↓
 - Players · Nations
 
-## Spend your fandom
+## First action: Are you a super fan? Claim it.
+
+- Eyebrow: Every week
+- Sub: Be a super fan every week. Get offers.
+- Start card: 5 questions · 15s each / Prove it in 60 seconds. / **Get started** / +20 pts per answer · +50 for 5/5
+- Tabs: Daily quiz · Word scramble · Memory match
+- After the quiz: 4/5 / Next: claim your free pack. Every pack earns offers. / **Claim free pack** · Play again
+
+## Super fans get offers
 
 - Eyebrow: Super fan perks
 - Sub: Every pack earns credit. Spend it for real.
@@ -82,10 +90,6 @@ The same few words do the work everywhere, so fans learn them once.
 
 - Tap a card for the stats.
 - Sample cards · not for sale. Not in packs yet. Official cards drop once players sign on. Follow to hear first.
-
-## Play: Play. Prove it. Climb.
-
-- Daily quiz · Word scramble · Memory match
 
 ## Fan clubs & forums
 
