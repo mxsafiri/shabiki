@@ -403,6 +403,75 @@ mark, .hl {
 .card-wrap .card-actions { display: flex; gap: 6px; }
 .card-wrap .card-actions .btn { flex: 1; padding: 7px 10px; font-size: 12px; box-shadow: 2px 2px 0 var(--ink); }
 
+/* ---------- Artifact: perforated stamp of original artwork ---------- */
+.stamp {
+  position: relative; height: 100%; border-radius: 1.2cqw; overflow: hidden;
+  background: #f3ead8; padding: 2.6cqw;
+  /* perforations: dark dots punched along the edge */
+  border: 2.4cqw dotted #16171b; background-clip: padding-box;
+}
+.stamp-in {
+  height: 100%; display: flex; flex-direction: column; gap: 1.6cqw; padding: 2.4cqw;
+  border: max(1px, .5cqw) solid #141414; color: #141414;
+  background:
+    radial-gradient(rgba(120,90,40,.12) 1px, transparent 1.3px) 0 0 / 2.2cqw 2.2cqw,
+    #f3ead8;
+}
+.stamp-top { display: flex; justify-content: space-between; align-items: flex-start; line-height: .9; }
+.denom { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 75%; font-size: 9cqw; color: var(--ink); }
+.denom small { display: block; font-size: 3cqw; font-stretch: 100%; letter-spacing: .1em; color: #141414; }
+.series { text-align: right; font-size: 2.4cqw; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.stamp-art { flex: 1; min-height: 0; border: max(1px, .4cqw) solid #141414; overflow: hidden; background: #e9dcc2; position: relative; }
+.stamp-art svg { width: 100%; height: 100%; display: block; }
+.stamp-art::after { /* printed-paper grain */
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .25;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+}
+.stamp-name {
+  font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 62%; text-transform: uppercase; line-height: .85;
+  font-size: 13cqw; color: var(--ink); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: clip;
+}
+.stamp-sub { font-size: 2.8cqw; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card.art.r-common .card-shine { opacity: 0; }
+.card.art.r-legendary .stamp-in { background: radial-gradient(rgba(160,110,0,.16) 1px, transparent 1.3px) 0 0 / 2.2cqw 2.2cqw, linear-gradient(160deg, #fff6d6, #f3ead8 50%, #ffe9a8); }
+
+/* artifact back */
+.lore { font-size: 3.4cqw; line-height: 1.35; opacity: .9; }
+.meta-rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; }
+.meta-rows span { background: rgba(255,255,255,.07); border-radius: 1.6cqw; padding: 1.6cqw 2cqw; }
+.meta-rows small { display: block; font-size: 2.4cqw; opacity: .7; text-transform: uppercase; letter-spacing: .08em; }
+.meta-rows b { font-size: 3.4cqw; }
+
+/* ---------- Player Watch (sample cards) ---------- */
+.slab-label.sample { background: repeating-linear-gradient(-45deg, #fff4c2 0 2cqw, #ffe48a 2cqw 4cqw); }
+.slab-label.sample .grade b { font-size: 5cqw; }
+.sample-stamp {
+  position: absolute; left: 4cqw; top: 22%; transform: rotate(-14deg); pointer-events: none;
+  border: max(1px, .6cqw) solid #ffd23f; color: #ffd23f; border-radius: 1.4cqw; padding: .4cqw 2.4cqw;
+  font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 125%; font-size: 5.4cqw; letter-spacing: .1em;
+  text-transform: uppercase; background: rgba(0,0,0,.35);
+}
+.card.pcard .photo img { object-position: 50% 18%; }
+.statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw; }
+.statgrid span { background: rgba(255,255,255,.07); border-radius: 1.6cqw; padding: 1.8cqw 2.4cqw; line-height: 1.05; }
+.statgrid b { display: block; font-family: "Archivo", sans-serif; font-weight: 900; font-size: 8cqw; color: var(--c2); }
+.statgrid small { font-size: 2.5cqw; opacity: .75; text-transform: uppercase; letter-spacing: .05em; }
+.asof { font-size: 2.7cqw; opacity: .75; line-height: 1.35; }
+.asof small { font-size: 2.4cqw; }
+.honours { list-style: none; display: grid; gap: 1.2cqw; font-size: 2.9cqw; line-height: 1.25; margin-top: auto; }
+.honours li { padding-left: 3.6cqw; position: relative; }
+.honours li::before { content: "★"; position: absolute; left: 0; color: #ffd23f; }
+
+.watch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 26px; }
+.watch .credit { font-size: 11.5px; color: #9c9c9c; line-height: 1.4; }
+.watch .credit a { color: #cfcfcf; text-decoration: underline; text-underline-offset: 2px; }
+.notice {
+  max-width: 380px; background: #1b1c20; border: 2px solid #ffd23f; border-radius: 18px; padding: 14px 16px;
+  display: grid; gap: 4px; font-size: 14px; color: #d8d8d8;
+}
+.notice b { color: #ffd23f; }
+.section-dark .sub.light { color: #bdbdbd; }
+
 /* ---------- Collection ---------- */
 .collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px; min-height: 120px; }
 .empty {
@@ -580,18 +649,6 @@ mark, .hl {
 .chat-form input { flex: 1; border: 0; outline: 0; padding: 6px 12px; min-width: 0; background: transparent; color: var(--ink); }
 .emoji-btn { font-size: 20px; padding: 0 6px; }
 
-.players h3 { font-size: 28px; margin-bottom: 14px; }
-.players-row { display: flex; gap: 14px; overflow-x: auto; padding: 4px 4px 14px; scroll-snap-type: x mandatory; }
-.player {
-  flex: 0 0 170px; scroll-snap-align: start; border: 2.5px solid var(--ink); border-radius: 22px; background: var(--white);
-  padding: 14px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px;
-}
-.player-face { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--ink); overflow: hidden; background: radial-gradient(circle at 50% 30%, var(--c2), var(--c1) 70%); display: flex; align-items: flex-end; }
-.player-face svg, .player-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
-.player b { font-size: 15px; line-height: 1.15; }
-.player small { color: var(--muted); font-size: 12px; }
-.player .btn { padding: 6px 14px; font-size: 13px; box-shadow: 2px 2px 0 var(--ink); }
-.player .btn.joined { background: var(--mint); color: var(--ink); }
 
 /* ---------- Leaderboard ---------- */
 .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: end; max-width: 760px; margin: 0 auto 28px; }

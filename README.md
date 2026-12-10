@@ -22,25 +22,29 @@ real **cash prize pools** and **brand rewards** (jerseys, match tickets, hotel s
 All state (wallet, points, cards, clubs) is kept in `localStorage`. There is no backend yet, and
 payments, the chat and other fans are simulated.
 
-## Teams, players and photos
+## Two kinds of cards
 
-Teams and players live in **`roster.js`**:
+### Artifacts (tradeable): `artifacts.js`
+**Road to 2027 · Pamoja Series**: original artwork, drawn in SVG, of national symbols building up to
+the 2027 tournament in Kenya, Tanzania and Uganda. Examples: Kenya's lion, Tanzania's giraffe under
+Kilimanjaro, Uganda's crested crane, Nigeria's eagle and Ghana's black star. They are styled as
+perforated stamps sealed in graded slabs. These are what packs drop and what fans trade and claim
+rewards with. They use no club, federation, CAF or tournament logos.
 
-- Clubs: Young Africans SC (Yanga), Simba SC and Azam FC, from the NBC Premier League.
-- National teams: Tanzania, Nigeria, Senegal, Morocco, Ivory Coast and Egypt.
+### Player Watch (samples, not for sale): `roster.js`
+Real players shown on sample cards: real club and international stats plus honours. They are
+**not in packs and not for sale**. They become collectible only after the player, club or league
+licenses them.
 
-Teams use their colours and flags only, with no club or federation logos. **Player names are
-placeholders**, and every card shows a silhouette until it gets a photo.
+- **Stats** come from each player's English Wikipedia infobox, read on 10 Dec 2026, and each card
+  shows the "as of" date. Before launch, switch to an official feed (the league, or a licensed data
+  provider).
+- **Photos** are CC BY, CC BY-SA or public-domain images from Wikimedia Commons, credited under
+  each card. Players without a free photo show a silhouette.
 
-To add real players:
-
-1. Get image and name rights for each player, through the club, the league or federation, or the
-   player's agent. Cards are sold, so this needs a commercial licence.
-2. Put the photo in `assets/players/` (a transparent portrait PNG, about 800×1000, looks best).
-3. In `roster.js`, set the player's `name`, `pos`, `num` and `fact`, and add
-   `photo: "assets/players/<id>.png"`.
-
-Keep each player's `id` the same, because fans' saved cards refer to it.
+Note: a free licence covers the *photo's* copyright, not the *player's* personality rights. That
+is fine for an informational stats showcase. Don't use these photos in ads or in anything that is
+sold.
 
 ## Run locally
 
@@ -58,7 +62,8 @@ Drop the repo into Vercel, Netlify or GitHub Pages as a static site.
 
 - `index.html`: page structure
 - `styles.css`: design system (mint, teal, cream and bubble chips) and all components
-- `roster.js`: teams, players and photo paths
+- `roster.js`: teams, and Player Watch stats, honours and photo credits
+- `artifacts.js`: Road to 2027 artifact artwork (SVG)
 - `app.js`: game logic: packs, cards, trades, rewards, games, community and leaderboard
 
 ## Next steps

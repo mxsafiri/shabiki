@@ -10,8 +10,13 @@
   const ROSTER = window.SHABIKI_ROSTER;
   const TEAMS = ROSTER.teams;
   const teamById = Object.fromEntries(TEAMS.map(t => [t.id, t]));
-  const PLAYERS = ROSTER.players;
+  const PLAYERS = ROSTER.players;            // Player Watch: real players, sample cards only
   const playerById = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
+  // Tradeable artifacts: original "Road to 2027" artwork (artifacts.js)
+  const ARTIFACTS = window.SHABIKI_ARTIFACTS.list;
+  const artById = Object.fromEntries(ARTIFACTS.map(a => [a.id, a]));
+  const artSVG = window.SHABIKI_ARTIFACTS.artSVG;
+  const HOSTS = ["ke-lion", "tz-twiga", "ug-crane"];
 
   const RARITIES = ["common", "rare", "epic", "legendary"];
   const RARITY = {
@@ -35,10 +40,7 @@
     { id: "jersey", title: "Official Home Jersey", brand: "Partner · Kit Supplier", emoji: "👕", bg: "#ffd6ec",
       req: "Own 3 Rare or better", check: s => [s.cards.filter(c => c.rarity !== "common").length, 3] },
     { id: "data", title: "10GB Data Bundle", brand: "Partner · Mobile Network", emoji: "📶", bg: "#cfe8ff",
-      req: "Collect 3 cards from one club", check: s => {
-        const counts = {}; s.cards.forEach(c => { const t = playerById[c.pid].team; counts[t] = (counts[t] || 0) + 1; });
-        return [Math.max(0, ...Object.values(counts)), 3];
-      } },
+      req: "Collect all 3 host nations: Kenya, Tanzania, Uganda", check: s => [HOSTS.filter(h => s.cards.some(c => c.aid === h)).length, 3] },
     { id: "hotel", title: "Zanzibar Hotel Weekend", brand: "Partner · Beach Resort", emoji: "🏝️", bg: "#ffe07a",
       req: "Own 1 Legendary artifact", check: s => [s.cards.filter(c => c.rarity === "legendary").length, 1] },
   ];
@@ -117,6 +119,12 @@
   let state;
   try { state = { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; }
   catch { state = defaultState(); }
+  // Migrate cards saved before artifacts replaced player cards
+  const OLD_PID_TO_ART = { p10: "ng-eagle", p11: "sn-lion", p12: "ma-lion", p13: "ci-tembo", p14: "eg-ahram" };
+  state.cards.forEach(c => {
+    if (!c.aid) c.aid = OLD_PID_TO_ART[c.pid] || "tz-twiga";
+    delete c.pid; delete c.stats;
+  });
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
 
   // ---------- Helpers ----------
@@ -199,54 +207,94 @@
   }
 
   // ---------- Card rendering ----------
-  function makeCard(pid, rarity) {
+  function makeCard(aid, rarity) {
     const r = RARITY[rarity];
-    const [lo, hi] = r.stat;
     return {
       uid: "c" + (state.uid++) + "-" + Date.now().toString(36),
-      pid, rarity,
+      aid, rarity,
       serial: rand(1, r.mint),
-      stats: { PAC: rand(lo, hi), SHO: rand(lo, hi), PAS: rand(lo, hi), DEF: rand(lo, hi) },
       value: Math.round(r.value * (0.8 + Math.random() * 0.6) / 50) * 50,
     };
   }
+  const randomArtifact = () => pick(ARTIFACTS).id;
 
   const GRADE = { common: "8.5", rare: "9", epic: "9.5", legendary: "10" };
+  const DENOM = { common: 500, rare: 1000, epic: 2000, legendary: 5000 };
   function crest(t) {
     return t.kind === "nation"
       ? `<span class="crest" style="background:${t.flag}" title="${esc(t.name)}"></span>`
       : `<span class="crest club" style="background:${t.c1};color:${t.c2}" title="${esc(t.name)}">${esc(t.short.slice(0, 1))}</span>`;
   }
+  const slabLabel = (qrSeed, line1, line2, line3, gradeSmall, gradeBig, cls = "") =>
+    `<div class="slab-label ${cls}">${qrSVG(qrSeed)}
+      <div class="sl-txt"><b>${line1}</b><span>${line2}</span><span>${line3}</span></div>
+      <div class="grade"><small>${gradeSmall}</small><b>${gradeBig}</b></div></div>`;
 
+  // Tradeable artifact: a perforated stamp of original artwork, sealed in a graded slab
   function cardHTML(c, opts = {}) {
-    const p = playerById[c.pid] || PLAYERS[0], t = teamById[p.team], r = RARITY[c.rarity];
-    const parts = p.name.split(" "), last = parts.pop(), first = parts.join(" ");
+    const a = artById[c.aid] || ARTIFACTS[0], r = RARITY[c.rarity];
     const serial = `${String(c.serial).padStart(3, "0")}/${fmt(r.mint)}`;
-    const statRows = Object.entries(c.stats).map(([k, v]) =>
-      `<div class="stat"><span>${k}</span><span class="stat-bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`).join("");
-    const label = `<div class="slab-label">
-        ${qrSVG(c.serial)}
-        <div class="sl-txt"><b>2026 Shabiki · ${esc(t.short)}</b><span>${esc(p.name)}</span><span>${r.label} · #${serial}</span></div>
-        <div class="grade"><small>${c.rarity === "legendary" ? "GEM MT" : "MINT"}</small><b>${GRADE[c.rarity]}</b></div>
-      </div>`;
-    return `<div class="card r-${c.rarity}" data-uid="${c.uid}" style="--c1:${t.c1};--c2:${t.c2}" ${opts.noflip ? "" : 'tabindex="0" role="button" aria-label="' + esc(p.name) + ", " + esc(t.name) + ", " + r.label + ' artifact. Press to flip."'}>
+    const label = slabLabel(c.serial, "Shabiki · Road to 2027", esc(a.title), `${r.label} · #${serial}`, c.rarity === "legendary" ? "GEM MT" : "MINT", GRADE[c.rarity]);
+    const flip = opts.noflip ? "" : `tabindex="0" role="button" aria-label="${esc(a.title)}, ${esc(a.nation)}, ${r.label} artifact. Press to flip."`;
+    return `<div class="card art r-${c.rarity}" data-uid="${c.uid}" style="--ink:${a.ink}" ${flip}>
+      <div class="card-inner">
+        <div class="card-face card-front">
+          ${label}
+          <div class="cardbody"><div class="stamp">
+            <div class="stamp-in">
+              <div class="stamp-top"><span class="denom"><small>TZS</small>${fmt(DENOM[c.rarity])}</span><span class="series">Pamoja<br>Series</span></div>
+              <div class="stamp-art">${artSVG(a)}</div>
+              <div class="stamp-name">${esc(a.nation.includes("·") ? "Pamoja" : a.nation)}</div>
+              <div class="stamp-sub">${esc(a.title)}${a.host ? " · Host 2027" : ""}</div>
+            </div>
+            <div class="card-shine"></div>
+          </div></div>
+        </div>
+        <div class="card-face card-back">
+          ${label}
+          <div class="cardbody"><div class="cb-in back-in">
+            <h4>${esc(a.title)}</h4>
+            <span class="bteam">${esc(a.nation)}${a.host ? " · 2027 host" : ""}</span>
+            <p class="lore">${esc(a.lore)}</p>
+            <div class="meta-rows">
+              <span><small>Rarity</small><b>${r.label}</b></span>
+              <span><small>Edition</small><b>#${serial}</b></span>
+              <span><small>Pool entries</small><b>${r.entries}</b></span>
+            </div>
+            <span class="card-value">≈ ${tzs(c.value)}</span>
+            <span class="serial">ORIGINAL ARTWORK · SHABIKI${c.staked ? " · STAKED" : ""}</span>
+          </div></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Player Watch: real player, real stats, SAMPLE only (not in packs, not for sale)
+  function playerCardHTML(p) {
+    const t = teamById[p.nation], parts = p.name.split(" "), last = parts.pop(), first = parts.join(" ");
+    const seed = p.name.length * 97 + p.num;
+    const label = slabLabel(seed, "Player Watch · Sample", esc(p.name), "Not for sale", "SAMPLE", "—", "sample");
+    const cs = p.club_stats, it = p.intl;
+    const asof = d => d ? ` <small>as of ${esc(d)}</small>` : "";
+    return `<div class="card pcard" data-pid="${p.id}" style="--c1:${t.c1};--c2:${t.c2}" tabindex="0" role="button" aria-label="${esc(p.name)} sample card. Press to flip for stats.">
       <div class="card-inner">
         <div class="card-face card-front">
           ${label}
           <div class="cardbody"><div class="cb-in">
             <div class="photo">${playerArt(p)}</div>
-            <span class="vleft">${esc(t.kind === "club" ? t.league : t.name + " · " + t.short)}</span>
+            <span class="vleft">${esc(p.club)} · ${esc(p.league)}</span>
             <div class="rail">
               <span class="vname">${esc(last)}</span>
               <span class="numpos"><b>${p.num}</b><small>${esc(p.pos)}</small></span>
               ${crest(t)}
-              <span class="rdia" title="${r.label}">◆</span>
+              <span class="rdia">◆</span>
             </div>
             <div class="plate" style="--len:${Math.max(6, last.length)}">
               <span class="row1"><span class="first">${esc(first)}</span><span class="nation">${esc(t.name)}</span></span>
               <span class="last">${esc(last)}</span>
             </div>
-            <div class="micro">${qrSVG(c.serial + 7)}<span>SHB</span><span>#${serial}</span></div>
+            <div class="micro">${qrSVG(seed + 3)}<span>SHB</span><span>SAMPLE</span></div>
+            <span class="sample-stamp">Sample</span>
             <div class="card-shine"></div>
           </div></div>
         </div>
@@ -255,10 +303,15 @@
           <div class="cardbody"><div class="cb-in back-in">
             <h4>${esc(p.name)}</h4>
             <span class="bteam">${crest(t)} ${esc(t.name)} · ${esc(p.pos)} · #${p.num}</span>
-            ${statRows}
-            <span class="card-value">≈ ${tzs(c.value)}</span>
-            <p class="fact">${esc(p.fact)}</p>
-            <span class="serial">SERIAL ${serial}${c.staked ? " · STAKED" : ""}</span>
+            <div class="statgrid">
+              <span><b>${cs.apps}</b><small>${esc(p.club)} apps</small></span>
+              <span><b>${cs.goals}</b><small>Club goals</small></span>
+              <span><b>${it.caps ?? "—"}</b><small>${esc(t.name)} caps</small></span>
+              <span><b>${it.goals ?? "—"}</b><small>Int'l goals</small></span>
+            </div>
+            <p class="asof">Club: since ${cs.since}${asof(cs.asOf)}<br>${esc(t.name)}: ${esc(it.years)}${asof(it.asOf)}</p>
+            <ul class="honours">${p.honours.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+            <span class="serial">Source: Wikipedia · not for sale</span>
           </div></div>
         </div>
       </div>
@@ -294,7 +347,7 @@
 
   // ---------- Hero ----------
   function renderHero() {
-    const demo = [makeCard("p4", "legendary"), makeCard("p1", "epic"), makeCard("p7", "rare")];
+    const demo = [makeCard("ke-lion", "legendary"), makeCard("tz-twiga", "epic"), makeCard("ug-crane", "rare")];
     $("#hero-card-slot").innerHTML = cardHTML(demo[0], { noflip: true });
     $("#hero-fan").innerHTML = cardHTML(demo[2], { noflip: true }) + cardHTML(demo[1], { noflip: true });
   }
@@ -306,11 +359,11 @@
       (f, p) => `<b>@${f}</b> traded for ${p}`,
       (f) => `<b>@${f}</b> claimed 2× Matchday Tickets 🎟️`,
       (f) => `<b>@${f}</b> scored 5/5 on the daily quiz 🧠`,
-      (f) => `<b>@${f}</b> joined the Taifa Stars fan club 🇹🇿`,
+      (f) => `<b>@${f}</b> completed the 2027 hosts set: Kenya, Tanzania, Uganda`,
       (f) => `<b>@${f}</b> won ${tzs(pick([25000, 50000, 120000]))} from the cash pool 💰`,
     ];
     for (let i = 0; i < 12; i++) {
-      const f = pick(FANS).handle, p = pick(PLAYERS).name, r = pick(["rare", "epic", "legendary"]);
+      const f = pick(FANS).handle, p = pick(ARTIFACTS).title, r = pick(["rare", "epic", "legendary"]);
       items.push(`<span class="ticker-item">${pick(verbs)(f, p, r)}</span>`);
     }
     $("#ticker-track").innerHTML = items.join("") + items.join(""); // doubled for seamless loop
@@ -363,9 +416,9 @@
     }
 
     const pulled = [];
-    for (let i = 0; i < pk.cards; i++) pulled.push(makeCard(pick(PLAYERS).id, rollRarity(pk.odds)));
+    for (let i = 0; i < pk.cards; i++) pulled.push(makeCard(randomArtifact(), rollRarity(pk.odds)));
     if (pk.guarantee && !pulled.some(c => RARITIES.indexOf(c.rarity) >= RARITIES.indexOf(pk.guarantee))) {
-      pulled[pulled.length - 1] = makeCard(pick(PLAYERS).id, pk.guarantee);
+      pulled[pulled.length - 1] = makeCard(randomArtifact(), pk.guarantee);
     }
     pulled.sort((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity));
     state.cards.push(...pulled); save();
@@ -455,7 +508,7 @@
       const upIdx = Math.min(3, RARITIES.indexOf(card.rarity) + (Math.random() < .35 ? 1 : 0));
       offers.unshift(makeOffer(card.rarity, RARITIES[upIdx], card.uid));
       renderTrades();
-      toast(`<b>New offer</b> for your ${esc(playerById[card.pid].name)}!`);
+      toast(`<b>New offer</b> for your ${esc(artById[card.aid].title)}!`);
     }, 2500);
   });
 
@@ -463,7 +516,7 @@
   let offers = [];
   function makeOffer(wantRarity, giveRarity, forUid) {
     const fan = pick(FANS);
-    return { id: "o" + Math.random().toString(36).slice(2, 8), fan, want: wantRarity, give: makeCard(pick(PLAYERS).id, giveRarity), forUid };
+    return { id: "o" + Math.random().toString(36).slice(2, 8), fan, want: wantRarity, give: makeCard(randomArtifact(), giveRarity), forUid };
   }
   function genOffers() {
     offers = [];
@@ -478,18 +531,18 @@
     if (o.forUid) return state.cards.find(c => c.uid === o.forUid && !c.staked);
     // prefer a duplicate player, else any non-staked card of that rarity
     const pool = state.cards.filter(c => c.rarity === o.want && !c.staked);
-    const counts = {}; state.cards.forEach(c => counts[c.pid] = (counts[c.pid] || 0) + 1);
-    return pool.sort((a, b) => counts[b.pid] - counts[a.pid])[0];
+    const counts = {}; state.cards.forEach(c => counts[c.aid] = (counts[c.aid] || 0) + 1);
+    return pool.sort((a, b) => counts[b.aid] - counts[a.aid])[0];
   }
   function renderTrades() {
     $("#trades-list").innerHTML = offers.map(o => {
       const mine = tradeableFor(o);
-      const giveP = playerById[o.give.pid];
+      const giveA = artById[o.give.aid];
       return `<div class="trade">
         ${cardHTML(o.give, { noflip: true })}
         <div>
           <div class="trade-user">${avatar(o.fan.handle, o.fan.color)} @${esc(o.fan.handle)}</div>
-          <p>Offers <b>${esc(giveP.name)}</b> <span class="r-tag ${o.give.rarity}">${RARITY[o.give.rarity].label}</span><br/>
+          <p>Offers <b>${esc(giveA.title)}</b> <span class="r-tag ${o.give.rarity}">${RARITY[o.give.rarity].label}</span><br/>
           for ${o.forUid ? "<b>your listed card</b>" : "any of your"} <span class="r-tag ${o.want}">${RARITY[o.want].label}</span></p>
           <button class="btn btn-small ${mine ? "btn-primary" : "btn-ghost"}" data-accept="${o.id}" ${mine ? "" : "disabled"}>${mine ? "Accept trade" : "Need a " + RARITY[o.want].label}</button>
         </div>
@@ -721,20 +774,24 @@
   });
 
   function renderPlayers() {
-    $("#players-row").innerHTML = PLAYERS.map(p => {
-      const t = teamById[p.team], on = state.following.includes(p.id);
-      return `<div class="player">
-        <div class="player-face" style="--c1:${t.c1};--c2:${t.c2}">${playerArt(p)}</div>
-        <b>${esc(p.name)}</b><small>${esc(t.name)} · ${esc(p.pos)}</small>
-        <button class="btn ${on ? "joined" : "btn-ghost"}" data-follow="${p.id}">${on ? "Following" : "+ Follow"}</button>
+    $("#watch-grid").innerHTML = PLAYERS.map(p => {
+      const on = state.following.includes(p.id);
+      const credit = p.photoCredit
+        ? `Photo: <a href="${esc(p.photoCredit.page)}" target="_blank" rel="noopener">${esc(p.photoCredit.artist)}</a>, ${esc(p.photoCredit.license)}, via Wikimedia Commons`
+        : "Photo pending licence";
+      return `<div class="card-wrap watch">${playerCardHTML(p)}
+        <div class="card-actions"><button class="btn ${on ? "joined" : "btn-ghost"}" data-follow="${p.id}">${on ? "✓ Following" : "+ Follow"}</button></div>
+        <p class="credit">${credit} · <a href="${esc(p.wiki)}" target="_blank" rel="noopener">Stats source</a></p>
       </div>`;
     }).join("");
+    bindCardInteractions($("#watch-grid"));
   }
-  $("#players-row").addEventListener("click", e => {
+  $("#watch-grid").addEventListener("click", e => {
     const b = e.target.closest("[data-follow]"); if (!b) return;
+    e.stopPropagation();
     const id = b.dataset.follow;
     if (state.following.includes(id)) state.following = state.following.filter(x => x !== id);
-    else { state.following.push(id); toast(`Following <b>${esc(playerById[id].name)}</b>. You'll get their drops first.`); }
+    else { state.following.push(id); toast(`Following <b>${esc(playerById[id].name)}</b>. We'll tell you when their official card drops.`); }
     save(); renderPlayers();
   });
 

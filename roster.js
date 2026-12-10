@@ -1,14 +1,18 @@
 /* =========================================================
-   Shabiki roster: edit this file to change teams and players.
+   Shabiki roster
 
-   PHOTOS: put a licensed photo in assets/players/ and set `photo`,
-   e.g. photo: "assets/players/p1.jpg". A portrait cut-out (PNG with a
-   transparent background, about 800×1000) looks best. Players without
-   a photo show a silhouette placeholder.
+   teams   : clubs and national teams for fan clubs and flags
+             (colours and flags only, no club/federation logos)
+   players : PLAYER WATCH. Real players shown as SAMPLE stat cards.
+             They are NOT in packs and NOT for sale. They become
+             collectible only once the player/club licenses them.
 
-   Player names below are PLACEHOLDERS. Use real players only once
-   you hold the image and name rights (club, league, federation or
-   the players' agents).
+   Stats are from each player's English Wikipedia infobox, read on
+   10 Dec 2026, with the "as of" date Wikipedia gives. For launch,
+   switch to an official data feed (league or a licensed provider).
+
+   Photos: CC-licensed images from Wikimedia Commons, credited in
+   `photoCredit`. Players without one show a silhouette.
    ========================================================= */
 window.SHABIKI_ROSTER = {
   teams: [
@@ -16,30 +20,69 @@ window.SHABIKI_ROSTER = {
     { id: "yanga", name: "Young Africans SC", short: "YANGA", kind: "club", league: "NBC Premier League", city: "Dar es Salaam", c1: "#0a7d38", c2: "#f6d200", members: 18420 },
     { id: "simba", name: "Simba SC",          short: "SIMBA", kind: "club", league: "NBC Premier League", city: "Dar es Salaam", c1: "#c8102e", c2: "#ff8a8a", members: 17960 },
     { id: "azam",  name: "Azam FC",           short: "AZAM",  kind: "club", league: "NBC Premier League", city: "Dar es Salaam", c1: "#0b4ea2", c2: "#6fb6ff", members: 6240 },
-    // African national teams (flag colours, no federation logos)
-    { id: "tz", name: "Tanzania",    short: "TAIFA STARS",   kind: "nation", league: "CAF", city: "Tanzania",    c1: "#1e5aa8", c2: "#1eb53a", flag: "linear-gradient(135deg,#1eb53a 0 38%,#fcd116 38% 42%,#000 42% 58%,#fcd116 58% 62%,#00a3dd 62%)", members: 21300 },
-    { id: "ng", name: "Nigeria",     short: "SUPER EAGLES",  kind: "nation", league: "CAF", city: "Nigeria",     c1: "#008751", c2: "#7ddc9f", flag: "linear-gradient(90deg,#008751 0 33%,#fff 33% 67%,#008751 67%)", members: 9800 },
-    { id: "sn", name: "Senegal",     short: "LIONS OF TERANGA", kind: "nation", league: "CAF", city: "Senegal",  c1: "#00853f", c2: "#fdef42", flag: "linear-gradient(90deg,#00853f 0 33%,#fdef42 33% 67%,#e31b23 67%)", members: 7400 },
-    { id: "ma", name: "Morocco",     short: "ATLAS LIONS",   kind: "nation", league: "CAF", city: "Morocco",     c1: "#c1272d", c2: "#ff8a7a", flag: "radial-gradient(circle,#006233 0 18%,#c1272d 19%)", members: 8900 },
-    { id: "ci", name: "Ivory Coast", short: "LES ÉLÉPHANTS", kind: "nation", league: "CAF", city: "Côte d'Ivoire", c1: "#f77f00", c2: "#ffc27a", flag: "linear-gradient(90deg,#f77f00 0 33%,#fff 33% 67%,#009e60 67%)", members: 6100 },
-    { id: "eg", name: "Egypt",       short: "THE PHARAOHS",  kind: "nation", league: "CAF", city: "Egypt",       c1: "#ce1126", c2: "#ff7d7d", flag: "linear-gradient(180deg,#ce1126 0 33%,#fff 33% 67%,#111 67%)", members: 7700 },
+    // 2027 hosts
+    { id: "tz", name: "Tanzania", short: "TAIFA STARS",    kind: "nation", host: true, c1: "#1e5aa8", c2: "#1eb53a", flag: "linear-gradient(135deg,#1eb53a 0 38%,#fcd116 38% 42%,#000 42% 58%,#fcd116 58% 62%,#00a3dd 62%)", members: 21300 },
+    { id: "ke", name: "Kenya",    short: "HARAMBEE STARS", kind: "nation", host: true, c1: "#bb0000", c2: "#006600", flag: "linear-gradient(180deg,#000 0 30%,#fff 30% 34%,#bb0000 34% 66%,#fff 66% 70%,#006600 70%)", members: 16800 },
+    { id: "ug", name: "Uganda",   short: "THE CRANES",     kind: "nation", host: true, c1: "#d90000", c2: "#fcdc04", flag: "linear-gradient(180deg,#000 0 17%,#fcdc04 17% 33%,#d90000 33% 50%,#000 50% 67%,#fcdc04 67% 83%,#d90000 83%)", members: 12100 },
+    // More African nations
+    { id: "ng", name: "Nigeria",     short: "SUPER EAGLES",     kind: "nation", c1: "#008751", c2: "#7ddc9f", flag: "linear-gradient(90deg,#008751 0 33%,#fff 33% 67%,#008751 67%)", members: 9800 },
+    { id: "sn", name: "Senegal",     short: "LIONS OF TERANGA", kind: "nation", c1: "#00853f", c2: "#fdef42", flag: "linear-gradient(90deg,#00853f 0 33%,#fdef42 33% 67%,#e31b23 67%)", members: 7400 },
+    { id: "ma", name: "Morocco",     short: "ATLAS LIONS",      kind: "nation", c1: "#c1272d", c2: "#ff8a7a", flag: "radial-gradient(circle,#006233 0 18%,#c1272d 19%)", members: 8900 },
+    { id: "eg", name: "Egypt",       short: "THE PHARAOHS",     kind: "nation", c1: "#ce1126", c2: "#ff7d7d", flag: "linear-gradient(180deg,#ce1126 0 33%,#fff 33% 67%,#111 67%)", members: 7700 },
+    { id: "gh", name: "Ghana",       short: "BLACK STARS",      kind: "nation", c1: "#006b3f", c2: "#fcd116", flag: "linear-gradient(180deg,#ce1126 0 33%,#fcd116 33% 67%,#006b3f 67%)", members: 6900 },
+    { id: "ci", name: "Ivory Coast", short: "LES ÉLÉPHANTS",    kind: "nation", c1: "#f77f00", c2: "#ffc27a", flag: "linear-gradient(90deg,#f77f00 0 33%,#fff 33% 67%,#009e60 67%)", members: 6100 },
   ],
 
-  // Keep ids stable: fans' saved cards point at them.
   players: [
-    { id: "p1",  name: "Baraka Mwinyi",   team: "yanga", pos: "ST",  num: 9,  fact: "Scored in 7 straight derbies." },
-    { id: "p2",  name: "Juma Kassim",     team: "yanga", pos: "CAM", num: 8,  fact: "Most assists of the season." },
-    { id: "p3",  name: "Hamisi Selemani", team: "yanga", pos: "GK",  num: 1,  fact: "14 clean sheets and counting." },
-    { id: "p4",  name: "Abdul Mrisho",    team: "simba", pos: "ST",  num: 11, fact: "Fastest hat-trick in league history." },
-    { id: "p5",  name: "Saidi Lukumay",   team: "simba", pos: "CB",  num: 4,  fact: "Has never been sent off." },
-    { id: "p6",  name: "Rashidi Ally",    team: "simba", pos: "CM",  num: 10, fact: "Free-kick specialist." },
-    { id: "p7",  name: "Faraji Bakari",   team: "azam",  pos: "RW",  num: 7,  fact: "Grew up playing beach football." },
-    { id: "p8",  name: "Zawadi Nassor",   team: "tz",    pos: "CM",  num: 6,  fact: "Ran 13km in a single match." },
-    { id: "p9",  name: "Emmanuel Lyimo",  team: "tz",    pos: "CB",  num: 5,  fact: "Captain at just 21 years old." },
-    { id: "p10", name: "Chidi Okafor",    team: "ng",    pos: "ST",  num: 19, fact: "Scored from his own half." },
-    { id: "p11", name: "Pape Mbengue",    team: "sn",    pos: "GK",  num: 16, fact: "Saved 5 penalties this season." },
-    { id: "p12", name: "Youssef Amrani",  team: "ma",    pos: "CM",  num: 14, fact: "Fan vote: Player of the Month." },
-    { id: "p13", name: "Koffi Yao",       team: "ci",    pos: "LW",  num: 21, fact: "Top scorer in qualifying." },
-    { id: "p14", name: "Karim Fathy",     team: "eg",    pos: "RB",  num: 3,  fact: "Ran the length of the pitch to score." },
+    { id: "samatta", name: "Mbwana Samatta", nation: "tz", club: "Le Havre", league: "Ligue 1", pos: "ST", num: 25,
+      club_stats: { apps: 34, goals: 5, since: 2025, asOf: "18 Oct 2026" },
+      intl: { caps: 89, goals: 22, years: "2011–2026" },
+      honours: ["CAF Champions League winner, 2015 (TP Mazembe)", "Belgian Pro League champion and Golden Shoe, 2018–19 (Genk)", "First Tanzanian to play and score in the Premier League"],
+      wiki: "https://en.wikipedia.org/wiki/Mbwana_Samatta" },
+    { id: "mzize", name: "Clement Mzize", nation: "tz", club: "Young Africans", league: "NBC Premier League", local: "yanga", pos: "FW", num: 24,
+      club_stats: { apps: 78, goals: 33, since: 2022 },
+      intl: { caps: 10, years: "2023–", asOf: "1 Jul 2025" },
+      honours: ["Yanga forward since 2022", "Tanzania international since 2023"],
+      wiki: "https://en.wikipedia.org/wiki/Clement_Mzize" },
+    { id: "feisal", name: "Feisal Salum", nation: "tz", club: "Azam FC", league: "NBC Premier League", local: "azam", pos: "CAM", num: 6,
+      club_stats: { apps: 54, goals: 23, since: 2023 },
+      intl: { caps: 60, goals: 5, years: "2018–", asOf: "30 Dec 2025" },
+      honours: ["Mapinduzi Cup winner, 2025 (Zanzibar)"],
+      wiki: "https://en.wikipedia.org/wiki/Feisal_Salum" },
+    { id: "olunga", name: "Michael Olunga", nation: "ke", club: "Al-Arabi", league: "Qatar Stars League", pos: "ST", num: 14,
+      club_stats: { apps: 11, goals: 6, since: 2025, asOf: "17 Jan 2026" },
+      intl: { caps: 71, goals: 35, years: "2015–", asOf: "17 Nov 2026" },
+      honours: ["J.League Player of the Year and top scorer, 2020", "Qatar Stars League top scorer, 2021–22 and 2022–23", "Kenyan Premier League champion, 2014 and 2015 (Gor Mahia)"],
+      wiki: "https://en.wikipedia.org/wiki/Michael_Olunga" },
+    { id: "okello", name: "Allan Okello", nation: "ug", club: "AS FAR", league: "Botola Pro", pos: "CAM", num: 14,
+      club_stats: { apps: 3, goals: 0, since: 2026, asOf: "3 Nov 2026" },
+      intl: { caps: 35, goals: 6, years: "2019–", asOf: "8 Sep 2025" },
+      honours: ["Uganda Premier League champion and Golden Boot, 2024–25 (Vipers)", "Uganda Cup winner, 2024–25", "FUFA Footballer of the Year, 2019"],
+      wiki: "https://en.wikipedia.org/wiki/Allan_Okello" },
+    { id: "salah", name: "Mohamed Salah", nation: "eg", club: "Trabzonspor", league: "Süper Lig", pos: "RW", num: 10,
+      club_stats: { apps: 14, goals: 10, since: 2026, asOf: "6 Dec 2026" },
+      intl: { caps: 124, goals: 70, years: "2011–", asOf: "17 Nov 2026" },
+      honours: ["Premier League champion, 2019–20 and 2024–25 (Liverpool)", "UEFA Champions League winner, 2018–19", "AFCON runner-up, 2017 and 2021"],
+      wiki: "https://en.wikipedia.org/wiki/Mohamed_Salah" },
+    { id: "osimhen", name: "Victor Osimhen", nation: "ng", club: "Galatasaray", league: "Süper Lig", pos: "ST", num: 45,
+      club_stats: { apps: 29, goals: 23, since: 2025, asOf: "30 Oct 2026" },
+      intl: { caps: 51, goals: 35, years: "2017–", asOf: "14 Jan 2026" },
+      honours: ["Serie A champion, 2022–23 (Napoli)", "Süper Lig champion, 2024–25 and 2025–26", "FIFA U-17 World Cup winner and Golden Boot, 2015"],
+      wiki: "https://en.wikipedia.org/wiki/Victor_Osimhen" },
+    { id: "hakimi", name: "Achraf Hakimi", nation: "ma", club: "Paris Saint-Germain", league: "Ligue 1", pos: "RB", num: 2,
+      club_stats: { apps: 138, goals: 22, since: 2021, asOf: "25 Nov 2026" },
+      intl: { caps: 105, goals: 14, years: "2016–", asOf: "17 Nov 2026" },
+      honours: ["UEFA Champions League winner, 2017–18, 2024–25 and 2025–26", "Ligue 1 champion ×5, 2021–22 to 2025–26", "AFCON runner-up, 2025"],
+      wiki: "https://en.wikipedia.org/wiki/Achraf_Hakimi" },
+    { id: "mane", name: "Sadio Mané", nation: "sn", club: "Al-Nassr", league: "Saudi Pro League", pos: "LW", num: 10,
+      club_stats: { apps: 102, goals: 40, since: 2023, asOf: "4 Dec 2026" },
+      intl: { caps: 134, goals: 56, years: "2012–", asOf: "1 Jul 2026" },
+      honours: ["AFCON winner, 2021 and 2025", "UEFA Champions League winner, 2018–19 (Liverpool)", "Premier League champion, 2019–20"],
+      wiki: "https://en.wikipedia.org/wiki/Sadio_Man%C3%A9" },
+    { id: "kudus", name: "Mohammed Kudus", nation: "gh", club: "Tottenham Hotspur", league: "Premier League", pos: "RW", num: 20,
+      club_stats: { apps: 32, goals: 3, since: 2025, asOf: "7 Dec 2026" },
+      intl: { caps: 46, goals: 13, years: "2019–", asOf: "12 Oct 2025" },
+      honours: ["Eredivisie champion, 2020–21 and 2021–22 (Ajax)", "Ghana Footballer of the Year, 2023", "UEFA Europa League Goal of the Season, 2023–24"],
+      wiki: "https://en.wikipedia.org/wiki/Mohammed_Kudus" },
   ],
 };

@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shabiki — Prove you're a real super fan</title>
-  <meta name="claude:search" content="Interactive landing page for a gamified football super fan app. Visitors rip open card packs, collect and trade baseball-card style player artifacts, claim prize rewards, play quizzes and puzzles, join fan clubs and climb a weekly leaderboard. Bright mint, teal and cream design with bold speech-bubble chips." />
-  <meta name="description" content="Collect, trade and win with Shabiki. Claim baseball-card style fan artifacts from TZS 500, play quizzes, join fan clubs and become Super Fan of the Week." />
+  <meta name="claude:search" content="Interactive landing page for a gamified African football super fan app. Visitors follow real players on sample stat cards, rip open packs of original stamp-style artwork artifacts, trade them, claim prize rewards, play quizzes and puzzles, join fan clubs and climb a weekly leaderboard. Bright mint, teal and cream design with bold speech-bubble chips." />
+  <meta name="description" content="Collect, trade and win with Shabiki. Collect Road to 2027 fan artifacts from TZS 500, follow Africa's top players, play quizzes, join fan clubs and become Super Fan of the Week." />
   <meta name="theme-color" content="#3DDC97" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,6 +19,7 @@
       <span class="logo-bubble">shabiki</span>
     </a>
     <nav class="nav-links" aria-label="Main">
+      <a href="#watch">Player Watch</a>
       <a href="#packs">Packs</a>
       <a href="#collection">Collection</a>
       <a href="#win">Win</a>
@@ -42,7 +43,7 @@
           <span class="bubble b-white tilt-l">wa kweli?</span>
         </div>
         <h1>Prove you're the <mark>realest</mark> fan.</h1>
-        <p class="lead">Collect baseball-card style fan artifacts, trade them with other fans and cash them in for real prizes: cash pools, jerseys, match tickets and hotel stays. Packs start at <b>TZS 500</b>.</p>
+        <p class="lead">Collect numbered fan artifacts on the Road to 2027, trade them with other fans and cash them in for real prizes: cash pools, jerseys, match tickets and hotel stays. Packs start at <b>TZS 500</b>.</p>
         <div class="hero-ctas">
           <button class="btn btn-primary" data-open-pack="free">Claim your free pack</button>
           <a href="#how" class="btn btn-ghost">How it works</a>
@@ -101,7 +102,7 @@
         <article class="step s-teal">
           <span class="step-num">02</span>
           <h3>Collect</h3>
-          <p>Every artifact is a numbered, limited fan card for a player or a moment. Common to Legendary.</p>
+          <p>Every artifact is numbered, limited original art: the lions, cranes and eagles of African football. Common to Legendary.</p>
           <div class="step-art">✦</div>
         </article>
         <article class="step s-mint">
@@ -119,12 +120,28 @@
       </div>
     </section>
 
+    <!-- ============ PLAYER WATCH ============ -->
+    <section id="watch" class="section section-dark">
+      <div class="section-head row">
+        <div>
+          <span class="eyebrow">Road to 2027 · Player Watch</span>
+          <h2>The stars to <span class="hl">watch</span></h2>
+          <p class="sub light">Real players with season numbers and honours. Tap a card to flip it.</p>
+        </div>
+        <div class="notice">
+          <b>Sample cards · not for sale</b>
+          <span>These cards aren't in packs. Official player cards drop only once players and clubs license them. Follow a player to hear first.</span>
+        </div>
+      </div>
+      <div class="watch-grid" id="watch-grid"></div>
+    </section>
+
     <!-- ============ PACKS ============ -->
     <section id="packs" class="section section-mint">
       <div class="section-head">
-        <span class="eyebrow">Rip a pack</span>
-        <h2>Claim your <span class="hl">artifacts</span></h2>
-        <p class="sub">Demo mode: you start with a TZS 5,000 wallet. Nothing is charged.</p>
+        <span class="eyebrow">Rip a pack · Pamoja Series</span>
+        <h2>Collect the <span class="hl">Road to 2027</span></h2>
+        <p class="sub">Original artwork of the lions, cranes, eagles and stars of African football, building up to the 2027 tournament in Kenya, Tanzania and Uganda. Collect every nation, trade duplicates and claim rewards. Demo mode: you start with a TZS 5,000 wallet and nothing is charged.</p>
       </div>
       <div class="packs" id="packs-grid"></div>
     </section>
@@ -144,7 +161,7 @@
           <button class="chip" data-filter="legendary">Legendary</button>
         </div>
       </div>
-      <p class="hint">Tap a card to flip it and see its stats.</p>
+      <p class="hint">Tap a card to flip it and read its story.</p>
       <div class="collection" id="collection-grid"></div>
 
       <div class="trade-floor">
@@ -231,11 +248,6 @@
           </form>
         </div>
       </div>
-
-      <div class="players">
-        <h3>Follow players</h3>
-        <div class="players-row" id="players-row"></div>
-      </div>
     </section>
 
     <!-- ============ LEADERBOARD ============ -->
@@ -282,8 +294,8 @@
 
   <footer class="footer">
     <span class="logo-bubble small">shabiki</span>
-    <p>Made for the fans of East Africa. Player names and photos on this page are placeholders for the demo.</p>
-    <p class="fine">Shabiki is not affiliated with or endorsed by any club, league or federation shown.</p>
+    <p>Made for the fans of East Africa. Player Watch cards are samples, not for sale. Stats from Wikipedia; photos credited on each card.</p>
+    <p class="fine">Shabiki is not affiliated with or endorsed by any player, club, league, federation or CAF. Artifacts are original artwork.</p>
     <p class="fine">Prize pools and brand rewards are shown for illustration. Final terms will be published at launch.</p>
   </footer>
 
@@ -302,6 +314,7 @@
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
   <script src="roster.js"></script>
+  <script src="artifacts.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
