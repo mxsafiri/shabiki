@@ -85,7 +85,26 @@ Offers, Packs, Binder, Player Watch, Fan clubs, Ranks and Partners open as their
 ## Fan clubs & forums
 
 - Pick your team. Talk it out.
-- Join club · Hot threads · Matchday chat · LIVE
+- Start a club card: + Start a club / Your crew, your colours. Be the founder.
+- Club card: Join club → opens the club / Open club →
+- Hot threads (Tap one to join in) · Hot / New · Matchday chat (Everyone, all clubs) · LIVE
+
+## Inside a club (pop-up)
+
+- Header: club name · 18,421 fans · 317 online · You: Member / Founder 👑 / Visitor
+- Tabs: 💬 Chat · 🧵 Forum · 🏅 Fans
+- Chat: Message YANGA fans… · Send · 🔥
+- Forum: Start a thread: ask, predict, hype… · Post / ← All threads · Write a reply… · Reply / No replies yet. Be first.
+- Fans: club top 7 · Club captain 👑 · Top fan on Sunday becomes club captain.
+- Visitors: Join the club to chat. / Join the club to reply.
+- Footer: Leave club / Copy invite link (your own club)
+
+## Start a club (pop-up)
+
+- Start a club · Your crew. Your colours.
+- Club name · Who do you back? (Our own crew, or any team) · City · Colours
+- Create club · +30 pts
+- Fan-run clubs aren't official club or federation groups.
 
 ## Leaderboard
 

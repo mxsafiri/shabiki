@@ -254,7 +254,7 @@
       <div class="community">
         <div class="forum">
           <div class="forum-head">
-            <h3>Hot threads</h3>
+            <h3>Hot threads <small class="forum-hint">Tap one to join in</small></h3>
             <div class="filters small"><button class="chip on">Hot</button><button class="chip">New</button></div>
           </div>
           <ul class="threads" id="threads-list"></ul>
@@ -263,7 +263,7 @@
         <div class="chat">
           <div class="chat-head">
             <div>
-              <h3><span class="live-pill">Live</span> Matchday chat</h3>
+              <h3><span class="live-pill">Live</span> Matchday chat <small class="forum-hint">Everyone, all clubs</small></h3>
               <span class="online"><i></i> <b id="online-count">2,431</b> fans online</span>
             </div>
           </div>
@@ -434,6 +434,14 @@
     <div class="modal-body ch-body">
       <button class="modal-close" data-close aria-label="Close">✕</button>
       <div id="ch-stage"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="club-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Fan club">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-body room-body">
+      <button class="modal-close" data-close aria-label="Close">✕</button>
+      <div id="room"></div>
     </div>
   </div>
 

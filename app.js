@@ -1055,32 +1055,236 @@
   }
 
   // ---------- Clubs ----------
+  // ---------- Fan clubs: grid, rooms (chat, forum, fans) and fan-made clubs ----------
+  const LOUNGE = { id: "lounge", name: "Mashabiki Lounge", short: "LOUNGE", kind: "lounge", league: "Every fan, every club", city: "Everywhere", c1: "#111a15", c2: "#ffd400", members: 48210 };
+  const allClubs = () => [...(state.myClubs || []), ...TEAMS];
+  const clubById = id => id === "lounge" ? LOUNGE : allClubs().find(t => t.id === id);
+  const clubKind = t => t.mine ? "Your club" : t.kind === "fan" ? "Fan club" : t.kind === "club" ? "Club" : t.host ? "Host nation" : "Nation";
   function renderClubs() {
-    $("#clubs-grid").innerHTML = TEAMS.map(t => {
+    const start = `<button type="button" class="club club-new" id="start-club">
+        <span class="cn-plus">+</span><b>Start a club</b><small>Your crew, your colours. Be the founder.</small></button>`;
+    $("#clubs-grid").innerHTML = start + allClubs().map(t => {
       const joined = state.clubs.includes(t.id);
       const faces = shuffle(FANS).slice(0, 4).map(f => avatar(f.handle, f.color)).join("");
-      return `<article class="club" style="--c1:${t.c1};--c2:${t.c2}">
-        <div class="club-banner"><span class="club-crest">${crest(t)}</span><span class="club-kind">${t.kind === "club" ? "Club" : t.host ? "Host nation" : "Nation"}</span></div>
+      return `<article class="club${t.mine ? " mine" : ""}" style="--c1:${t.c1};--c2:${t.c2}" data-room="${t.id}">
+        <div class="club-banner"><span class="club-crest">${crest(t)}</span><span class="club-kind">${clubKind(t)}</span></div>
         <div class="club-body">
           <h4>${esc(t.name)}</h4>
-          <span class="meta">${esc(t.kind === "club" ? t.league : t.short)}</span>
-          <div class="club-stats"><b>${fmt(t.members + (joined ? 1 : 0))}</b><small>fans</small><div class="club-faces">${faces}</div></div>
-          <button class="btn btn-small ${joined ? "joined" : "btn-dark"}" data-club="${t.id}">${joined ? "✓ Joined" : "Join club"}</button>
+          <span class="meta">${esc(t.kind === "nation" ? t.short : t.league)}</span>
+          <div class="club-stats"><b>${fmt(t.members + (joined && !t.mine ? 1 : 0))}</b><small>fans</small><div class="club-faces">${t.mine ? avatar("you", "#3ddc97") : faces}</div></div>
+          ${joined ? `<button class="btn btn-small btn-primary" data-room="${t.id}">Open club →</button>`
+                   : `<button class="btn btn-small btn-dark" data-club="${t.id}">Join club</button>`}
         </div>
       </article>`;
     }).join("");
   }
+  function joinClub(id) {
+    if (state.clubs.includes(id)) return;
+    state.clubs.push(id); save();
+    addPoints(10, `Joined ${clubById(id).name}`);
+    pushChat("mashabiki_bot", `Karibu! @you just joined ${clubById(id).name} 🎉`);
+  }
   $("#clubs-grid").addEventListener("click", e => {
-    const b = e.target.closest("[data-club]"); if (!b) return;
-    const id = b.dataset.club;
-    if (state.clubs.includes(id)) { state.clubs = state.clubs.filter(x => x !== id); save(); }
-    else {
-      state.clubs.push(id); save();
-      addPoints(10, `Joined ${teamById[id].name}`);
-      pushChat("shabiki_bot", `Karibu! @you just joined ${teamById[id].name} 🎉`);
-    }
-    renderClubs();
+    if (e.target.closest("#start-club")) return openCreateClub();
+    const j = e.target.closest("[data-club]");
+    if (j) { joinClub(j.dataset.club); renderClubs(); return openRoom(j.dataset.club, "chat"); }
+    const r = e.target.closest("[data-room]");
+    if (r) openRoom(r.dataset.room, "chat");
   });
+
+  // Room content. Seeds are made up per club; the fan's own posts are saved.
+  const ROOM_CHAT = t => [
+    ["neema_fc", `${t.short} mpaka mwisho! 💪`],
+    ["juma_10", "Who's going to the next game? 🎟️"],
+    ["asha.j", `Anyone got a ${t.name} card to trade? Need it for my set`],
+    ["omari_ultra", `Watch party in ${t.city || "town"} this weekend?`],
+    ["rehema", "Predictions: 2-1 to us 😤"],
+    ["tumaini", "Karibu to all the new members 👋"],
+    ["barakaboy", "That last game had me shouting at the TV 😂"],
+    ["grace_l", "Who's doing the quiz streak this week?"],
+  ];
+  const ROOM_THREADS = t => [
+    { title: `Best ${t.short} moment of all time? 🏆`, by: "tumaini", votes: 214, time: "3h",
+      body: "Mine was the last-minute winner. Stadium went crazy.", replies: [["juma_10", "That night was unreal 😭"], ["asha.j", "Still have the video on my phone"]] },
+    { title: `Matchday meet-up spots${t.city && t.city !== "Everywhere" ? " in " + t.city : ""}`, by: "omari_ultra", votes: 131, time: "9h",
+      body: "Drop the best place to watch with other fans. Good screen, cold drinks.", replies: [["rehema", "Mama Zuri Café has a big screen 📺"]] },
+    { title: "Rate our season so far /10", by: "neema_fc", votes: 88, time: "1d",
+      body: "Be honest. I'm saying 7.", replies: [["barakaboy", "6. The defence needs work"], ["grace_l", "8! Too harsh guys"]] },
+  ];
+  const teamForThread = th => th.club === "General" ? "lounge" : (TEAMS.find(x => x.name === th.club || x.short === th.club.toUpperCase()) || {}).id;
+  function roomThreads(id) {
+    const t = clubById(id);
+    const global = THREADS.map((th, i) => ({ ...th, key: "g" + i, body: "", replies: [] })).filter(th => teamForThread(th) === id);
+    const seeds = ROOM_THREADS(t).map((th, k) => ({ ...th, key: id + "-s" + k }));
+    const mine = ((state.userThreads || {})[id] || []);
+    return [...mine, ...global, ...seeds].map(th => ({ ...th, replies: [...th.replies, ...((state.replies || {})[th.key] || [])] }));
+  }
+
+  let roomTimer = null, room = { id: null, tab: "chat", thread: null };
+  const stopRoom = () => clearInterval(roomTimer);
+  function openRoom(id, tab = "chat", threadKey = null) {
+    room = { id, tab, thread: threadKey };
+    renderRoom();
+    const m = $("#club-modal"); if (!m.classList.contains("open")) openModal(m);
+  }
+  function renderRoom() {
+    stopRoom();
+    const t = clubById(room.id); if (!t) return;
+    const joined = room.id === "lounge" || state.clubs.includes(room.id);
+    const online = t.mine ? 1 : Math.round(t.members * .017) + rand(0, 20);
+    const role = t.mine ? "Founder 👑" : joined ? "Member" : "Visitor";
+    $("#room").innerHTML = `
+      <div class="room-head" style="--c1:${t.c1};--c2:${t.c2}">
+        <span class="club-crest">${t.id === "lounge" ? '<span class="crest club" style="background:#111a15;color:#ffd400">M</span>' : crest(t)}</span>
+        <div class="room-title">
+          <span class="club-kind">${t.id === "lounge" ? "Open to all" : clubKind(t)}</span>
+          <h3>${esc(t.name)}</h3>
+          <span class="room-meta">${(n => fmt(n) + (n === 1 ? " fan" : " fans"))(t.members + (joined && !t.mine && t.id !== "lounge" ? 1 : 0))} · <i class="dot"></i>${fmt(online)} online · You: <b>${role}</b></span>
+        </div>
+        ${joined ? "" : `<button class="btn btn-primary" data-room-join>Join club</button>`}
+      </div>
+      <div class="room-tabs" role="tablist">
+        ${[["chat", "💬 Chat"], ["forum", "🧵 Forum"], ["fans", "🏅 Fans"]].map(([k, l]) => `<button class="chip ${room.tab === k ? "on" : ""}" data-room-tab="${k}">${l}</button>`).join("")}
+      </div>
+      <div class="room-panel" id="room-panel"></div>
+      ${t.mine ? `<div class="room-foot"><button class="btn btn-small btn-ghost" data-room-invite>Copy invite link</button></div>`
+        : joined && t.id !== "lounge" ? `<div class="room-foot"><button class="link-btn" data-room-leave>Leave club</button></div>` : ""}`;
+    ({ chat: roomChat, forum: roomForum, fans: roomFans })[room.tab](t, joined);
+  }
+  function roomMsg(handle, text, me) {
+    const log = $("#room-log"); if (!log) return;
+    const el = document.createElement("div");
+    el.className = "msg" + (me ? " me" : "");
+    el.innerHTML = avatar(me ? "you" : handle, me ? "#3ddc97" : undefined);
+    const bubble = document.createElement("div"); bubble.className = "bubble-msg";
+    const who = document.createElement("span"); who.className = "who"; who.textContent = me ? "You" : "@" + handle;
+    bubble.append(who, document.createTextNode(text)); el.appendChild(bubble);
+    log.appendChild(el); log.scrollTop = log.scrollHeight;
+  }
+  function roomChat(t, joined) {
+    const lines = ROOM_CHAT(t), saved = ((state.roomChat || {})[t.id] || []);
+    $("#room-panel").innerHTML = `<div class="chat room-chat">
+        <div class="chat-log" id="room-log" aria-live="polite"></div>
+        ${joined ? `<form class="chat-form" id="room-form">
+          <input type="text" id="room-input" placeholder="Message ${esc(t.short)} fans…" maxlength="140" autocomplete="off" />
+          <button type="button" class="emoji-btn" data-room-emoji="🔥" aria-label="Send fire">🔥</button>
+          <button type="submit" class="btn btn-primary btn-small">Send</button></form>`
+        : `<div class="room-locked">Join the club to chat. <button class="btn btn-small btn-primary" data-room-join>Join club</button></div>`}
+      </div>`;
+    if (t.mine && !saved.length) roomMsg("mashabiki_bot", `Your club is live 🎉 Share the invite link so your crew can join.`);
+    else lines.slice(0, 4).forEach(([h, x]) => roomMsg(h, x));
+    saved.forEach(([h, x]) => roomMsg(h, x, h === "you"));
+    let k = 4;
+    if (!t.mine) roomTimer = setInterval(() => { if (!document.hidden) { const [h, x] = lines[k++ % lines.length]; roomMsg(h, x); } }, 3800);
+    const send = text => {
+      text = text.trim(); if (!text) return;
+      state.roomChat = state.roomChat || {}; const arr = state.roomChat[t.id] = state.roomChat[t.id] || [];
+      arr.push(["you", text]); roomMsg("you", text, true);
+      if (state.chatPts < 10) { state.chatPts++; addPoints(5, "Hyped the chat"); }
+      if (!t.mine) setTimeout(() => { const r = [pick(FANS).handle, pick(["Facts 💯", "😂😂", "Karibu!", "Let's goooo 🔥", `${t.short} all day 💪`])]; arr.push(r); roomMsg(r[0], r[1]); save(); }, 1400);
+      while (arr.length > 30) arr.shift();
+      save();
+    };
+    const f = $("#room-form");
+    if (f) {
+      f.addEventListener("submit", e => { e.preventDefault(); send($("#room-input").value); $("#room-input").value = ""; });
+      $("[data-room-emoji]").addEventListener("click", () => send("🔥"));
+    }
+  }
+  function roomForum(t, joined) {
+    const list = roomThreads(t.id);
+    const th = room.thread && list.find(x => x.key === room.thread);
+    if (th) {
+      $("#room-panel").innerHTML = `<div class="thread-view">
+          <button class="link-btn" data-thread-back>← All threads</button>
+          <div class="tv-post"><h4>${esc(th.title)}</h4><span class="tv-by">@${esc(th.by)} · ${esc(th.time)}</span>${th.body ? `<p>${esc(th.body)}</p>` : ""}</div>
+          <ul class="tv-replies">${th.replies.map(([h, x]) => `<li>${avatar(h, h === "you" ? "#3ddc97" : undefined)}<div><b>${h === "you" ? "You" : "@" + esc(h)}</b><p>${esc(x)}</p></div></li>`).join("") || `<li class="tv-empty">No replies yet. Be first.</li>`}</ul>
+          ${joined ? `<form class="chat-form" id="reply-form"><input id="reply-input" maxlength="200" placeholder="Write a reply…" autocomplete="off" /><button class="btn btn-primary btn-small">Reply</button></form>`
+                   : `<div class="room-locked">Join the club to reply. <button class="btn btn-small btn-primary" data-room-join>Join club</button></div>`}
+        </div>`;
+      const f = $("#reply-form");
+      if (f) f.addEventListener("submit", e => {
+        e.preventDefault(); const v = $("#reply-input").value.trim(); if (!v) return;
+        state.replies = state.replies || {}; (state.replies[th.key] = state.replies[th.key] || []).push(["you", v]);
+        save(); addPoints(10, "Replied in the forum"); renderRoom();
+      });
+      return;
+    }
+    $("#room-panel").innerHTML = `
+      ${joined ? `<form class="new-thread" id="new-thread"><input id="nt-input" maxlength="90" placeholder="Start a thread: ask, predict, hype…" autocomplete="off" /><button class="btn btn-primary btn-small">Post</button></form>` : ""}
+      <ul class="threads">${list.map(x => `<li class="thread" data-thread="${x.key}">
+          <div class="vote"><span>${fmt(x.votes)}</span><small>votes</small></div>
+          <div><h5>${esc(x.title)}</h5><div class="meta"><span>@${esc(x.by)}</span><span>💬 ${x.replies.length + (x.key[0] === "g" ? THREADS[+x.key.slice(1)].replies : 0)}</span><span>${esc(x.time)}</span></div></div>
+        </li>`).join("")}</ul>`;
+    const nt = $("#new-thread");
+    if (nt) nt.addEventListener("submit", e => {
+      e.preventDefault(); const v = $("#nt-input").value.trim(); if (!v) return;
+      state.userThreads = state.userThreads || {};
+      const key = "u" + (state.uid++);
+      (state.userThreads[t.id] = state.userThreads[t.id] || []).unshift({ key, title: v, by: "you", votes: 1, time: "now", body: "", replies: [] });
+      save(); addPoints(20, "Started a thread"); room.thread = key; renderRoom();
+    });
+  }
+  function roomFans(t, joined) {
+    const me = { handle: "you", name: "You", pts: state.points, color: "#3ddc97", me: true };
+    const crew = t.mine ? [me] : [...shuffle(FANS).slice(0, 6), ...(joined ? [me] : [])].sort((a, b) => b.pts - a.pts);
+    $("#room-panel").innerHTML = `<ol class="room-fans">${crew.map((f, i) => `<li class="${f.me ? "me" : ""}">
+        <span class="rf-rank">${i + 1}</span>${avatar(f.handle, f.color)}
+        <span class="rf-name">${f.me ? "You" : "@" + esc(f.handle)}<small>${i === 0 ? "Club captain 👑" : t.mine && f.me ? "Founder" : "Member"}</small></span>
+        <b>${fmt(f.pts)}</b></li>`).join("")}</ol>
+      <p class="room-note">${t.mine ? "Invite your crew. Every member who joins earns you +10 pts." : "Top fan on Sunday becomes club captain."}</p>`;
+  }
+  $("#room").addEventListener("click", e => {
+    const tab = e.target.closest("[data-room-tab]");
+    if (tab) { room.tab = tab.dataset.roomTab; room.thread = null; return renderRoom(); }
+    if (e.target.closest("[data-room-join]")) { joinClub(room.id); renderClubs(); return renderRoom(); }
+    const th = e.target.closest("[data-thread]");
+    if (th) { room.thread = th.dataset.thread; return renderRoom(); }
+    if (e.target.closest("[data-thread-back]")) { room.thread = null; return renderRoom(); }
+    if (e.target.closest("[data-room-leave]")) {
+      state.clubs = state.clubs.filter(x => x !== room.id); save(); renderClubs();
+      toast(`You left ${esc(clubById(room.id).name)}`); return renderRoom();
+    }
+    if (e.target.closest("[data-room-invite]")) {
+      const link = location.href.split("#")[0] + "#clubs";
+      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).catch(() => {});
+      toast("Invite link copied (demo) 📋");
+    }
+  });
+  document.addEventListener("click", e => { if (e.target.closest("#club-modal [data-close]")) stopRoom(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") stopRoom(); });
+
+  // Start a club
+  const CLUB_COLOURS = [["#0a7d38", "#f6d200"], ["#c8102e", "#ffd400"], ["#0b4ea2", "#6fb6ff"], ["#111a15", "#3ddc97"], ["#f77f00", "#ffe07a"], ["#6b2fb3", "#e2c6ff"]];
+  function openCreateClub() {
+    stopRoom(); room = { id: null };
+    const opts = TEAMS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+    $("#room").innerHTML = `<form class="create-club" id="create-club">
+        <span class="eyebrow">Start a club</span>
+        <h3>Your crew. Your colours.</h3>
+        <label>Club name<input id="cc-name" required maxlength="28" placeholder="e.g. Kariakoo Ultras" /></label>
+        <label>Who do you back?<select id="cc-team"><option value="">Our own crew</option>${opts}</select></label>
+        <label>City<input id="cc-city" maxlength="24" placeholder="Dar es Salaam" /></label>
+        <fieldset><legend>Colours</legend><div class="cc-swatches">${CLUB_COLOURS.map(([a, b], i) => `<label class="cc-sw" style="--c1:${a};--c2:${b}"><input type="radio" name="cc-col" value="${i}" ${i ? "" : "checked"} /><span></span></label>`).join("")}</div></fieldset>
+        <button class="btn btn-primary btn-xl" type="submit">Create club · +30 pts</button>
+        <p class="room-note">Fan-run clubs aren't official club or federation groups.</p>
+      </form>`;
+    const m = $("#club-modal"); if (!m.classList.contains("open")) openModal(m);
+    $("#cc-name").focus();
+    $("#create-club").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = $("#cc-name").value.trim(); if (!name) return;
+      const team = teamById[$("#cc-team").value];
+      const [c1, c2] = CLUB_COLOURS[+$('input[name="cc-col"]:checked').value];
+      const id = "my" + (state.uid++);
+      state.myClubs = state.myClubs || [];
+      state.myClubs.unshift({ id, name, short: name.split(/\s+/)[0].toUpperCase().slice(0, 12), kind: "fan", mine: true,
+        league: team ? `${team.name} fan club` : "Fan-run club", city: $("#cc-city").value.trim() || "Tanzania", c1, c2, members: 1 });
+      state.clubs.push(id); save();
+      addPoints(30, `Started ${name}`); confetti(60);
+      renderClubs(); openRoom(id, "chat");
+    });
+  }
 
   function renderPlayers() {
     $("#watch-grid").innerHTML = PLAYERS.map(p => {
@@ -1105,11 +1309,20 @@
   });
 
   // ---------- Forum ----------
+  let threadSort = "hot";
+  $(".forum-head .filters").addEventListener("click", e => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    threadSort = c.textContent.trim().toLowerCase() === "new" ? "new" : "hot";
+    $$(".forum-head .filters .chip").forEach(x => x.classList.toggle("on", x === c)); renderThreads();
+  });
   function renderThreads() {
-    $("#threads-list").innerHTML = THREADS.map((t, i) => {
+    const order = THREADS.map((t, i) => i);
+    if (threadSort === "hot") order.sort((x, y) => (THREADS[y].votes + (state.votes[y] || 0)) - (THREADS[x].votes + (state.votes[x] || 0)));
+    else order.reverse();
+    $("#threads-list").innerHTML = order.map(i => { const t = THREADS[i];
       const v = state.votes[i] || 0;
       const tm = TEAMS.find(x => x.name === t.club || x.short === t.club.toUpperCase());
-      return `<li class="thread${i === 0 ? " hot" : ""}">
+      return `<li class="thread${i === 0 ? " hot" : ""}" data-i="${i}" tabindex="0">
         <div class="vote">
           <button data-vote="${i}" data-dir="1" class="${v === 1 ? "on" : ""}" aria-label="Upvote">▲</button>
           <span>${fmt(t.votes + v)}</span>
@@ -1122,7 +1335,8 @@
     }).join("");
   }
   $("#threads-list").addEventListener("click", e => {
-    const b = e.target.closest("[data-vote]"); if (!b) return;
+    const b = e.target.closest("[data-vote]");
+    if (!b) { const li = e.target.closest(".thread"); if (li) { const i = +li.dataset.i; openRoom(teamForThread(THREADS[i]) || "lounge", "forum", "g" + i); } return; }
     const i = b.dataset.vote, d = +b.dataset.dir;
     state.votes[i] = state.votes[i] === d ? 0 : d; save(); renderThreads();
   });
