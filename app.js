@@ -44,7 +44,7 @@
     { id: "o6", icon: '<path d="M8 40h48l-6 12H14z"/><path d="M30 40V10l18 26H30"/><path d="M30 16L16 36h14"/>', partner: "Dhow Tours", cat: "leisure", kind: "Activity · Zanzibar", title: "Sunset dhow cruise for two", cost: 12000, bg: "#1f4fa8" },
     { id: "o7", icon: '<circle cx="32" cy="32" r="22"/><path d="M32 22l9 6-3 11H26l-3-11z"/><path d="M32 10v12M41 28l12-4M38 39l7 10M26 39l-7 10M23 28l-12-4"/>', partner: "Mnazi Mmoja Turf", cat: "sport", kind: "5-a-side · Dar es Salaam", title: "1 hour pitch hire for your crew", cost: 5000, bg: "#0f9a45" },
     { id: "o8", icon: '<path d="M8 32h48"/><path d="M14 22v20M20 18v28M44 18v28M50 22v20"/>', partner: "Arusha Fit Club", cat: "sport", kind: "Gym · Arusha", title: "1-week gym pass", cost: 3000, bg: "#5d6661" },
-    { id: "o5", icon: '<path d="M12 52V42M24 52V34M36 52V26M48 52V16"/><path d="M8 56h48"/>', partner: "Partner network", cat: "leisure", kind: "Mobile · Tanzania", title: "10GB data bundle", cost: 0, bg: "#a24bff", needs: "hosts", req: "Free when you own Kenya, Tanzania and Uganda" },
+    { id: "o5", icon: '<path d="M12 52V42M24 52V34M36 52V26M48 52V16"/><path d="M8 56h48"/>', partner: "Partner network", cat: "leisure", kind: "Mobile · Tanzania", title: "10GB data bundle", cost: 0, bg: "#a24bff", needs: "hosts", req: "Own KE · TZ · UG" },
   ];
 
   const FANS = [
@@ -728,7 +728,7 @@
     $("#credit-bar").style.width = (state.cards.length ? (state.cards.length - pend.length) / state.cards.length * 100 : 0) + "%";
     const btn = $("#collect-credit");
     btn.disabled = !pend.length;
-    btn.textContent = pend.length ? `Collect +${fmt(gain)} FC from ${pend.length} card${pend.length > 1 ? "s" : ""}` : (state.cards.length ? "Collected ✓ · back next week" : "Collect cards to earn credit");
+    btn.textContent = pend.length ? `Collect +${fmt(gain)} FC` : (state.cards.length ? "Collected ✓" : "Get cards first");
   }
   $("#collect-credit").addEventListener("click", () => {
     const pend = pendingCards(); if (!pend.length) return;
@@ -756,15 +756,15 @@
         <div class="reward-art" style="--rc:${o.bg}">
           <svg viewBox="0 0 64 64" aria-hidden="true">${o.icon}</svg>
           <span class="reward-tag">${esc(o.kind)}</span>
-          ${o.featured ? '<span class="feat-tag">Partner of the week</span>' : ""}
+          ${o.featured ? '<span class="feat-tag">Hot</span>' : ""}
         </div>
         <div class="reward-body">
-          <span class="brand">${esc(o.partner)} · sample partner</span>
+          <span class="brand">${esc(o.partner)}</span>
           <h4>${esc(o.title)}</h4>
           <span class="offer-cost">${o.cost ? `<b>${fmt(o.cost)}</b> FC` : `<b>FREE</b>`}<small>${o.needs ? esc(o.req) : ""}</small></span>
           <div class="credit-meter" aria-hidden="true"><i style="width:${Math.min(100, have / need * 100)}%"></i></div>
-          ${code ? `<div class="voucher"><small>Show at the counter</small><b>${code}</b></div>` : ""}
-          <button class="btn ${ok && !code ? "btn-primary" : "btn-ghost"}" data-claim="${o.id}" ${ok && !code ? "" : "disabled"}>${code ? "Redeemed ✓" : ok ? "Redeem" : o.needs ? "Collect the 3 hosts" : `Need ${fmt(o.cost - state.credit)} more FC`}</button>
+          ${code ? `<div class="voucher"><small>Show this</small><b>${code}</b></div>` : ""}
+          <button class="btn ${ok && !code ? "btn-primary" : "btn-ghost"}" data-claim="${o.id}" ${ok && !code ? "" : "disabled"}>${code ? "Redeemed ✓" : ok ? "Redeem" : o.needs ? "Own all 3 hosts" : `${fmt(o.cost - state.credit)} FC to go`}</button>
         </div>
       </article>`;
     }).join("");
@@ -802,8 +802,8 @@
       return `<article class="biz" style="--bc:${b.bg}">
         <div class="biz-top"><span class="biz-mono">${esc(mono)}</span><span class="biz-kind">${esc(b.kind)} · ${esc(b.city)}</span></div>
         <h4>${esc(b.name)}</h4>
-        <p class="biz-offer"><small>This week</small>${esc(b.offer)}</p>
-        <div class="biz-foot"><span><b>${fmt(b.fans + (on ? 1 : 0))}</b> fans follow</span>
+        <p class="biz-offer">${esc(b.offer)}</p>
+        <div class="biz-foot"><span><b>${fmt(b.fans + (on ? 1 : 0))}</b> fans</span>
           <button class="btn btn-small ${on ? "joined" : "btn-dark"}" data-follow-biz="${b.id}">${on ? "✓ Following" : "+ Follow"}</button></div>
       </article>`;
     }).join("");

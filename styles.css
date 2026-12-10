@@ -1289,3 +1289,4 @@ mark, .hl {
 .biz-thanks { font-weight: 700; background: #fff; border: 1.5px solid var(--ink); border-radius: 12px; padding: 14px; }
 @media (max-width: 1000px) { .biz-grid { grid-template-columns: repeat(2, 1fr); } .advertise, .spotlight { grid-template-columns: 1fr; } .spot-art { min-height: 260px; } }
 @media (max-width: 560px) { .biz-grid { grid-template-columns: 1fr; } .placements li { grid-template-columns: 1fr; gap: 2px; } .dash-kpis { grid-template-columns: 1fr 1fr; } .race-row { grid-template-columns: 22px 90px 1fr 50px; } .advertise { padding: 22px; } }
+.demo-note { display: block; font-size: 12px; opacity: .65; margin-top: 4px; }
