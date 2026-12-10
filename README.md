@@ -20,7 +20,27 @@ real **cash prize pools** and **brand rewards** (jerseys, match tickets, hotel s
 | Waitlist | Phone-number signup |
 
 All state (wallet, points, cards, clubs) is kept in `localStorage`. There is no backend yet, and
-payments, the chat and other fans are simulated. Team and player names are fictional placeholders.
+payments, the chat and other fans are simulated.
+
+## Teams, players and photos
+
+Teams and players live in **`roster.js`**:
+
+- Clubs: Young Africans SC (Yanga), Simba SC and Azam FC, from the NBC Premier League.
+- National teams: Tanzania, Nigeria, Senegal, Morocco, Ivory Coast and Egypt.
+
+Teams use their colours and flags only, with no club or federation logos. **Player names are
+placeholders**, and every card shows a silhouette until it gets a photo.
+
+To add real players:
+
+1. Get image and name rights for each player, through the club, the league or federation, or the
+   player's agent. Cards are sold, so this needs a commercial licence.
+2. Put the photo in `assets/players/` (a transparent portrait PNG, about 800×1000, looks best).
+3. In `roster.js`, set the player's `name`, `pos`, `num` and `fact`, and add
+   `photo: "assets/players/<id>.png"`.
+
+Keep each player's `id` the same, because fans' saved cards refer to it.
 
 ## Run locally
 
@@ -38,6 +58,7 @@ Drop the repo into Vercel, Netlify or GitHub Pages as a static site.
 
 - `index.html`: page structure
 - `styles.css`: design system (mint, teal, cream and bubble chips) and all components
+- `roster.js`: teams, players and photo paths
 - `app.js`: game logic: packs, cards, trades, rewards, games, community and leaderboard
 
 ## Next steps

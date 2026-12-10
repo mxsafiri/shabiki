@@ -6,31 +6,11 @@
   "use strict";
 
   // ---------- Data ----------
-  // Team and player names are fictional placeholders for the demo.
-  const TEAMS = [
-    { id: "lions",   name: "Dar Lions",      city: "Dar es Salaam", c1: "#c8102e", c2: "#ff7b7b", crest: "🦁", members: 48210 },
-    { id: "stars",   name: "Kariakoo Stars", city: "Dar es Salaam", c1: "#0b7a3b", c2: "#ffd23f", crest: "⭐", members: 51930 },
-    { id: "waves",   name: "Zanzibar Waves", city: "Zanzibar",      c1: "#0057b8", c2: "#5fd3ff", crest: "🌊", members: 19840 },
-    { id: "eagles",  name: "Arusha Eagles",  city: "Arusha",        c1: "#5b2a86", c2: "#c48bff", crest: "🦅", members: 15320 },
-    { id: "rockets", name: "Mwanza Rockets", city: "Mwanza",        c1: "#d85300", c2: "#ffb35c", crest: "🚀", members: 12760 },
-  ];
+  // Teams and players come from roster.js (edit that file to change them).
+  const ROSTER = window.SHABIKI_ROSTER;
+  const TEAMS = ROSTER.teams;
   const teamById = Object.fromEntries(TEAMS.map(t => [t.id, t]));
-
-  const SKIN = ["#5a3825", "#6b4430", "#7a4e33", "#4a2e1f", "#8a5a3c"];
-  const PLAYERS = [
-    { id: "p1",  name: "Baraka Mwinyi",   team: "lions",   pos: "FWD", num: 9,  fact: "Scored in 7 straight derbies." },
-    { id: "p2",  name: "Juma Kassim",     team: "lions",   pos: "MID", num: 8,  fact: "Most assists of the season." },
-    { id: "p3",  name: "Hamisi Selemani", team: "lions",   pos: "GK",  num: 1,  fact: "14 clean sheets and counting." },
-    { id: "p4",  name: "Neema Odhiambo",  team: "stars",   pos: "FWD", num: 11, fact: "Fastest hat-trick in league history." },
-    { id: "p5",  name: "Saidi Mrisho",    team: "stars",   pos: "DEF", num: 4,  fact: "Has never been sent off." },
-    { id: "p6",  name: "Rashidi Ally",    team: "stars",   pos: "MID", num: 10, fact: "Free-kick specialist." },
-    { id: "p7",  name: "Faraji Bakari",   team: "waves",   pos: "FWD", num: 7,  fact: "Grew up playing beach football." },
-    { id: "p8",  name: "Zawadi Nassor",   team: "waves",   pos: "MID", num: 6,  fact: "Ran 13km in a single match." },
-    { id: "p9",  name: "Emmanuel Lyimo",  team: "eagles",  pos: "DEF", num: 5,  fact: "Captain at just 21 years old." },
-    { id: "p10", name: "Kelvin Massawe",  team: "eagles",  pos: "FWD", num: 19, fact: "Scored from his own half." },
-    { id: "p11", name: "Daudi Magesa",    team: "rockets", pos: "GK",  num: 30, fact: "Saved 5 penalties this season." },
-    { id: "p12", name: "Issa Mwakyusa",   team: "rockets", pos: "MID", num: 14, fact: "Fan vote: Player of the Month." },
-  ].map((p, i) => ({ ...p, skin: SKIN[i % SKIN.length], hair: i % 3 }));
+  const PLAYERS = ROSTER.players;
   const playerById = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
 
   const RARITIES = ["common", "rare", "epic", "legendary"];
@@ -104,24 +84,24 @@
   const MEMORY_ICONS = ["⚽", "🏆", "🧤", "👟", "🥅", "🎽", "📣", "⭐"];
 
   const THREADS = [
-    { title: "Derby day predictions: who takes it this weekend? 👀", club: "Dar Lions", by: "neema_fc", replies: 342, votes: 1204, time: "2h" },
-    { title: "Rank the best kits of the season (be honest 😂)", club: "Kariakoo Stars", by: "juma_10", replies: 188, votes: 876, time: "5h" },
+    { title: "Kariakoo derby predictions: Yanga or Simba? 👀", club: "Young Africans SC", by: "neema_fc", replies: 342, votes: 1204, time: "2h" },
+    { title: "Rank the best kits of the season (be honest 😂)", club: "Simba SC", by: "juma_10", replies: 188, votes: 876, time: "5h" },
     { title: "I pulled a LEGENDARY on my first 500 TZS pack!!", club: "General", by: "asha.j", replies: 97, votes: 655, time: "8h" },
-    { title: "Who is most likely to win Player of the Month?", club: "Arusha Eagles", by: "tumaini", replies: 64, votes: 410, time: "1d" },
-    { title: "Away day convoy to Mwanza: who's in? 🚌", club: "Mwanza Rockets", by: "omari_ultra", replies: 51, votes: 288, time: "1d" },
+    { title: "Who makes the AFCON squad? Drop your XI 👇", club: "Taifa Stars", by: "tumaini", replies: 64, votes: 410, time: "1d" },
+    { title: "Away day convoy to Chamazi: who's in? 🚌", club: "Azam FC", by: "omari_ultra", replies: 51, votes: 288, time: "1d" },
   ];
 
   const CHAT_LINES = [
     ["neema_fc", "Who's watching tonight? 🔥🔥"],
     ["barakaboy", "Just pulled an Epic from a Pro pack 😤"],
-    ["asha.j", "Anyone trading a Zanzibar Waves rare? I need 1 more for the set"],
+    ["asha.j", "Anyone trading a Super Eagles rare? I need 1 more for the set"],
     ["juma_10", "That last-minute goal yesterday though 😭"],
     ["rehema", "Quiz today was tough, got 4/5"],
     ["tumaini", "Super fan of the week is MINE this time 👑"],
-    ["omari_ultra", "Kariakoo Stars all the way ⭐⭐⭐"],
+    ["omari_ultra", "Simba nguvu moja 🦁🔴"],
     ["grace_l", "How do I claim the jersey reward?"],
     ["hassan_r", "@grace_l own 3 rares and hit claim 👕"],
-    ["marywanjiru", "Hello from Arusha 👋🦅"],
+    ["marywanjiru", "Yanga daima 💚💛"],
     ["pnyerere", "Ref needs glasses 😂"],
     ["neema_fc", "Pool is at 25M this week, let's goooo 💰"],
   ];
@@ -189,24 +169,33 @@
     return `<span class="avatar" style="background:${c}">${esc(handle.replace(/[^a-z]/gi, "")[0] || "?").toUpperCase()}</span>`;
   }
 
-  // ---------- Player illustration ----------
-  function playerSVG(p) {
-    const t = teamById[p.team];
-    const hair = [
-      `<path d="M34 34 Q50 14 66 34 Q66 26 50 22 Q34 26 34 34Z" fill="#1b120c"/>`,
-      `<circle cx="50" cy="26" r="13" fill="#1b120c"/><circle cx="40" cy="30" r="8" fill="#1b120c"/><circle cx="60" cy="30" r="8" fill="#1b120c"/>`,
-      `<path d="M35 33 Q36 19 50 19 Q64 19 65 33 Q60 27 50 27 Q40 27 35 33Z" fill="#1b120c"/>`,
-    ][p.hair];
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M12 100 Q14 70 36 64 L64 64 Q86 70 88 100Z" fill="${t.c1}" stroke="#0e0e0e" stroke-width="2.5"/>
-      <path d="M40 64 L50 76 L60 64" fill="none" stroke="#fff" stroke-width="3"/>
-      <text x="50" y="94" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="15" fill="#fff" stroke="#0e0e0e" stroke-width=".8">${p.num}</text>
-      <rect x="43" y="52" width="14" height="14" rx="4" fill="${p.skin}" stroke="#0e0e0e" stroke-width="2"/>
-      <ellipse cx="50" cy="38" rx="15" ry="17" fill="${p.skin}" stroke="#0e0e0e" stroke-width="2.5"/>
-      ${hair}
-      <circle cx="44" cy="40" r="1.8" fill="#0e0e0e"/><circle cx="56" cy="40" r="1.8" fill="#0e0e0e"/>
-      <path d="M45 47 Q50 51 55 47" fill="none" stroke="#0e0e0e" stroke-width="2" stroke-linecap="round"/>
+  // ---------- Player art: licensed photo, or a silhouette placeholder ----------
+  function playerArt(p) {
+    if (p.photo) return `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" />`;
+    return `<svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true" class="sil">
+      <path d="M8 240 C10 196 34 176 70 168 L88 160 L112 160 L130 168 C166 176 190 196 192 240 Z" fill="#0c0c0e"/>
+      <path d="M8 240 C10 196 34 176 70 168 L88 160 L112 160 L130 168 C166 176 190 196 192 240 Z" style="fill:var(--c1)" opacity=".45"/>
+      <path d="M84 126 C84 146 86 156 88 162 L112 162 C114 156 116 146 116 126 Z" fill="#0c0c0e"/>
+      <ellipse cx="69" cy="102" rx="6" ry="10" fill="#0c0c0e"/><ellipse cx="131" cy="102" rx="6" ry="10" fill="#0c0c0e"/>
+      <ellipse cx="100" cy="98" rx="31" ry="38" fill="#0c0c0e"/>
+      <path d="M68 94 C64 62 82 52 100 52 C118 52 136 62 132 94 C128 78 118 72 100 72 C82 72 72 78 68 94Z" fill="#050506"/>
+      <path d="M86 162 L100 188 L114 162" fill="none" style="stroke:var(--c2)" stroke-width="4"/>
+      <g fill="none" style="stroke:var(--c2)" stroke-width="2" opacity=".75">
+        <path d="M131 98 C131 74 118 60 100 60"/><path d="M130 168 C166 176 190 196 192 240"/>
+      </g>
+      <text x="152" y="228" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="900" font-size="40" fill="#fff" opacity=".18">${p.num}</text>
     </svg>`;
+  }
+
+  // Decorative QR-style code, stable per seed
+  function qrSVG(seed) {
+    let x = seed * 9301 + 49297, cells = "";
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      const finder = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
+      x = (x * 9301 + 49297) % 233280;
+      if (finder || x / 233280 > .5) cells += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
+    }
+    return `<svg viewBox="-1 -1 11 11" class="qr" aria-hidden="true"><rect x="-1" y="-1" width="11" height="11" fill="#fff"/><g fill="#111">${cells}</g></svg>`;
   }
 
   // ---------- Card rendering ----------
@@ -222,31 +211,55 @@
     };
   }
 
+  const GRADE = { common: "8.5", rare: "9", epic: "9.5", legendary: "10" };
+  function crest(t) {
+    return t.kind === "nation"
+      ? `<span class="crest" style="background:${t.flag}" title="${esc(t.name)}"></span>`
+      : `<span class="crest club" style="background:${t.c1};color:${t.c2}" title="${esc(t.name)}">${esc(t.short.slice(0, 1))}</span>`;
+  }
+
   function cardHTML(c, opts = {}) {
-    const p = playerById[c.pid], t = teamById[p.team], r = RARITY[c.rarity];
+    const p = playerById[c.pid] || PLAYERS[0], t = teamById[p.team], r = RARITY[c.rarity];
+    const parts = p.name.split(" "), last = parts.pop(), first = parts.join(" ");
+    const serial = `${String(c.serial).padStart(3, "0")}/${fmt(r.mint)}`;
     const statRows = Object.entries(c.stats).map(([k, v]) =>
       `<div class="stat"><span>${k}</span><span class="stat-bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`).join("");
-    return `<div class="card r-${c.rarity}${opts.mini ? " mini" : ""}" data-uid="${c.uid}" style="--team:${t.c1};--team2:${t.c2}" ${opts.noflip ? "" : 'tabindex="0" role="button" aria-label="' + esc(p.name) + ", " + r.label + ' artifact. Press to flip."'}>
-      ${opts.dup ? `<span class="dup-badge">×${opts.dup}</span>` : ""}
+    const label = `<div class="slab-label">
+        ${qrSVG(c.serial)}
+        <div class="sl-txt"><b>2026 Shabiki · ${esc(t.short)}</b><span>${esc(p.name)}</span><span>${r.label} · #${serial}</span></div>
+        <div class="grade"><small>${c.rarity === "legendary" ? "GEM MT" : "MINT"}</small><b>${GRADE[c.rarity]}</b></div>
+      </div>`;
+    return `<div class="card r-${c.rarity}" data-uid="${c.uid}" style="--c1:${t.c1};--c2:${t.c2}" ${opts.noflip ? "" : 'tabindex="0" role="button" aria-label="' + esc(p.name) + ", " + esc(t.name) + ", " + r.label + ' artifact. Press to flip."'}>
       <div class="card-inner">
         <div class="card-face card-front">
-          <div class="card-front-in">
-            <div class="card-top"><span>${esc(t.name)}</span><span class="card-rarity" style="color:${RARITY_COLOR[c.rarity]}">★ ${r.label}</span></div>
-            <div class="card-photo"><span class="card-num">${p.num}</span><span class="card-pos">${p.pos}</span>${playerSVG(p)}</div>
-            <div class="card-name">${esc(p.name)}</div>
-            <div class="card-meta"><span>${esc(t.city)}</span><span>#${String(c.serial).padStart(3, "0")}/${fmt(r.mint)}</span></div>
+          ${label}
+          <div class="cardbody"><div class="cb-in">
+            <div class="photo">${playerArt(p)}</div>
+            <span class="vleft">${esc(t.kind === "club" ? t.league : t.name + " · " + t.short)}</span>
+            <div class="rail">
+              <span class="vname">${esc(last)}</span>
+              <span class="numpos"><b>${p.num}</b><small>${esc(p.pos)}</small></span>
+              ${crest(t)}
+              <span class="rdia" title="${r.label}">◆</span>
+            </div>
+            <div class="plate" style="--len:${Math.max(6, last.length)}">
+              <span class="row1"><span class="first">${esc(first)}</span><span class="nation">${esc(t.name)}</span></span>
+              <span class="last">${esc(last)}</span>
+            </div>
+            <div class="micro">${qrSVG(c.serial + 7)}<span>SHB</span><span>#${serial}</span></div>
             <div class="card-shine"></div>
-          </div>
+          </div></div>
         </div>
         <div class="card-face card-back">
-          <div class="card-back-in">
+          ${label}
+          <div class="cardbody"><div class="cb-in back-in">
             <h4>${esc(p.name)}</h4>
-            <span class="bteam">${t.crest} ${esc(t.name)} · ${p.pos} · #${p.num}</span>
+            <span class="bteam">${crest(t)} ${esc(t.name)} · ${esc(p.pos)} · #${p.num}</span>
             ${statRows}
             <span class="card-value">≈ ${tzs(c.value)}</span>
             <p class="fact">${esc(p.fact)}</p>
-            <span class="serial">SERIAL ${String(c.serial).padStart(4, "0")} / ${fmt(r.mint)}${c.staked ? " · STAKED" : ""}</span>
-          </div>
+            <span class="serial">SERIAL ${serial}${c.staked ? " · STAKED" : ""}</span>
+          </div></div>
         </div>
       </div>
     </div>`;
@@ -293,7 +306,7 @@
       (f, p) => `<b>@${f}</b> traded for ${p}`,
       (f) => `<b>@${f}</b> claimed 2× Matchday Tickets 🎟️`,
       (f) => `<b>@${f}</b> scored 5/5 on the daily quiz 🧠`,
-      (f) => `<b>@${f}</b> joined Kariakoo Stars fan club ⭐`,
+      (f) => `<b>@${f}</b> joined the Taifa Stars fan club 🇹🇿`,
       (f) => `<b>@${f}</b> won ${tzs(pick([25000, 50000, 120000]))} from the cash pool 💰`,
     ];
     for (let i = 0; i < 12; i++) {
@@ -685,10 +698,10 @@
       const joined = state.clubs.includes(t.id);
       const faces = shuffle(FANS).slice(0, 4).map(f => avatar(f.handle, f.color)).join("");
       return `<article class="club" style="--c1:${t.c1};--c2:${t.c2}">
-        <div class="club-banner"><span class="club-crest">${t.crest}</span></div>
+        <div class="club-banner"><span class="club-crest">${crest(t)}</span></div>
         <div class="club-body">
           <h4>${esc(t.name)}</h4>
-          <span class="meta">${esc(t.city)} · ${fmt(t.members + (joined ? 1 : 0))} fans</span>
+          <span class="meta">${esc(t.kind === "club" ? t.league : t.short)} · ${fmt(t.members + (joined ? 1 : 0))} fans</span>
           <div class="club-faces">${faces}</div>
           <button class="btn btn-small ${joined ? "joined" : "btn-dark"}" data-club="${t.id}">${joined ? "✓ Joined" : "Join club"}</button>
         </div>
@@ -702,7 +715,7 @@
     else {
       state.clubs.push(id); save();
       addPoints(10, `Joined ${teamById[id].name}`);
-      pushChat("shabiki_bot", `Karibu! @you just joined ${teamById[id].name} ${teamById[id].crest}`);
+      pushChat("shabiki_bot", `Karibu! @you just joined ${teamById[id].name} 🎉`);
     }
     renderClubs();
   });
@@ -711,8 +724,8 @@
     $("#players-row").innerHTML = PLAYERS.map(p => {
       const t = teamById[p.team], on = state.following.includes(p.id);
       return `<div class="player">
-        <div class="player-face" style="--team:${t.c1};--team2:${t.c2}">${playerSVG(p)}</div>
-        <b>${esc(p.name)}</b><small>${t.crest} ${esc(t.name)} · ${p.pos}</small>
+        <div class="player-face" style="--c1:${t.c1};--c2:${t.c2}">${playerArt(p)}</div>
+        <b>${esc(p.name)}</b><small>${esc(t.name)} · ${esc(p.pos)}</small>
         <button class="btn ${on ? "joined" : "btn-ghost"}" data-follow="${p.id}">${on ? "Following" : "+ Follow"}</button>
       </div>`;
     }).join("");
