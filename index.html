@@ -51,9 +51,9 @@
       <svg class="emblem-sm" aria-hidden="true"><use href="#emblem"/></svg><span class="wordmark">SHABIKI</span>
     </a>
     <nav class="nav-links" aria-label="Main">
-      <a href="#watch">Player Watch</a>
       <a href="#packs">Packs</a>
       <a href="#collection">Collection</a>
+      <a href="#watch">Player Watch</a>
       <a href="#win">Win</a>
       <a href="#play">Play</a>
       <a href="#clubs">Fan Clubs</a>
@@ -119,23 +119,6 @@
         </article>
       </div>
     </section>
-
-    <!-- ============ PLAYER WATCH ============ -->
-    <section id="watch" class="section section-dark">
-      <div class="section-head row">
-        <div>
-          <span class="eyebrow">Road to 2027 · Player Watch</span>
-          <h2>The stars to <span class="hl">watch</span></h2>
-          <p class="sub light">Real players with season numbers and honours. Tap a card to flip it.</p>
-        </div>
-        <div class="notice">
-          <b>Sample cards · not for sale</b>
-          <span>These cards aren't in packs. Official player cards drop only once players and clubs license them. Follow a player to hear first.</span>
-        </div>
-      </div>
-      <div class="watch-grid" id="watch-grid"></div>
-    </section>
-
     <!-- ============ PACKS ============ -->
     <section id="packs" class="section section-mint">
       <div class="section-head">
@@ -173,11 +156,27 @@
 
       <div class="trade-floor">
         <div class="trade-head">
-          <h3>⇄ Trade floor</h3>
+          <h3><span class="swap-ico" aria-hidden="true">⇄</span> Trade floor</h3>
           <button class="btn btn-small btn-ghost" id="refresh-trades">Refresh offers</button>
         </div>
         <div class="trades" id="trades-list"></div>
       </div>
+    </section>
+
+    <!-- ============ PLAYER WATCH ============ -->
+    <section id="watch" class="section section-dark watch-section">
+      <div class="section-head row">
+        <div>
+          <span class="eyebrow">Road to 2027 · Player Watch</span>
+          <h2>The stars to <span class="hl">watch</span></h2>
+          <p class="sub light">Real players with season numbers and honours. Tap a card to flip it.</p>
+        </div>
+        <div class="notice">
+          <b>Sample cards · not for sale</b>
+          <span>These cards aren't in packs. Official player cards drop only once players and clubs license them. Follow a player to hear first.</span>
+        </div>
+      </div>
+      <div class="watch-grid" id="watch-grid"></div>
     </section>
 
     <!-- ============ WIN ============ -->
@@ -190,7 +189,7 @@
 
       <div class="pool">
         <div class="pool-main">
-          <span class="pool-label">This week's cash pool</span>
+          <span class="pool-label">Weekly cash pool · Draw №12</span>
           <div class="pool-amount">TZS <span id="pool-amount">25,000,000</span></div>
           <div class="pool-bar"><span id="pool-bar-fill"></span></div>
           <div class="pool-meta">
@@ -199,7 +198,11 @@
           </div>
         </div>
         <div class="pool-side">
-          <p>Each artifact you stake gives you entries: Common 1 · Rare 3 · Epic 8 · Legendary 25.</p>
+          <span class="pool-side-label">Entries per artifact staked</span>
+          <div class="entry-chips">
+            <span class="r-common"><b>1</b>Common</span><span class="r-rare"><b>3</b>Rare</span>
+            <span class="r-epic"><b>8</b>Epic</span><span class="r-legendary"><b>25</b>Legendary</span>
+          </div>
           <button class="btn btn-primary" id="enter-pool">Stake my artifacts</button>
         </div>
       </div>

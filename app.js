@@ -28,20 +28,20 @@
   const RARITY_COLOR = { common: "#9aa4ad", rare: "#2f8cff", epic: "#a24bff", legendary: "#ffb800" };
 
   const PACKS = [
-    { id: "free",    name: "Daily Free", price: 0,    cards: 1, odds: [80, 17, 3, 0],  bg: "linear-gradient(160deg,#3ddc97,#1f6b5c)", badge: "Once a day" },
-    { id: "starter", name: "Starter",    price: 500,  cards: 2, odds: [70, 24, 5, 1],  bg: "linear-gradient(160deg,#5fd3ff,#0057b8)" },
-    { id: "pro",     name: "Pro",        price: 2000, cards: 3, odds: [50, 35, 12, 3], bg: "linear-gradient(160deg,#c48bff,#5b2a86)", badge: "Most popular" },
-    { id: "legend",  name: "Legend",     price: 5000, cards: 5, odds: [30, 40, 22, 8], bg: "linear-gradient(160deg,#ffd23f,#d85300)", badge: "Epic+ guaranteed", guarantee: "epic" },
+    { id: "free", art: "tz-twiga",    name: "Daily Free", price: 0,    cards: 1, odds: [80, 17, 3, 0],  bg: "linear-gradient(160deg,#19c25a,#004d32)", badge: "Once a day" },
+    { id: "starter", art: "ke-lion", name: "Starter",    price: 500,  cards: 2, odds: [70, 24, 5, 1],  bg: "linear-gradient(160deg,#12c6ef,#1f4fa8)" },
+    { id: "pro", art: "ug-crane",     name: "Pro",        price: 2000, cards: 3, odds: [50, 35, 12, 3], bg: "linear-gradient(160deg,#b06bff,#3b1670)", badge: "Most popular" },
+    { id: "legend", art: "sn-lion",  name: "Legend",     price: 5000, cards: 5, odds: [30, 40, 22, 8], bg: "linear-gradient(160deg,#ffd400,#e4232b)", badge: "Epic+ guaranteed", guarantee: "epic" },
   ];
 
   const REWARDS = [
-    { id: "tickets", title: "2× Matchday Tickets", brand: "Partner · Stadium Pass", emoji: "🎟️", bg: "#c9f5df",
+    { id: "tickets", icon: '<path d="M8 20h48v8a6 6 0 0 0 0 12v8H8v-8a6 6 0 0 0 0-12z"/><path d="M40 20v28" stroke-dasharray="3 4"/><path d="M16 30h16M16 38h12"/>', title: "2× Matchday Tickets", brand: "Partner · Stadium Pass", emoji: "🎟️", bg: "#19c25a",
       req: "Own 5 artifacts", check: s => [s.cards.length, 5] },
-    { id: "jersey", title: "Official Home Jersey", brand: "Partner · Kit Supplier", emoji: "👕", bg: "#ffd6ec",
+    { id: "jersey", icon: '<path d="M22 10l-14 8 6 12 6-3v27h24V27l6 3 6-12-14-8c-2 5-6 8-10 8s-8-3-10-8z"/><path d="M28 30h8"/>', title: "Official Home Jersey", brand: "Partner · Kit Supplier", emoji: "👕", bg: "#e4232b",
       req: "Own 3 Rare or better", check: s => [s.cards.filter(c => c.rarity !== "common").length, 3] },
-    { id: "data", title: "10GB Data Bundle", brand: "Partner · Mobile Network", emoji: "📶", bg: "#cfe8ff",
+    { id: "data", icon: '<path d="M12 52V42M24 52V34M36 52V26M48 52V16"/><path d="M8 56h48"/>', title: "10GB Data Bundle", brand: "Partner · Mobile Network", emoji: "📶", bg: "#12c6ef",
       req: "Collect all 3 host nations: Kenya, Tanzania, Uganda", check: s => [HOSTS.filter(h => s.cards.some(c => c.aid === h)).length, 3] },
-    { id: "hotel", title: "Zanzibar Hotel Weekend", brand: "Partner · Beach Resort", emoji: "🏝️", bg: "#ffe07a",
+    { id: "hotel", icon: '<path d="M32 54V26"/><path d="M32 26c-4-8-14-10-20-6 8 0 14 2 20 6zM32 26c4-8 14-10 20-6-8 0-14 2-20 6zM32 26c-8-2-14 4-14 12 4-6 8-10 14-12zM32 26c8-2 14 4 14 12-4-6-8-10-14-12z"/><path d="M10 56c8-5 36-5 44 0"/>', title: "Zanzibar Hotel Weekend", brand: "Partner · Beach Resort", emoji: "🏝️", bg: "#ffd400",
       req: "Own 1 Legendary artifact", check: s => [s.cards.filter(c => c.rarity === "legendary").length, 1] },
   ];
 
@@ -330,6 +330,10 @@
     </div>`;
   }
 
+  function pbBar(label, g, n) {
+    const ok = typeof g === "number" && typeof n === "number" && n > 0, r = ok ? g / n : 0;
+    return `<div class="pb-bar"><span>${esc(label)}</span><i><em style="width:${Math.min(100, r / .8 * 100).toFixed(0)}%"></em></i><b>${ok ? r.toFixed(2) : "—"}</b></div>`;
+  }
   // Player Watch: real player, real stats, SAMPLE only (not in packs, not for sale)
   function playerCardHTML(p) {
     const t = teamById[p.nation], parts = p.name.split(" "), last = parts.pop(), first = parts.join(" ");
@@ -361,18 +365,31 @@
         </div>
         <div class="card-face card-back">
           ${label}
-          <div class="cardbody"><div class="cb-in back-in">
-            <h4>${esc(p.name)}</h4>
-            <span class="bteam">${crest(t)} ${esc(t.name)} · ${esc(p.pos)} · #${p.num}</span>
-            <div class="statgrid">
-              <span><b>${cs.apps}</b><small>${esc(p.club)} apps</small></span>
-              <span><b>${cs.goals}</b><small>Club goals</small></span>
-              <span><b>${it.caps ?? "—"}</b><small>${esc(t.name)} caps</small></span>
-              <span><b>${it.goals ?? "—"}</b><small>Int'l goals</small></span>
+          <div class="cardbody"><div class="cb-in pback">
+            <div class="pb-head">
+              <div class="pb-face">${playerArt(p)}</div>
+              <div class="pb-id">
+                <span class="pb-first">${esc(first)}</span>
+                <span class="pb-last" style="--len:${Math.max(6, last.length)}">${esc(last)}</span>
+                <span class="pb-meta">${crest(t)}<span>${esc(t.name)} · ${esc(p.pos)} · #${p.num}</span></span>
+              </div>
             </div>
-            <p class="asof">Club: since ${cs.since}${asof(cs.asOf)}<br>${esc(t.name)}: ${esc(it.years)}${asof(it.asOf)}</p>
-            <ul class="honours">${p.honours.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
-            <span class="serial">Source: Wikipedia · not for sale</span>
+            <div class="pb-file"><span>Season file</span><span>${esc(p.club)}</span></div>
+            <div class="pb-hero">
+              <b class="pb-big">${cs.goals}</b>
+              <span class="pb-big-l"><b>Club goals</b><small>in ${cs.apps} apps · since ${esc(String(cs.since))}</small></span>
+            </div>
+            <div class="pb-bars">
+              ${pbBar("Club goals / game", cs.goals, cs.apps)}
+              ${pbBar(t.name + " goals / cap", it.goals, it.caps)}
+            </div>
+            <div class="pb-tiles">
+              <span><b>${it.caps ?? "—"}</b><small>Caps</small></span>
+              <span><b>${it.goals ?? "—"}</b><small>Int'l goals</small></span>
+              <span><b>${cs.apps}</b><small>Club apps</small></span>
+            </div>
+            <ul class="pb-honours">${p.honours.slice(0, 3).map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+            <div class="pb-foot"><span>${cs.asOf ? "As of " + esc(cs.asOf) : esc(it.years)}</span><span>Wikipedia · Sample</span></div>
           </div></div>
         </div>
       </div>
@@ -469,9 +486,17 @@
       }
       return `<article class="pack">
         ${pk.badge ? `<span class="pack-badge">${pk.badge}</span>` : ""}
-        <div class="pack-art" style="--pack-bg:${pk.bg}"><span class="pack-count">${pk.cards} card${pk.cards > 1 ? "s" : ""}</span><span>SHABIKI<br/>${pk.name.toUpperCase()}</span></div>
-        <h3>${pk.name} pack</h3>
-        <div class="pack-price">${pk.price ? tzs(pk.price) : "FREE"} ${pk.price ? "" : "<small>daily</small>"}</div>
+        <div class="pack-art" style="--pack-bg:${pk.bg}">
+          <div class="foil">
+            <span class="pack-series">Pamoja Series · 2027</span>
+            <svg class="pack-emblem" aria-hidden="true"><use href="#emblem"/></svg>
+            <span class="pack-window"><img src="assets/artifacts/${pk.art}.jpg" alt="" loading="lazy" /></span>
+            <span class="pack-name">${pk.name.toUpperCase()}</span>
+            <span class="pack-count">${pk.cards} artifact${pk.cards > 1 ? "s" : ""}</span>
+          </div>
+        </div>
+        <div class="pack-row"><h3>${pk.name}</h3><div class="pack-price">${pk.price ? tzs(pk.price) : "FREE"}${pk.price ? "" : "<small> daily</small>"}</div></div>
+        <div class="odds-bar" aria-hidden="true">${RARITIES.map((r, i) => pk.odds[i] ? `<i style="flex:${pk.odds[i]};background:${RARITY_COLOR[r]}"></i>` : "").join("")}</div>
         <ul class="odds">${odds}</ul>
         ${btn}
       </article>`;
@@ -511,7 +536,16 @@
     const modal = $("#pack-modal");
     $("#pack-modal-title").textContent = `Opening ${pk.name} pack…`;
     $("#pack-actions").innerHTML = "";
-    $("#pack-stage").innerHTML = `<button class="sealed-pack" id="sealed" style="--pack-bg:${pk.bg}" aria-label="Tap to rip the pack"><span class="tear"></span><span>SHABIKI<br/>${pk.name.toUpperCase()}</span></button>`;
+    const foil = `<div class="foil">
+        <span class="pack-series">Pamoja Series · 2027</span>
+        <svg class="pack-emblem" aria-hidden="true"><use href="#emblem"/></svg>
+        <span class="pack-window"><img src="assets/artifacts/${pk.art}.jpg" alt="" /></span>
+        <span class="pack-name">${pk.name.toUpperCase()}</span>
+        <span class="pack-count">${pk.cards} artifact${pk.cards > 1 ? "s" : ""}</span>
+      </div>`;
+    $("#pack-stage").innerHTML = `<button class="sealed-pack pack-art" id="sealed" style="--pack-bg:${pk.bg}" aria-label="Tap to rip the pack">
+      <span class="sp-burst" aria-hidden="true"></span>
+      <span class="sp-body">${foil}</span><span class="sp-top">${foil}</span><span class="sp-hint">Tear here</span></button>`;
     openModal(modal);
     $("#pack-modal-title").textContent = "Tap the pack to rip it!";
     const sealed = $("#sealed");
@@ -530,7 +564,7 @@
     const best = cards[cards.length - 1].rarity;
     $("#pack-modal-title").textContent = best === "legendary" ? "🚨 LEGENDARY PULL! 🚨" : best === "epic" ? "Epic pull! 🔥" : "Nice pull!";
     $("#pack-stage").innerHTML = cards.map((c, i) =>
-      `<div class="reveal" style="animation-delay:${i * .25}s">${cardHTML(c)}<div class="reveal-label">${RARITY[c.rarity].label} · №${c.serial} · <b>${tierOf(c.serial).label}</b></div></div>`).join("");
+      `<div class="reveal rv-${c.rarity}" style="animation-delay:${i * .25}s"><span class="rv-glow" aria-hidden="true"></span>${cardHTML(c)}<div class="reveal-label"><span class="r-tag ${c.rarity}">${RARITY[c.rarity].label}</span><span class="rv-no">№${String(c.serial).padStart(3, "0")}</span><b>${tierOf(c.serial).label}</b></div></div>`).join("");
     bindCardInteractions($("#pack-stage"));
     $("#pack-actions").innerHTML = `
       <a href="#collection" class="btn btn-ghost" data-close>View my binder</a>
@@ -638,10 +672,13 @@
       const giveA = artById[o.give.aid];
       return `<div class="trade">
         ${cardHTML(o.give, { noflip: true })}
-        <div>
+        <div class="trade-body">
           <div class="trade-user">${avatar(o.fan.handle, o.fan.color)} @${esc(o.fan.handle)}</div>
-          <p>Offers <b>${esc(giveA.title)}</b> <span class="r-tag ${o.give.rarity}">${RARITY[o.give.rarity].label}</span><br/>
-          for ${o.forUid ? "<b>your listed card</b>" : "any of your"} <span class="r-tag ${o.want}">${RARITY[o.want].label}</span></p>
+          <div class="trade-swap">
+            <span class="ts-give"><small>Gives</small><b>${esc(giveA.title)}</b><span class="r-tag ${o.give.rarity}">${RARITY[o.give.rarity].label} · №${String(o.give.serial).padStart(3, "0")}</span></span>
+            <span class="ts-arrow" aria-hidden="true">⇄</span>
+            <span class="ts-want"><small>Wants</small><b>${o.forUid ? "Your listed card" : "Any of yours"}</b><span class="r-tag ${o.want}">${RARITY[o.want].label}</span></span>
+          </div>
           <button class="btn btn-small ${mine ? "btn-primary" : "btn-ghost"}" data-accept="${o.id}" ${mine ? "" : "disabled"}>${mine ? "Accept trade" : "Need a " + RARITY[o.want].label}</button>
         </div>
       </div>`;
@@ -689,13 +726,17 @@
       const done = state.claimed.includes(r.id);
       const ready = have >= need;
       return `<article class="reward ${done ? "claimed" : ""}">
-        <div class="reward-art" style="background:${r.bg}">${r.emoji}</div>
-        <span class="brand">${esc(r.brand)}</span>
-        <h4>${esc(r.title)}</h4>
-        <span class="req">${esc(r.req)}</span>
-        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${Math.min(have, need)}"><i style="width:${Math.min(100, have / need * 100)}%"></i></div>
-        <span class="left">${Math.min(have, need)} / ${need}</span>
+        <div class="reward-art" style="--rc:${r.bg}">
+          <svg viewBox="0 0 64 64" aria-hidden="true">${r.icon}</svg>
+          <span class="reward-tag">${esc(r.brand.replace("Partner · ", ""))}</span>
+        </div>
+        <div class="reward-body">
+          <span class="brand">Partner reward</span>
+          <h4>${esc(r.title)}</h4>
+          <span class="req">${esc(r.req)}</span>
+          <div class="pips" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${Math.min(have, need)}">${Array.from({ length: need }, (_, i) => `<i class="${i < have ? "on" : ""}"></i>`).join("")}<b>${Math.min(have, need)}/${need}</b></div>
         <button class="btn ${ready && !done ? "btn-primary" : "btn-ghost"}" data-claim="${r.id}" ${ready && !done ? "" : "disabled"}>${done ? "Claimed ✓" : ready ? "Claim reward" : "Keep collecting"}</button>
+        </div>
       </article>`;
     }).join("");
   }
@@ -849,11 +890,11 @@
       const joined = state.clubs.includes(t.id);
       const faces = shuffle(FANS).slice(0, 4).map(f => avatar(f.handle, f.color)).join("");
       return `<article class="club" style="--c1:${t.c1};--c2:${t.c2}">
-        <div class="club-banner"><span class="club-crest">${crest(t)}</span></div>
+        <div class="club-banner"><span class="club-crest">${crest(t)}</span><span class="club-kind">${t.kind === "club" ? "Club" : t.host ? "Host nation" : "Nation"}</span></div>
         <div class="club-body">
           <h4>${esc(t.name)}</h4>
-          <span class="meta">${esc(t.kind === "club" ? t.league : t.short)} · ${fmt(t.members + (joined ? 1 : 0))} fans</span>
-          <div class="club-faces">${faces}</div>
+          <span class="meta">${esc(t.kind === "club" ? t.league : t.short)}</span>
+          <div class="club-stats"><b>${fmt(t.members + (joined ? 1 : 0))}</b><small>fans</small><div class="club-faces">${faces}</div></div>
           <button class="btn btn-small ${joined ? "joined" : "btn-dark"}" data-club="${t.id}">${joined ? "✓ Joined" : "Join club"}</button>
         </div>
       </article>`;
