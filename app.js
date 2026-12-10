@@ -925,6 +925,7 @@
   document.addEventListener("click", e => {
     if (!e.target.closest("[data-get-started]")) return;
     e.preventDefault();
+    showScreen(null);
     $("#play").scrollIntoView({ behavior: "smooth", block: "start" });
     $$(".game-tabs .chip").forEach(x => x.classList.toggle("on", x.dataset.game === "quiz"));
     setTimeout(startQuiz, 500);
@@ -1225,6 +1226,56 @@
   sheet.addEventListener("click", e => { if (e.target.closest("[data-sheet-close], .tb-tile")) toggleSheet(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") toggleSheet(false); });
 
+  // ---------- Screens: some sections open on their own, the rest stay in the scroll ----------
+  // Play, How it works and Waitlist stay on the home scroll. These open as their own screen:
+  const SCREENS = { spend: "Offers", packs: "Packs", collection: "My binder", watch: "Player Watch", clubs: "Fan clubs", leaderboard: "Ranks", partners: "Partners" };
+  let homeY = 0;
+  function showScreen(id, sub) {
+    if (id && SCREENS[id]) {
+      if (!document.body.classList.contains("view-mode")) homeY = window.scrollY;
+      document.body.classList.add("view-mode");
+      $$("#top > section, #top > .ticker").forEach(s => s.classList.toggle("view-on", s.id === id));
+      $("#view-title").textContent = SCREENS[id];
+      setActive(id);
+      if (sub) { const el = document.getElementById(sub); if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 30); }
+      else window.scrollTo({ top: 0, behavior: "instant" });
+    } else {
+      const was = document.body.classList.contains("view-mode");
+      document.body.classList.remove("view-mode");
+      $$("#top > .view-on").forEach(s => s.classList.remove("view-on"));
+      if (was) window.scrollTo({ top: homeY, behavior: "instant" });
+    }
+    toggleSheet(false);
+  }
+  const screenFor = el => { const sec = el && el.closest("#top > section[id]"); return sec && SCREENS[sec.id] ? sec.id : null; };
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
+    const id = a.getAttribute("href").slice(1);
+    if (id === "top" || id === "") {
+      if (document.body.classList.contains("view-mode")) { e.preventDefault(); history.pushState(null, "", "#"); showScreen(null); window.scrollTo({ top: 0, behavior: "instant" }); }
+      return;
+    }
+    const el = document.getElementById(id); if (!el) return;
+    const scr = screenFor(el);
+    if (scr) {
+      e.preventDefault();
+      history.pushState(null, "", "#" + id);
+      showScreen(scr, el.id !== scr ? el.id : null);
+    } else if (document.body.classList.contains("view-mode")) {
+      // a scrolling section: back to the home scroll, then glide there
+      e.preventDefault();
+      history.pushState(null, "", "#" + id);
+      showScreen(null);
+      setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+    }
+  });
+  $("#view-back").addEventListener("click", () => { history.pushState(null, "", "#"); showScreen(null); });
+  const routeFromHash = () => {
+    const id = location.hash.slice(1), el = id && document.getElementById(id), scr = el && screenFor(el);
+    showScreen(scr, scr && el.id !== scr ? el.id : null);
+  };
+  window.addEventListener("popstate", routeFromHash);
+
   // ---------- Countdowns ----------
   function nextSunday() {
     const d = new Date(); const n = new Date(d);
@@ -1263,5 +1314,6 @@
   renderThreads();
   startScreen();
   refreshAll();
+  routeFromHash();
   if (state.waitlist) $("#waitlist-form").innerHTML = `<p style="font-weight:700;font-size:18px">✓ You're already on the waitlist.</p>`;
 })();

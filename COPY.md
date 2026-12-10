@@ -20,8 +20,11 @@ The same few words do the work everywhere, so fans learn them once.
 
 ## Hero
 
-- Get started (jumps to the quiz and starts it)
-- Players · Nations
+- Players · Nations (video switch) · Pause
+
+## Screens
+
+Offers, Packs, Binder, Player Watch, Fan clubs, Ranks and Partners open as their own screen with a yellow bar: ← Home · Offers. Play, How it works and Waitlist stay on the home scroll.
 
 ## First action: Are you a super fan? Claim it.
 
