@@ -13,7 +13,7 @@ Fans claim baseball-card style **artifacts**, collect and trade them, and cash t
 | Packs | Free daily, Starter (TZS 500), Pro (TZS 2,000) and Legend (TZS 5,000) packs with drop odds, plus a rip-open animation |
 | Collection | Binder with rarity filters, 3D tilt, flip-to-stats cards and listing for trade |
 | Trade floor | Accept swap offers from other fans; listed cards get offers |
-| Spend | Cards earn Fan Credit every week (rarer cards and earlier claim numbers earn more). Spend it on partner offers by category; each redemption gives a voucher code. No draws or chance. |
+| Spend | Every TZS spent on packs earns the same Fan Credit (TZS 500 = 500 FC); rarity and claim number add status only. Spend it on partner offers by category; each redemption gives a voucher code. No draws or chance. |
 | Play | Timed daily quiz, word scramble and memory match, all earning points |
 | Fan clubs | Join clubs, follow players, vote on forum threads and chat live |
 | Leaderboard | Super Fan of the Week podium that updates with your points |

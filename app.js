@@ -104,7 +104,7 @@
     ["tumaini", "Super fan of the week is MINE this time 👑"],
     ["omari_ultra", "Simba nguvu moja 🦁🔴"],
     ["grace_l", "How do I get the jersey discount?"],
-    ["hassan_r", "@grace_l collect your weekly credit then redeem at Kariakoo Kits 👕"],
+    ["hassan_r", "@grace_l every pack = credit. Redeem at Kariakoo Kits 👕"],
     ["marywanjiru", "Yanga daima 💚💛"],
     ["pnyerere", "Ref needs glasses 😂"],
     ["neema_fc", "Coral Bay has 30% off this week, used my Fan Credit 🏝️"],
@@ -115,7 +115,7 @@
   // ---------- State ----------
   const STORE_KEY = "shabiki_v1";
   const defaultState = () => ({
-    wallet: 5000, points: 0, cards: [], clubs: [], following: [], claimed: [], credit: 0, vouchers: {},
+    wallet: 5000, points: 0, cards: [], clubs: [], following: [], claimed: [], credit: 0, pendingCredit: 0, earned: 0, vouchers: {},
     lastFree: null, votes: {}, chatPts: 0, uid: 1, waitlist: false, mints: {},
   });
   let state;
@@ -321,7 +321,7 @@
             </div>
             <div class="cert-stats">
               <span><small>Fan score</small><b>${fmt(fanScore(c))}</b></span>
-              <span><small>Weekly credit</small><b>${fmt(cardCredit(c))} FC</b></span>
+              <span><small>Status</small><b>${tierOf(c.serial).label}</b></span>
               <span><small>Est. value</small><b>${fmt(c.value)}</b></span>
             </div>
             <p class="cert-lore">${esc(a.lore)}</p>
@@ -512,7 +512,7 @@
             <span class="pack-count">${pk.cards} artifact${pk.cards > 1 ? "s" : ""}</span>
           </div>
         </div>
-        <div class="pack-row"><h3>${pk.name}</h3><div class="pack-price">${pk.price ? tzs(pk.price) : "FREE"}${pk.price ? "" : "<small> daily</small>"}</div></div>
+        <span class="pack-fc"${pk.price ? "" : ' style="visibility:hidden"'}>+${fmt(pk.price * FC_PER_TZS)} FC</span><div class="pack-row"><h3>${pk.name}</h3><div class="pack-price">${pk.price ? tzs(pk.price) : "FREE"}${pk.price ? "" : "<small> daily</small>"}</div></div>
         <div class="odds-bar" aria-hidden="true">${RARITIES.map((r, i) => pk.odds[i] ? `<i style="flex:${pk.odds[i]};background:${RARITY_COLOR[r]}"></i>` : "").join("")}</div>
         <ul class="odds">${odds}</ul>
         ${btn}
@@ -539,6 +539,9 @@
       state.lastFree = today();
     } else if (!spend(pk.price)) {
       toast("Not enough in your demo wallet. Top up below 👇"); return;
+    } else {
+      // Same credit for every fan: 1 FC per TZS spent. Rarity never changes it.
+      state.pendingCredit = (state.pendingCredit || 0) + pk.price * FC_PER_TZS;
     }
 
     const pulled = [];
@@ -617,7 +620,7 @@
       .filter(c => filter === "all" || c.rarity === filter)
       .sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity));
     if (!state.cards.length) {
-      grid.innerHTML = `<div class="empty"><h3>Your binder is empty</h3><p>Every super fan starts somewhere. Claim your free daily pack to get your first artifact.</p><button class="btn btn-primary" data-open-pack="free" ${freeAvailable() ? "" : "disabled"}>${freeAvailable() ? "Claim free pack" : "Free pack used today"}</button></div>`;
+      grid.innerHTML = `<div class="empty"><h3>Binder empty</h3><p>Rip your free pack. Start the collection.</p><button class="btn btn-primary" data-open-pack="free" ${freeAvailable() ? "" : "disabled"}>${freeAvailable() ? "Claim free pack" : "Free pack used today"}</button></div>`;
       return;
     }
     if (!cards.length) { grid.innerHTML = `<div class="empty"><p>No ${filter} artifacts yet. Keep ripping!</p></div>`; return; }
@@ -696,7 +699,7 @@
             <span class="ts-arrow" aria-hidden="true">⇄</span>
             <span class="ts-want"><small>Wants</small><b>${o.forUid ? "Your listed card" : "Any of yours"}</b><span class="r-tag ${o.want}">${RARITY[o.want].label}</span></span>
           </div>
-          <button class="btn btn-small ${mine ? "btn-primary" : "btn-ghost"}" data-accept="${o.id}" ${mine ? "" : "disabled"}>${mine ? "Accept trade" : "Need a " + RARITY[o.want].label}</button>
+          <button class="btn btn-small ${mine ? "btn-primary" : "btn-ghost"}" data-accept="${o.id}" ${mine ? "" : "disabled"}>${mine ? "Accept trade" : "Need " + (o.want === "epic" ? "an " : "a ") + RARITY[o.want].label}</button>
         </div>
       </div>`;
     }).join("");
@@ -716,26 +719,21 @@
   $("#refresh-trades").addEventListener("click", () => { genOffers(); renderTrades(); });
 
   // ---------- Spend: Fan Credit + partner offers ----------
-  const weekKey = () => nextSunday().toISOString().slice(0, 10);
-  const CREDIT_MULT = { founder: 2, top10: 1.5, og: 1.25, early: 1, fan: 1 };
-  const cardCredit = c => Math.round(RARITY[c.rarity].credit * CREDIT_MULT[tierOf(c.serial).id]);
-  const pendingCards = () => state.cards.filter(c => c.creditWeek !== weekKey());
+  const FC_PER_TZS = 1; // every TZS 500 = 500 FC, for every fan
   function renderPool() {
-    const pend = pendingCards(), gain = pend.reduce((s, c) => s + cardCredit(c), 0);
+    const gain = state.pendingCredit || 0, top = Math.max(...OFFERS.map(o => o.cost || 0));
     $("#credit-amount").textContent = fmt(state.credit);
     $("#credit-week").textContent = "week ending " + shortDate(nextSunday().toISOString());
-    $("#credit-active").textContent = `${state.cards.length - pend.length} / ${state.cards.length}`;
-    $("#credit-bar").style.width = (state.cards.length ? (state.cards.length - pend.length) / state.cards.length * 100 : 0) + "%";
+    $("#credit-active").textContent = `${fmt(state.earned || 0)} FC`;
+    $("#credit-bar").style.width = Math.min(100, state.credit / top * 100) + "%";
     const btn = $("#collect-credit");
-    btn.disabled = !pend.length;
-    btn.textContent = pend.length ? `Collect +${fmt(gain)} FC` : (state.cards.length ? "Collected ✓" : "Get cards first");
+    btn.disabled = !gain;
+    btn.textContent = gain ? `Collect +${fmt(gain)} FC` : (state.earned ? "Collected ✓" : "Buy a pack first");
   }
   $("#collect-credit").addEventListener("click", () => {
-    const pend = pendingCards(); if (!pend.length) return;
-    const gain = pend.reduce((s, c) => s + cardCredit(c), 0), wk = weekKey();
-    pend.forEach(c => { c.creditWeek = wk; });
-    state.credit += gain; save();
-    addPoints(5 * pend.length, `+${fmt(gain)} Fan Credit`);
+    const gain = state.pendingCredit || 0; if (!gain) return;
+    state.pendingCredit = 0; state.credit += gain; state.earned = (state.earned || 0) + gain; save();
+    addPoints(25, `+${fmt(gain)} Fan Credit`);
     confetti(40);
     refreshAll();
   });

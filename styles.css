@@ -1290,3 +1290,4 @@ mark, .hl {
 @media (max-width: 1000px) { .biz-grid { grid-template-columns: repeat(2, 1fr); } .advertise, .spotlight { grid-template-columns: 1fr; } .spot-art { min-height: 260px; } }
 @media (max-width: 560px) { .biz-grid { grid-template-columns: 1fr; } .placements li { grid-template-columns: 1fr; gap: 2px; } .dash-kpis { grid-template-columns: 1fr 1fr; } .race-row { grid-template-columns: 22px 90px 1fr 50px; } .advertise { padding: 22px; } }
 .demo-note { display: block; font-size: 12px; opacity: .65; margin-top: 4px; }
+.pack-fc { align-self: flex-start; font: 800 12px/1 var(--font-display); background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 5px 10px; margin-top: 10px; }
