@@ -771,7 +771,7 @@
           ${o.featured ? '<span class="feat-tag">Hot</span>' : ""}
         </div>
         <div class="reward-body">
-          <span class="brand">${esc(o.partner)}</span>
+          <span class="brand">${esc(o.partner)} <i class="vf" title="Vetted partner">✓ Verified</i></span>
           <h4>${esc(o.title)}</h4>
           <div class="offer-live"><span>🔥 ${goingFor(o)} going for it</span><span>${left} spots left</span></div>
           <span class="offer-cost">${o.needs ? `<small>${esc(o.req)}</small>` : `<small>Enter with</small><b>${fmt(o.cost)}</b> FC`}</span>
@@ -890,7 +890,8 @@
   });
   $("#biz-form").addEventListener("submit", e => {
     e.preventDefault();
-    e.currentTarget.innerHTML = `<p class="biz-thanks">🏪 Asante! Our partner team will call you to set up your first offer. (Demo: nothing was sent.)</p>`;
+    const name = e.currentTarget.querySelector("input").value.trim();
+    e.currentTarget.innerHTML = `<p class="biz-thanks">🏪 Asante! We'll review ${esc(name)} and send an invite if it's a fit. (Demo: nothing was sent.)</p>`;
   });
   function renderSpotRace() {
     const me = { handle: "you", pts: state.points, me: true };
@@ -1226,7 +1227,7 @@
     });
   }
   function roomFans(t, joined) {
-    const me = { handle: "you", name: "You", pts: state.points, color: "#3ddc97", me: true };
+    const me = { handle: myHandle(), name: "You", pts: state.points, color: "#3ddc97", me: true };
     const crew = t.mine ? [me] : [...shuffle(FANS).slice(0, 6), ...(joined ? [me] : [])].sort((a, b) => b.pts - a.pts);
     $("#room-panel").innerHTML = `<ol class="room-fans">${crew.map((f, i) => `<li class="${f.me ? "me" : ""}">
         <span class="rf-rank">${i + 1}</span>${avatar(f.handle, f.color)}
@@ -1380,7 +1381,7 @@
 
   // ---------- Leaderboard ----------
   function renderLeaderboard() {
-    const me = { name: "You", handle: "you", pts: state.points, badge: state.cards.length >= 5 ? "Collector" : "Rookie", color: "#3ddc97", me: true };
+    const me = { name: "You", handle: myHandle(), pts: state.points, badge: state.cards.length >= 5 ? "Collector" : "Rookie", color: "#3ddc97", me: true };
     const all = [...FANS, me].sort((a, b) => b.pts - a.pts);
     const top = all.slice(0, 3);
     const order = [top[1], top[0], top[2]];
@@ -1409,9 +1410,122 @@
     }
   }
 
+  // ---------- Fan account & profile ----------
+  // Demo only: the account is saved in this browser. A real launch verifies the phone by SMS on the server.
+  const myHandle = () => (state.account && state.account.handle) || "you";
+  const LEVELS = [[0, "Rookie"], [500, "Fan"], [2000, "Super fan"], [5000, "Legend"]];
+  const levelOf = pts => { let i = 0; LEVELS.forEach(([min], k) => { if (pts >= min) i = k; }); return i; };
+  let signup = { step: "form" };
+  function renderHudMe() {
+    const a = state.account;
+    $("#hud-av").textContent = a ? a.handle[0].toUpperCase() : "+";
+    $("#hud-av").style.background = a ? (teamById[a.team] || {}).c1 || "#3ddc97" : "";
+    $("#hud-handle").textContent = a ? "@" + a.handle : "Sign up";
+    $("#hud-me").classList.toggle("signed", !!a);
+    const tp = $("#tb-profile"); if (tp) tp.textContent = a ? "@" + a.handle : "Create account";
+  }
+  function renderProfile() {
+    renderHudMe();
+    const box = $("#profile-body"), a = state.account;
+    if (!a && signup.step === "form") {
+      const opts = TEAMS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+      box.innerHTML = `<div class="acct-wrap">
+        <form class="acct-card" id="signup-form" novalidate>
+          <span class="io-tag">Free · 30 seconds</span>
+          <h3>Create your fan account</h3>
+          <p class="acct-sub">Keep your cards, points and vouchers. Get your Fan ID. <b>+50 pts</b></p>
+          <label>Phone number<span class="phone-in"><em>+255</em><input id="su-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="7XX XXX XXX" autocomplete="tel-national" /></span></label>
+          <label>Username<span class="phone-in"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" /></span></label>
+          <label>Your team<select id="su-team"><option value="">Pick one</option>${opts}</select></label>
+          <p class="acct-err" id="su-err" role="alert"></p>
+          <button class="btn btn-primary btn-xl" type="submit">Send my code</button>
+          <small class="acct-fine">Demo: nothing leaves your phone. Your current progress moves into the account.</small>
+        </form>
+        ${perksHTML()}
+      </div>`;
+      $("#signup-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const phone = $("#su-phone").value.replace(/\D/g, ""), handle = $("#su-handle").value.trim().toLowerCase(), team = $("#su-team").value;
+        const err = msg => { $("#su-err").textContent = msg; };
+        if (!/^[67]\d{8}$/.test(phone)) return err("Enter a 9-digit number, like 712 345 678.");
+        if (!/^[a-z0-9_.]{3,16}$/.test(handle)) return err("Username: 3–16 letters, numbers, _ or .");
+        if (FANS.some(f => f.handle === handle) || handle === "you") return err(`@${handle} is taken. Try another.`);
+        if (!team) return err("Pick your team.");
+        signup = { step: "code", phone, handle, team, code: String(rand(1000, 9999)) };
+        renderProfile();
+        toast(`📩 Demo SMS: your Mashabiki code is <b>${signup.code}</b>`);
+      });
+      return;
+    }
+    if (!a && signup.step === "code") {
+      box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="code-form">
+          <span class="io-tag">Step 2 of 2</span>
+          <h3>Enter your code</h3>
+          <p class="acct-sub">Sent to +255 ••• ••• ${signup.phone.slice(-3)}</p>
+          <input class="code-in" id="su-code" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="one-time-code" />
+          <p class="acct-err" id="su-err" role="alert"></p>
+          <button class="btn btn-primary btn-xl" type="submit">Create account</button>
+          <button class="link-btn" type="button" id="su-back">← Change details</button>
+        </form>${perksHTML()}</div>`;
+      $("#su-code").focus();
+      $("#su-back").addEventListener("click", () => { signup = { step: "form" }; renderProfile(); });
+      $("#code-form").addEventListener("submit", e => {
+        e.preventDefault();
+        if ($("#su-code").value.trim() !== signup.code) { $("#su-err").textContent = "That code doesn't match. Check the SMS."; return; }
+        const id = "MSB-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        state.account = { id, handle: signup.handle, team: signup.team, phoneEnd: signup.phone.slice(-3), since: new Date().toISOString() };
+        if (!state.clubs.includes(signup.team)) state.clubs.push(signup.team);
+        signup = { step: "form" }; save();
+        addPoints(50, "Fan account created"); confetti(90);
+        refreshAll(); renderClubs();
+      });
+      return;
+    }
+    // Signed in: Fan ID card + stats
+    const t = teamById[a.team] || TEAMS[0], lv = levelOf(state.points), next = LEVELS[lv + 1];
+    const pct = next ? Math.min(100, (state.points - LEVELS[lv][0]) / (next[0] - LEVELS[lv][0]) * 100) : 100;
+    const vouchers = Object.entries(state.vouchers || {});
+    const myClubs = state.clubs.map(clubById).filter(Boolean);
+    box.innerHTML = `<div class="acct-wrap signed">
+      <div class="fan-id" style="--c1:${t.c1};--c2:${t.c2}">
+        <div class="fid-top"><span>Mashabiki · Fan ID</span><b>${esc(a.id)}</b></div>
+        <div class="fid-main">
+          <span class="fid-av">${esc(a.handle[0].toUpperCase())}</span>
+          <div><h3>@${esc(a.handle)}</h3><span class="fid-team">${crest(t)} ${esc(t.name)}</span></div>
+        </div>
+        <div class="fid-level"><span>${LEVELS[lv][1]}</span><i><em style="width:${pct}%"></em></i><small>${next ? fmt(next[0] - state.points) + " pts to " + next[1] : "Top level"}</small></div>
+        <div class="fid-foot"><span>Fan since ${shortDate(a.since)}</span><span>+255 ••• ••• ${esc(a.phoneEnd)}</span></div>
+      </div>
+      <div class="acct-side">
+        <div class="pf-stats">
+          <span><b>${fmt(state.points)}</b><small>Points</small></span>
+          <span><b>#${lastRank || "—"}</b><small>Rank</small></span>
+          <span><b>${state.cards.length}</b><small>Cards</small></span>
+          <span><b>${myClubs.length}</b><small>Clubs</small></span>
+          <span><b>${vouchers.length}</b><small>Offers won</small></span>
+          <span><b>${state.clears || 0}</b><small>Challenges</small></span>
+        </div>
+        <h4 class="pf-h">My clubs</h4>
+        <div class="pf-chips">${myClubs.map(c => `<button class="chip" data-room="${c.id}" style="--c1:${c.c1}">${esc(c.name)}</button>`).join("") || `<a class="chip" href="#clubs">Join a club</a>`}</div>
+        <h4 class="pf-h">My vouchers</h4>
+        <ul class="pf-vouchers">${vouchers.map(([oid, code]) => { const o = OFFERS.find(x => x.id === oid) || {}; return `<li><span>${esc(o.partner || "Partner")}<small>${esc(o.title || "")}</small></span><b>${esc(code)}</b></li>`; }).join("") || `<li class="pf-empty">None yet. <a href="#spend">Unlock an offer →</a></li>`}</ul>
+        <button class="link-btn" id="sign-out">Sign out (demo: keeps your progress)</button>
+      </div>
+    </div>`;
+    $("#sign-out").addEventListener("click", () => { delete state.account; save(); refreshAll(); toast("Signed out"); });
+  }
+  const perksHTML = () => `<ul class="acct-perks">
+      <li><b>🎴</b><span>Your cards and claim numbers, safe on any phone</span></li>
+      <li><b>🏆</b><span>Your name on the leaderboard</span></li>
+      <li><b>🎟️</b><span>Vouchers you can show at partners</span></li>
+      <li><b>💬</b><span>Your @name in clubs and forums</span></li>
+    </ul>`;
+  $("#profile-body").addEventListener("click", e => { const r = e.target.closest("[data-room]"); if (r) openRoom(r.dataset.room, "chat"); });
+  $("#partner-login").addEventListener("click", () => toast("🔒 The partner portal is a separate site. Invited partners get a login link. (Demo)"));
+
   // ---------- Nav: active section + mobile tab bar ----------
   let lastRank = 0;
-  const NAV_IDS = ["play", "how", "spend", "packs", "collection", "watch", "clubs", "leaderboard", "partners", "waitlist"];
+  const NAV_IDS = ["play", "how", "spend", "packs", "collection", "watch", "clubs", "leaderboard", "profile", "partners", "waitlist"];
   function setActive(id) {
     $$("#nav-links a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
     $$(".tabbar [data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === id));
@@ -1442,7 +1556,7 @@
 
   // ---------- Screens: some sections open on their own, the rest stay in the scroll ----------
   // Play, How it works and Waitlist stay on the home scroll. These open as their own screen:
-  const SCREENS = { spend: "Offers", packs: "Packs", collection: "My binder", watch: "Player Watch", clubs: "Fan clubs", leaderboard: "Ranks", partners: "Partners" };
+  const SCREENS = { spend: "Offers", packs: "Packs", collection: "My binder", watch: "Player Watch", clubs: "Fan clubs", leaderboard: "Ranks", profile: "Profile", partners: "Partners" };
   let homeY = 0;
   function showScreen(id, sub) {
     if (id && SCREENS[id]) {
@@ -1518,7 +1632,7 @@
 
   // ---------- Boot ----------
   function refreshAll() {
-    renderHud(); renderPacks(); renderCollection(); renderTrades(); renderPool(); renderRewards(); renderLeaderboard(); renderSpotRace(); renderPartners(); renderTabbar();
+    renderHud(); renderPacks(); renderCollection(); renderTrades(); renderPool(); renderRewards(); renderLeaderboard(); renderSpotRace(); renderPartners(); renderTabbar(); renderProfile();
   }
   renderHero();
   renderTicker();

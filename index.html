@@ -54,13 +54,14 @@
       <a href="#play">Play</a>
       <a href="#spend">Offers</a>
       <a href="#packs">Packs</a>
-      <a href="#collection">Collection</a>
-      <a href="#watch">Player Watch</a>
-      <a href="#clubs">Fan Clubs</a>
-      <a href="#leaderboard">Leaderboard</a>
-      <a href="#partners">Partners</a>
+      <a href="#collection">Binder</a>
+      <a href="#watch">Players</a>
+      <a href="#clubs">Clubs</a>
+      <a href="#leaderboard">Ranks</a>
+      <a href="#profile">Profile</a>
     </nav>
     <div class="nav-hud">
+      <a href="#profile" class="pill pill-me" id="hud-me" title="Your fan account"><span class="me-av" id="hud-av">+</span><b id="hud-handle">Sign up</b></a>
       <span class="pill pill-wallet" title="Demo wallet"><span aria-hidden="true">💰</span> <b id="hud-wallet">TZS 5,000</b></span>
       <span class="pill pill-points" title="Fan points"><span aria-hidden="true">🔥</span> <b id="hud-points">0</b> pts</span>
     </div>
@@ -298,6 +299,14 @@
 
     <!-- ============ CTA ============ -->
     <!-- ============ PARTNERS ============ -->
+    <section id="profile" class="section section-mint">
+      <div class="section-head">
+        <span class="eyebrow">Your fan account</span>
+        <h2>One fan. <span class="hl">One ID.</span></h2>
+      </div>
+      <div id="profile-body"></div>
+    </section>
+
     <section id="partners" class="section section-cream">
       <div class="section-head">
         <span class="eyebrow">Prize of the week</span>
@@ -345,7 +354,7 @@
         </div>
         <div class="adv-side">
           <div class="dash">
-            <div class="dash-top"><span>Partner dashboard</span><em>Example</em></div>
+            <div class="dash-top"><span>Partner portal</span><em>Preview</em></div>
             <div class="dash-kpis">
               <span><b>48,200</b><small>Offer views</small></span>
               <span><b>3,140</b><small>Follows</small></span>
@@ -358,14 +367,24 @@
             <div class="dash-days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
             <p class="dash-note">Derby day spike. Paid to mobile money.</p>
           </div>
+          <div class="invite-only">
+            <span class="io-tag">🔒 Invite only</span>
+            <h3>Vetted partners only</h3>
+            <ol class="io-steps">
+              <li><b>Request an invite</b><span>We check every business.</span></li>
+              <li><b>Get your portal</b><span>Your own partner dashboard.</span></li>
+              <li><b>Post offers</b><span>We review them, then push them to fans.</span></li>
+            </ol>
+          </div>
           <form class="biz-form" id="biz-form">
             <input type="text" placeholder="Business name" required aria-label="Business name" />
             <select required aria-label="Business type">
               <option value="">Type of business</option><option>Hotel or stay</option><option>Restaurant or café</option><option>Sports: pitch, gym, shop</option><option>Leisure or activity</option><option>Other</option>
             </select>
             <input type="tel" placeholder="Phone number" required pattern="[0-9+ ]{9,15}" aria-label="Phone number" />
-            <button type="submit" class="btn btn-primary">Become a partner</button>
+            <button type="submit" class="btn btn-primary">Request an invite</button>
           </form>
+          <button type="button" class="link-btn partner-login" id="partner-login">Have an invite? Partner portal login →</button>
         </div>
       </div>
     </section>
@@ -404,7 +423,7 @@
         <a href="#leaderboard" class="tb-tile t-yellow"><b>🏆</b><span>Ranks</span><small id="tb-rank">#—</small></a>
         <a href="#watch" class="tb-tile t-dark"><b>⭐</b><span>Player Watch</span><small>10 stars</small></a>
         <a href="#clubs" class="tb-tile t-green"><b>💬</b><span>Fan Clubs</span><small id="tb-clubs">Join yours</small></a>
-        <a href="#how" class="tb-tile t-cream"><b>①</b><span>How it works</span><small>4 steps</small></a>
+        <a href="#profile" class="tb-tile t-cream"><b>👤</b><span>Profile</span><small id="tb-profile">Create account</small></a>
         <a href="#partners" class="tb-tile t-red"><b>🏝️</b><span>Partners</span><small>Prize of the week</small></a>
         <a href="#waitlist" class="tb-tile t-blue"><b>📲</b><span>Waitlist</span><small>3 free packs</small></a>
       </div>

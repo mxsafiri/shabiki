@@ -1,6 +1,6 @@
 # Mashabiki copy deck
 
-Every word a fan sees, top to bottom. Order: hero → first action (quiz) → how it works → offers → packs → collection → players → clubs → leaderboard → partners → waitlist. Short, action-first: fans tap, they don't read.
+Every word a fan sees, top to bottom. Order: hero → first action (quiz) → how it works → offers → packs → collection → players → clubs → leaderboard → profile → partners → waitlist. Top menu: Play · Offers · Packs · Binder · Players · Clubs · Ranks · Profile. Short, action-first: fans tap, they don't read.
 
 ## The word kit
 
@@ -111,6 +111,17 @@ Offers, Packs, Binder, Player Watch, Fan clubs, Ranks and Partners open as their
 - #1 on Sunday wins the Zanzibar staycation. Resets in 2d 23h.
 - Points: +50 Open a pack · +20 Quiz answer · +40 Puzzle solved · +30 Trade · +10 Join a club · +5 Chat
 
+## Profile: One fan. One ID.
+
+- Top bar: Sign up → @handle once signed in
+- Sign up: Free · 30 seconds / Create your fan account / Keep your cards, points and vouchers. Get your Fan ID. +50 pts
+- Fields: Phone number (+255) · Username (@) · Your team · Send my code
+- Errors: Enter a 9-digit number, like 712 345 678. / @name is taken. Try another. / Pick your team.
+- Step 2 of 2: Enter your code · Sent to +255 ••• ••• 678 · Create account · ← Change details
+- Perks: Your cards and claim numbers, safe on any phone · Your name on the leaderboard · Vouchers you can show at partners · Your @name in clubs and forums
+- Fan ID card: Mashabiki · Fan ID MSB-XXXXXX · @handle · team · Rookie / Fan / Super fan / Legend · 450 pts to Fan · Fan since · +255 ••• ••• 678
+- Stats: Points · Rank · Cards · Clubs · Offers won · Challenges · My clubs · My vouchers
+
 ## Prize of the week
 
 - Finish #1. Go to Zanzibar.
@@ -130,7 +141,9 @@ Offers, Packs, Binder, Player Watch, Fan clubs, Ranks and Partners open as their
 - Fans with credit to spend. Put your offer in front of them.
 - Offer card: Your deal as a fan challenge · Spotlight: Top banner, 1 week · Prize sponsor: Your prize for the #1 fan · Matchday chat: Pinned on derby day · Pack sponsor: Your name on the packs
 - Dashboard note: Derby day spike. Paid to mobile money.
-- Button: Become a partner
+- Invite only: Vetted partners only · Request an invite (We check every business.) · Get your portal (Your own partner dashboard.) · Post offers (We review them, then push them to fans.)
+- Button: Request an invite · Have an invite? Partner portal login →
+- Offer cards show ✓ Verified next to the partner name
 
 ## Waitlist
 
