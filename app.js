@@ -1514,7 +1514,7 @@
       $("#su-code").focus();
       $("#su-back").addEventListener("click", () => { clearInterval(signup.timer); signup = { step: "phone", country: signup.country, phone: signup.phone }; renderProfile(); });
       // Offer the other channel (or a resend) after 30 seconds
-      const rb = $("#su-resend"), label = rb.dataset.channel === "sms" ? "Send by SMS instead" : rb.dataset.channel === signup.channel ? "Send a new code" : "Send on WhatsApp instead";
+      const rb = $("#su-resend"), label = rb.dataset.channel === signup.channel ? "Send a new code" : rb.dataset.channel === "sms" ? "Send by SMS instead" : "Send on WhatsApp instead";
       const tick = () => {
         const left = Math.ceil((signup.sentAt + 30e3 - Date.now()) / 1e3);
         rb.disabled = left > 0; rb.textContent = left > 0 ? `${label} in ${left}s` : label;

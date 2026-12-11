@@ -10,7 +10,11 @@ const { Pool } = require("pg");
 // scripts and tests from places that can't open a Postgres TCP connection.
 let pool, http;
 const driver = () => process.env.DB_DRIVER === "neon-http" ? "neon-http" : "pg";
-function dbUrl() { const url = process.env.DATABASE_URL; if (!url) throw httpError(500, "DATABASE_URL is not set"); return url; }
+function dbUrl() {
+  const url = process.env.DATABASE_URL; if (!url) throw httpError(500, "DATABASE_URL is not set");
+  // Neon URLs say sslmode=require; pg already treats that as verify-full and warns about it. Say verify-full outright.
+  return url.replace(/([?&])sslmode=(prefer|require|verify-ca)(?=&|$)/, "$1sslmode=verify-full");
+}
 function db() {
   if (!pool) {
     const url = dbUrl();

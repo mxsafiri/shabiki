@@ -64,7 +64,20 @@ async function sendSms(phone, text) {
     headers: { apiKey: env("AT_API_KEY") || "", Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
     body,
   });
-  if (!r.ok) { console.error("SMS failed", r.status, (await r.text().catch(() => "")).slice(0, 300)); throw httpError(502, "Couldn't send the SMS. Try again."); }
+  const raw = await r.text().catch(() => "");
+  if (!r.ok) { console.error("SMS failed", r.status, raw.slice(0, 300)); throw httpError(502, "Couldn't send the SMS. Try again."); }
+  // Africa's Talking answers 201 even when it won't deliver: the real result is per recipient.
+  // 100 Processed, 101 Sent, 102 Queued are fine; anything else (e.g. 405 InsufficientBalance, 402 InvalidSenderId,
+  // 406 UserInBlacklist, 409 DoNotDisturbRejection, 407 CouldNotRoute) means the fan gets nothing.
+  let data = null; try { data = JSON.parse(raw); } catch { /* not JSON */ }
+  const m = data && data.SMSMessageData, rec = m && m.Recipients && m.Recipients[0];
+  const ok = rec && [100, 101, 102].includes(Number(rec.statusCode));
+  const where = require("./phone").maskPhone(phone);
+  if (!ok) {
+    console.error("SMS not accepted", JSON.stringify({ to: where, status: rec && rec.status, statusCode: rec && rec.statusCode, message: m && m.Message, body: data ? undefined : raw.slice(0, 200) }));
+    throw httpError(502, rec && Number(rec.statusCode) === 403 ? "That number can't get SMS. Check it and try again." : "Couldn't send the SMS. Try again in a minute.");
+  }
+  console.log("SMS sent", JSON.stringify({ to: where, status: rec.status, cost: rec.cost, messageId: rec.messageId }));
 }
 
 // Send by the channel asked for; if WhatsApp isn't set up or its send fails, fall back to SMS. Returns the channel used.

@@ -111,6 +111,34 @@ test("Meta Cloud API: authentication template with the code in body and copy but
   }
 });
 
+test("Africa's Talking: a 201 with a failed recipient status is an error, not a sent code", async () => {
+  Object.assign(process.env, { WHATSAPP_PROVIDER: "off", SMS_PROVIDER: "africastalking", AT_USERNAME: "shabiki", AT_API_KEY: "test-key" });
+  const sent = []; let rec;
+  globalThis.fetch = async (url, opts) => {
+    if (String(url).startsWith("https://api.africastalking.com/")) {
+      sent.push({ url: String(url), opts });
+      return new Response(JSON.stringify({ SMSMessageData: { Message: "Sent to 0/1", Recipients: [rec] } }), { status: 201 });
+    }
+    return realFetch(url, opts);
+  };
+  try {
+    rec = { statusCode: 101, number: "+255719970008", status: "Success", cost: "TZS 25.0000", messageId: "ATX1" };
+    const ok = await start({ country: "TZ", phone: "0719970008" });
+    assert.equal(ok.status, 200); assert.equal(ok.json.channel, "sms");
+    assert.equal(sent[0].url, "https://api.africastalking.com/version1/messaging");
+    assert.equal(sent[0].opts.headers.apiKey, "test-key");
+    const form = new URLSearchParams(String(sent[0].opts.body));
+    assert.equal(form.get("username"), "shabiki"); assert.equal(form.get("to"), "+255719970008"); assert.equal(form.get("from"), null);
+    rec = { statusCode: 405, number: "+255719970009", status: "InsufficientBalance", cost: "0", messageId: "None" };
+    const bad = await start({ country: "TZ", phone: "0719970009" });
+    assert.equal(bad.status, 502); assert.match(bad.json.error, /Couldn't send the SMS/);
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const k of ["AT_USERNAME", "AT_API_KEY"]) delete process.env[k];
+    process.env.WHATSAPP_PROVIDER = "dev"; process.env.SMS_PROVIDER = "dev";
+  }
+});
+
 test("rate limit per network", async () => {
   process.env.OTP_MAX_PER_IP_HOUR = "2";
   const ip = { "X-Real-IP": "203.0.113.77" };
