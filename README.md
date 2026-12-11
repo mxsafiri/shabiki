@@ -19,8 +19,9 @@ Fans claim baseball-card style **artifacts**, collect and trade them, and cash t
 | Leaderboard | Super Fan of the Week podium that updates with your points |
 | Waitlist | Phone-number signup |
 
-All state (wallet, points, cards, clubs) is kept in `localStorage`. There is no backend yet, and
-payments, the chat and other fans are simulated.
+Fan accounts, points, cards, claim numbers and Fan Credit are stored in Neon Postgres through the API
+below. Payments, trades, offers, clubs, chat and the other fans on the leaderboard are still simulated
+in the browser and are moving to the API one by one.
 
 ## Two kinds of cards
 
@@ -95,6 +96,11 @@ The API lives in `api/` as Vercel Node functions; `api/_lib/` holds shared code 
 | `POST /api/me` `{ handle, team }` | Creates the fan profile and Fan ID (`MSB-XXXXXX`), +50 pts |
 | `GET /api/handles?h=` | Is a username free? |
 | `POST /api/auth/logout` | Ends the session |
+| `POST /api/packs/open` `{ pack }` | Opens a `free` (one a day, resets at midnight in Tanzania), `starter`, `pro` or `legend` pack. The server rolls the cards, gives each the next claim number, saves them and adds points and Fan Credit |
+| `GET /api/cards` | The signed-in fan's binder, and whether today's free pack is still there |
+| `POST /api/credit/collect` | Moves Fan Credit earned from packs into the fan's level (+25 pts) |
+
+Paid packs need mobile money, which isn't wired in yet. Until then, outside production a paid pack is recorded as a `test` payment so the flow can be tried; in production (or with `PAYMENTS=off`) paid packs are refused.
 
 The full schema for fans, cards with claim numbers, packs, trades, partners, invites, offers, challenges, vouchers, payouts, clubs and the audit log is in `db/schema.sql`. Reference data (artifact designs, clubs) is in `db/seed.sql`.
 
@@ -116,5 +122,7 @@ npm run db:migrate
 npm run dev             # http://localhost:3000
 npm test
 ```
+
+`npm test` signs up test phones (`+25571998…`, `+25571999…`) and deletes everything they created afterwards, then rewinds each claim counter to just after the highest number a remaining card holds, so tests don't use up real claim numbers. Still, prefer a Neon dev branch for testing.
 
 Locally, `SMS_PROVIDER=dev` with `OTP_DEV_ECHO=1` prints the code and returns it in the response, so no SMS is needed. Both are refused in production.
