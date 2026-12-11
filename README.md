@@ -81,3 +81,40 @@ Drop the repo into Vercel, Netlify or GitHub Pages as a static site.
 ## Team console
 
 `admin.html` is the Mashabiki staff side (demo staff code `TEAM-2027`, any 6-digit code). The team vets invite requests (including ones sent from the fan site's form) before sending an invite code, reviews partner offers with automatic checks (anything that sounds like luck or a lottery is blocked, since Mashabiki is skill-only), approves and pushes offers to chosen regions and audiences, asks for changes or rejects with a note the partner sees, pauses live offers, approves the Friday payout batch with fraud holds, and keeps an activity log. In the demo it shares browser storage with `portal.html` and `index.html`; a real version needs the backend, staff accounts with two-factor sign-in, and role permissions.
+
+## Backend (Vercel functions + Neon Postgres)
+
+The API lives in `api/` as Vercel Node functions; `api/_lib/` holds shared code and is not routed.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/health` | API is up and can reach the database |
+| `POST /api/auth/start` `{ phone }` | Sends a 6-digit SMS code (3 per 10 minutes per phone, 5-minute expiry) |
+| `POST /api/auth/verify` `{ phone, code }` | Signs in with an HttpOnly session cookie; creates the user on first login (5 wrong tries locks the code) |
+| `GET /api/me` | Who is signed in: fan profile, partner memberships, staff role |
+| `POST /api/me` `{ handle, team }` | Creates the fan profile and Fan ID (`MSB-XXXXXX`), +50 pts |
+| `GET /api/handles?h=` | Is a username free? |
+| `POST /api/auth/logout` | Ends the session |
+
+The full schema for fans, cards with claim numbers, packs, trades, partners, invites, offers, challenges, vouchers, payouts, clubs and the audit log is in `db/schema.sql`. Reference data (artifact designs, clubs) is in `db/seed.sql`.
+
+### Set up Neon
+
+1. In Vercel: **Storage → Create Database → Neon**, and connect it to this project. That adds `DATABASE_URL` for you. Use the pooled connection string.
+2. In the Neon console, open the **SQL Editor** and run `db/schema.sql`, then `db/seed.sql`. Or, from your computer: `DATABASE_URL=... npm run db:migrate`.
+3. In Vercel → Settings → Environment Variables, add the rest from `.env.example`:
+   - `AUTH_SECRET`: a long random string (`openssl rand -hex 32`)
+   - `SMS_PROVIDER=africastalking`, plus `AT_USERNAME`, `AT_API_KEY` and `AT_SENDER_ID` from Africa's Talking
+4. Redeploy and open `/api/health`.
+
+### Run locally
+
+```bash
+cp .env.example .env    # point DATABASE_URL at a local Postgres or a Neon dev branch
+npm install
+npm run db:migrate
+npm run dev             # http://localhost:3000
+npm test
+```
+
+Locally, `SMS_PROVIDER=dev` with `OTP_DEV_ECHO=1` prints the code and returns it in the response, so no SMS is needed. Both are refused in production.
