@@ -73,3 +73,7 @@ Drop the repo into Vercel, Netlify or GitHub Pages as a static site.
 - Real-time chat and forums (e.g. WebSockets)
 - Partner dashboard: list offers, scan voucher codes, get paid out to mobile money
 - PSP integration (collections for packs, disbursements to partners on redemption)
+
+## Partner portal
+
+`portal.html` is an invite-only sketch for vetted partner businesses (demo invite `KILI-2027`, any 9-digit phone). Partners post offers that go to the Mashabiki team for review before they are pushed to fans, check fan voucher codes at the counter, and see sample results and mobile-money payouts. Everything is sample data kept in the browser; a real version needs the backend (invites, review queue, voucher ledger, payouts).

@@ -154,3 +154,13 @@ Offers, Packs, Binder, Player Watch, Fan clubs, Ranks and Partners open as their
 ## Fine print (footer)
 
 Fan Credit is a loyalty level: every TZS 500 on packs earns the same 500 FC, whatever cards you pull. Credit is never spent, isn't cash and can't be withdrawn. Partner offers are unlocked by skill challenges, never by draws or chance.
+
+## Partner portal (portal.html, invite only)
+
+- **Login:** "Partner portal" · "For vetted businesses. Use the invite code from your welcome SMS or email." · button "Open my portal" · "No invite yet? Request one. We check every business first."
+- **Nav:** Overview · Offers · Check a code · Fans · Payouts · Settings
+- **Overview:** Offer views · Challenge tries · Unlocked · Redeemed · "Redemptions per day" · "From view to visit"
+- **Offers:** "Fans unlock your offer by beating a short challenge. Every new offer is reviewed by the Mashabiki team before it goes out." · statuses Live / In review / Draft / Ended · "Pushed to fans in …" · note "Skill only. Fans win by answering, never by luck."
+- **Check a code:** "A fan shows you their voucher. Type it in to check it and mark it used." · results: "✓ Valid", "Already used", "Another partner's code", "Code not found" · button "Mark as used"
+- **Fans:** groups only: "We only show groups, never a fan's name or number."
+- **Payouts:** "Paid every Friday to your mobile money"

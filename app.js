@@ -1521,7 +1521,7 @@
       <li><b>💬</b><span>Your @name in clubs and forums</span></li>
     </ul>`;
   $("#profile-body").addEventListener("click", e => { const r = e.target.closest("[data-room]"); if (r) openRoom(r.dataset.room, "chat"); });
-  $("#partner-login").addEventListener("click", () => toast("🔒 The partner portal is a separate site. Invited partners get a login link. (Demo)"));
+  $("#partner-login").addEventListener("click", () => { location.href = "portal.html"; });
 
   // ---------- Nav: active section + mobile tab bar ----------
   let lastRank = 0;
