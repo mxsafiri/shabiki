@@ -14,9 +14,12 @@ body.portal { background: var(--cream); color: var(--ink); min-height: 100vh; }
 .pp-login-card h1 { font-family: var(--font-display); font-size: 30px; line-height: 1.1; margin: 0; }
 .pp-login-card .io-tag { justify-self: start; }
 .pp-login-card label, .pp-form label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
-.pp-login-card input, .pp-form input, .pp-form select, .pp-check input {
-  font: inherit; font-weight: 500; padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: var(--radius-sm); background: var(--white); color: var(--ink); width: 100%; box-sizing: border-box; }
-.pp-login-card input:focus, .pp-form input:focus, .pp-form select:focus, .pp-check input:focus { outline: 3px solid var(--yellow); outline-offset: 1px; }
+/* Same field look as the fan site (styles.css → "Form fields"); dropdowns come from ui-select.js */
+.pp-login-card input, .pp-form input:not([type=radio]):not([type=checkbox]), .pp-check input {
+  font: 600 16px/1.3 var(--font-body); padding: 13px 14px; border: 1.5px solid var(--ink); border-radius: var(--radius-sm); background: var(--white); color: var(--ink);
+  width: 100%; box-sizing: border-box; box-shadow: 0 3px 0 var(--ink); transition: box-shadow .15s; }
+.pp-login-card input:focus, .pp-form input:not([type=radio]):not([type=checkbox]):focus, .pp-check input:focus { outline: none; box-shadow: 0 3px 0 var(--ink), var(--field-ring); }
+.pp-login-card input::placeholder, .pp-form input::placeholder, .pp-check input::placeholder, .ad-field textarea::placeholder { color: rgba(15, 26, 20, .38); font-weight: 500; }
 #invite-code { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
 .pp-sub, .pp-fine, .pp-demo { margin: 0; color: var(--muted); font-size: 14px; }
 .pp-fine a { color: var(--pitch); font-weight: 700; }
@@ -214,7 +217,8 @@ body.portal { background: var(--cream); color: var(--ink); min-height: 100vh; }
 .ad-chips label { display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; border: 1.5px solid var(--ink); border-radius: 999px; padding: 5px 10px; cursor: pointer; }
 .ad-chips label:has(input:checked) { background: var(--yellow); }
 .ad-field { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
-.ad-field select, .ad-field textarea { font: inherit; font-weight: 500; padding: 10px 12px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--white); width: 100%; box-sizing: border-box; resize: vertical; }
+.ad-field textarea { font: 500 16px/1.4 var(--font-body); padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--white); color: var(--ink); width: 100%; box-sizing: border-box; resize: vertical; box-shadow: 0 3px 0 var(--ink); transition: box-shadow .15s; }
+.ad-field textarea:focus { outline: none; box-shadow: 0 3px 0 var(--ink), var(--field-ring); }
 .ad-check { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; }
 .ad-empty { display: grid; gap: 4px; text-align: center; padding: 30px; }
 .ad-empty span { color: var(--muted); font-size: 14px; }

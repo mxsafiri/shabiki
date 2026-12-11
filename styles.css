@@ -1285,7 +1285,7 @@ mark, .hl {
 .dash-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; font-size: 10px; color: #cfe7e0; margin-top: 4px; }
 .dash-note { font-size: 12px; color: #cfe7e0; margin-top: 10px; }
 .biz-form { display: grid; gap: 8px; }
-.biz-form input, .biz-form select { border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px; font: inherit; background: #fff; color: var(--ink); }
+.biz-form input { border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px; font: inherit; background: #fff; color: var(--ink); }
 .biz-thanks { font-weight: 700; background: #fff; border: 1.5px solid var(--ink); border-radius: 12px; padding: 14px; }
 @media (max-width: 1000px) { .biz-grid { grid-template-columns: repeat(2, 1fr); } .advertise, .spotlight { grid-template-columns: 1fr; } .spot-art { min-height: 260px; } }
 @media (max-width: 560px) { .biz-grid { grid-template-columns: 1fr; } .placements li { grid-template-columns: 1fr; gap: 2px; } .dash-kpis { grid-template-columns: 1fr 1fr; } .race-row { grid-template-columns: 22px 90px 1fr 50px; } .advertise { padding: 22px; } }
@@ -1481,7 +1481,7 @@ body.view-mode .view-bar {
 .create-club { padding: 28px 24px 24px; display: grid; gap: 14px; }
 .create-club h3 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
 .create-club label { display: grid; gap: 6px; font-weight: 800; font-size: 13px; }
-.create-club input:not([type=radio]), .create-club select { font: inherit; padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--ink); }
+.create-club input:not([type=radio]) { font: inherit; padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--ink); }
 .create-club fieldset { border: 0; padding: 0; } .create-club legend { font-weight: 800; font-size: 13px; margin-bottom: 8px; }
 .cc-swatches { display: flex; gap: 10px; flex-wrap: wrap; }
 .cc-sw input { position: absolute; opacity: 0; }
@@ -1500,7 +1500,7 @@ body.view-mode .view-bar {
 #room { min-width: 0; }
 .room-body { overflow-x: hidden; }
 .create-club { grid-template-columns: minmax(0, 1fr); min-width: 0; }
-.create-club input:not([type=radio]), .create-club select { width: 100%; min-width: 0; }
+.create-club input:not([type=radio]) { width: 100%; min-width: 0; }
 
 /* ============ Fan account / profile ============ */
 .nav .pill-me { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; background: var(--white); color: var(--ink); border-color: var(--white); font-weight: 800; }
@@ -1512,8 +1512,7 @@ body.view-mode .view-bar {
 .acct-card h3 { font-size: clamp(24px, 3.4vw, 32px); }
 .acct-sub { margin-top: -6px; }
 .acct-card label { display: grid; gap: 6px; font-weight: 800; font-size: 13px; }
-.acct-card select, .phone-in { font: inherit; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--ink); }
-.acct-card select { padding: 12px 14px; width: 100%; }
+.phone-in { font: inherit; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--ink); }
 .phone-in { display: flex; align-items: center; overflow: hidden; }
 .phone-in em { font-style: normal; font-weight: 800; padding: 12px 10px 12px 14px; background: var(--cream); border-right: 1.5px solid var(--ink); }
 .phone-in input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 12px; font: inherit; font-weight: 600; }
@@ -1564,3 +1563,74 @@ body.view-mode .view-bar {
 @media (max-width: 860px) { .acct-wrap { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .acct-card { padding: 20px 16px; } .pf-stats b { font-size: 19px; } .fid-av { width: 68px; height: 68px; font-size: 32px; } }
 .nav-links a { white-space: nowrap; }
+
+/* =========================================================
+   Form fields: one look for every box a fan types or picks in
+   (sign-in, club, partner invite, waitlist, chat). Ink outline,
+   hard drop shadow, yellow ring on focus. Dropdowns: ui-select.js.
+   ========================================================= */
+:root { --field-ring: 0 0 0 4px var(--yellow); }
+.acct-card .phone-in, .create-club input:not([type=radio]), .biz-form input, .waitlist input, .code-in, .msel-btn {
+  background: #fff; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink);
+  font: 600 16px/1.3 var(--font-body); transition: box-shadow .15s, border-color .15s, transform .15s;
+}
+.create-club input:not([type=radio]), .biz-form input, .waitlist input { padding: 13px 14px; width: 100%; min-width: 0; }
+.phone-in input { font: 600 16px/1.3 var(--font-body); padding: 13px 12px; color: var(--ink); background: transparent; }
+.phone-in em { padding: 13px 10px 13px 14px; }
+.code-in { font: 900 36px/1 var(--font-display); }
+.acct-card input::placeholder, .create-club input::placeholder, .biz-form input::placeholder, .waitlist input::placeholder,
+.chat-form input::placeholder, .new-thread input::placeholder, #reply-input::placeholder { color: rgba(15, 26, 20, .38); font-weight: 500; }
+/* Focus: yellow ring around the field (the whole box for prefixed and composer fields) */
+.create-club input:not([type=radio]):focus, .biz-form input:focus, .waitlist input:focus, .code-in:focus, .msel-btn:focus-visible, .msel.is-open .msel-btn,
+.acct-card .phone-in:focus-within {
+  outline: none; box-shadow: 0 3px 0 var(--ink), var(--field-ring);
+}
+.chat-form, .new-thread { transition: box-shadow .15s; }
+.chat-form:focus-within, .new-thread:focus-within { box-shadow: 0 3px 0 var(--ink), var(--field-ring); }
+.chat-form { border: 1.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.chat-form input, .new-thread input, #reply-input { font: 500 16px/1.3 var(--font-body); color: var(--ink); }
+/* Errors: red outline */
+.msel-btn.is-invalid, .create-club input.is-invalid, .biz-form input:user-invalid, .waitlist input:user-invalid, .acct-card .phone-in.is-invalid {
+  border-color: var(--red); box-shadow: 0 3px 0 var(--red), 0 0 0 4px rgba(228, 35, 43, .18);
+}
+/* The waitlist sits next to a pill button: keep it a pill */
+.waitlist input { border-radius: 999px; padding: 14px 20px; flex: 1 1 260px; width: auto; }
+
+/* ---- Dropdown (ui-select.js) ---- */
+.msel { position: relative; width: 100%; min-width: 0; }
+.msel-native { position: absolute; inset: auto; width: 1px; height: 1px; opacity: 0; pointer-events: none; clip-path: inset(50%); }
+.msel-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 14px; text-align: left; cursor: pointer; }
+.msel-btn:hover { box-shadow: 0 4px 0 var(--ink); transform: translateY(-1px); }
+.msel.is-open .msel-btn { transform: none; }
+.msel-val { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msel-val.has-sw::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--sw); border: 1.5px solid var(--ink); }
+.msel-btn.is-placeholder .msel-val { color: rgba(15, 26, 20, .45); font-weight: 500; }
+.msel-chev { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.msel.is-open .msel-chev { transform: rotate(180deg); }
+.msel-list {
+  position: fixed; z-index: 150; display: none; margin: 0; padding: 6px; list-style: none; overflow-y: auto; overscroll-behavior: contain;
+  background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 6px 0 var(--ink);
+  font: 600 15px/1.25 var(--font-body); max-width: calc(100vw - 16px);
+}
+.msel-list.is-open { display: block; animation: mselIn .14s ease-out; }
+.msel-list.is-up.is-open { animation-name: mselUp; }
+@keyframes mselIn { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes mselUp { from { opacity: 0; transform: translateY(6px); } }
+.msel-list li { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; cursor: pointer; }
+.msel-list li > span { flex: 1; min-width: 0; }
+.msel-list li.is-active { background: var(--cream); }
+.msel-list li[aria-selected="true"] { background: var(--yellow); color: var(--ink); font-weight: 800; }
+.msel-list li.is-placeholder { color: var(--muted); font-weight: 500; }
+.msel-list li.is-disabled { opacity: .4; cursor: default; }
+.msel-tick { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.msel-list li[aria-selected="true"] .msel-tick { visibility: visible; }
+.msel-sw { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--ink); }
+@media (prefers-reduced-motion: reduce) { .msel-list.is-open { animation: none; } .msel-chev, .msel-btn { transition: none; } }
+
+/* Nine nav links + the account and points pills: on narrower desktops show the account as its avatar only */
+@media (min-width: 1101px) and (max-width: 1400px) {
+  .nav { gap: 16px; }
+  .nav .pill-me { padding-right: 4px; }
+  .nav .pill-me b { display: none; }
+}
+@media (min-width: 1101px) and (max-width: 1200px) { .nav-links a { padding: 8px 5px; } }
