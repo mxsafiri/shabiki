@@ -9,29 +9,37 @@ const maxPerIpHour = () => Number(process.env.OTP_MAX_PER_IP_HOUR || 20);
 const CHANNELS = ["whatsapp", "sms"];
 
 // ---------- Providers ----------
-const whatsappProvider = () => process.env.WHATSAPP_PROVIDER || "off";   // "meta" in production, "dev" locally
-const smsProvider = () => process.env.SMS_PROVIDER || "off";             // "africastalking" in production, "dev" locally
-function ready(channel) {
+const env = (k) => String(process.env[k] || "").trim();
+const whatsappProvider = () => env("WHATSAPP_PROVIDER").toLowerCase().replace(/[^a-z]/g, "") || "off";   // "meta" in production, "dev" locally
+const smsProvider = () => env("SMS_PROVIDER").toLowerCase().replace(/[^a-z]/g, "") || "off";             // "africastalking" in production, "dev" locally
+const NEEDS = { meta: ["WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_TEMPLATE"], africastalking: ["AT_USERNAME", "AT_API_KEY"] };
+
+// Why a channel can or can't send, by setting NAME only (never values): shown on /api/health.
+function channelStatus(channel) {
+  const key = channel === "whatsapp" ? "WHATSAPP_PROVIDER" : "SMS_PROVIDER";
   const p = channel === "whatsapp" ? whatsappProvider() : smsProvider();
-  if (p === "dev") return !isProd();
-  if (p === "meta") return !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID && process.env.WHATSAPP_TEMPLATE);
-  if (p === "africastalking") return !!(process.env.AT_USERNAME && process.env.AT_API_KEY);
-  return false;
+  const known = channel === "whatsapp" ? ["meta", "dev"] : ["africastalking", "dev"];
+  if (p === "off") return { ready: false, problem: `${key} is not set` };
+  if (!known.includes(p)) return { ready: false, problem: `${key} should be ${known[0]}` };
+  if (p === "dev") return isProd() ? { ready: false, problem: `${key}=dev only works locally` } : { ready: true, provider: "dev" };
+  const missing = NEEDS[p].filter((k) => !env(k));
+  return missing.length ? { ready: false, provider: p, problem: `missing ${missing.join(", ")}` } : { ready: true, provider: p };
 }
+const ready = (channel) => channelStatus(channel).ready;
 const availableChannels = () => CHANNELS.filter(ready);
 
 // Meta Cloud API: an approved "Authentication" template with a copy-code button.
 // The code goes in the body and again in the button (Meta requires both).
 async function sendWhatsApp(phone, code) {
   if (whatsappProvider() === "dev") { console.log(`[whatsapp:dev] to ${phone}: *${code}* is your verification code.`); return; }
-  const version = process.env.WHATSAPP_API_VERSION || "v23.0";
-  const r = await fetch(`https://graph.facebook.com/${version}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+  const version = env("WHATSAPP_API_VERSION") || "v23.0";
+  const r = await fetch(`https://graph.facebook.com/${version}/${env("WHATSAPP_PHONE_NUMBER_ID")}/messages`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${env("WHATSAPP_TOKEN")}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       messaging_product: "whatsapp", recipient_type: "individual", to: phone.replace(/^\+/, ""), type: "template",
       template: {
-        name: process.env.WHATSAPP_TEMPLATE, language: { code: process.env.WHATSAPP_TEMPLATE_LANG || "en" },
+        name: env("WHATSAPP_TEMPLATE"), language: { code: env("WHATSAPP_TEMPLATE_LANG") || "en" },
         components: [
           { type: "body", parameters: [{ type: "text", text: code }] },
           { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: code }] },
@@ -48,12 +56,12 @@ async function sendWhatsApp(phone, code) {
 
 async function sendSms(phone, text) {
   if (smsProvider() === "dev") { console.log(`[sms:dev] to ${phone}: ${text}`); return; }
-  const body = new URLSearchParams({ username: process.env.AT_USERNAME || "", to: phone, message: text });
-  if (process.env.AT_SENDER_ID) body.set("from", process.env.AT_SENDER_ID);
-  const host = process.env.AT_USERNAME === "sandbox" ? "api.sandbox.africastalking.com" : "api.africastalking.com";
+  const body = new URLSearchParams({ username: env("AT_USERNAME") || "", to: phone, message: text });
+  if (env("AT_SENDER_ID")) body.set("from", env("AT_SENDER_ID"));
+  const host = env("AT_USERNAME") === "sandbox" ? "api.sandbox.africastalking.com" : "api.africastalking.com";
   const r = await fetch(`https://${host}/version1/messaging`, {
     method: "POST",
-    headers: { apiKey: process.env.AT_API_KEY || "", Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { apiKey: env("AT_API_KEY") || "", Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
     body,
   });
   if (!r.ok) { console.error("SMS failed", r.status, (await r.text().catch(() => "")).slice(0, 300)); throw httpError(502, "Couldn't send the SMS. Try again."); }
@@ -112,4 +120,4 @@ async function checkOtp(phone, code, purpose = "login") {
   await q("update otp_codes set used_at = now() where phone = $1 and purpose = $2 and used_at is null", [phone, purpose]);
 }
 
-module.exports = { startOtp, checkOtp, availableChannels };
+module.exports = { startOtp, checkOtp, availableChannels, channelStatus };
