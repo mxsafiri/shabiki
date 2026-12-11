@@ -1,0 +1,16 @@
+// npm run build: check the code, then copy the static site into public/ (what Vercel serves).
+// API functions are served from api/ directly; only the browser files go into public/.
+const fs = require("node:fs");
+const path = require("node:path");
+require("./check");
+
+const root = path.join(__dirname, "..");
+const out = path.join(root, "public");
+const SITE = /\.(html|css|js)$/;                   // root-level pages, styles and browser scripts
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out);
+const files = fs.readdirSync(root, { withFileTypes: true }).filter(e => e.isFile() && SITE.test(e.name)).map(e => e.name);
+for (const f of files) fs.copyFileSync(path.join(root, f), path.join(out, f));
+fs.cpSync(path.join(root, "assets"), path.join(out, "assets"), { recursive: true });
+if (!files.includes("index.html")) throw new Error("index.html is missing");
+console.log(`site ok: ${files.length} files + assets/ copied to public/`);
