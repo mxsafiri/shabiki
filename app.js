@@ -1417,73 +1417,139 @@
   }
 
   // ---------- Fan account & profile ----------
-  // Demo only: the account is saved in this browser. A real launch verifies the phone by SMS on the server.
+  // ---------- Account: phone sign-in against /api ----------
+  // The server owns the account (users + fans tables). The browser keeps only a copy for rendering.
+  async function api(path, body) {
+    const r = await fetch("/api/" + path, body === undefined ? { credentials: "same-origin" }
+      : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || "Something went wrong. Try again."); e.status = r.status; e.field = data.field; throw e; }
+    return data;
+  }
+  function applyMe(me) {
+    if (me && me.signedIn && me.fan) {
+      const f = me.fan;
+      state.account = { id: f.fan_code, handle: f.handle, team: f.team, phoneEnd: String(me.phone).slice(-3), since: f.created_at };
+      state.points = f.points;
+      if (!state.clubs.includes(f.team)) state.clubs.push(f.team);
+    } else delete state.account;
+    save();
+  }
+  async function loadMe() {
+    try {
+      const me = await api("me");
+      applyMe(me);
+      if (me.signedIn && !me.fan) signup = { step: "profile" };
+    } catch { signup.offline = true; }
+    refreshAll(); renderClubs();
+  }
   const myHandle = () => (state.account && state.account.handle) || "you";
   const LEVELS = [[0, "Rookie"], [500, "Fan"], [2000, "Super fan"], [5000, "Legend"]];
   const levelOf = pts => { let i = 0; LEVELS.forEach(([min], k) => { if (pts >= min) i = k; }); return i; };
-  let signup = { step: "form" };
+  let signup = { step: "phone" };
   function renderHudMe() {
     const a = state.account;
     $("#hud-av").textContent = a ? a.handle[0].toUpperCase() : "+";
     $("#hud-av").style.background = a ? (teamById[a.team] || {}).c1 || "#3ddc97" : "";
-    $("#hud-handle").textContent = a ? "@" + a.handle : "Sign up";
+    $("#hud-handle").textContent = a ? "@" + a.handle : "Sign in";
     $("#hud-me").classList.toggle("signed", !!a);
-    const tp = $("#tb-profile"); if (tp) tp.textContent = a ? "@" + a.handle : "Create account";
+    const tp = $("#tb-profile"); if (tp) tp.textContent = a ? "@" + a.handle : "Sign in";
+  }
+  // Disable the submit button while a request runs; show the server's error under the form
+  async function busy(form, fn) {
+    const btn = form.querySelector("button[type=submit]"), label = btn.textContent, err = form.querySelector(".acct-err");
+    btn.disabled = true; btn.textContent = "One moment…"; err.textContent = "";
+    try { await fn(); } catch (e) { err.textContent = e.message; } finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = label; } }
   }
   function renderProfile() {
     renderHudMe();
     const box = $("#profile-body"), a = state.account;
-    if (!a && signup.step === "form") {
-      const opts = TEAMS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+    if (!a && signup.step === "phone") {
       box.innerHTML = `<div class="acct-wrap">
         <form class="acct-card" id="signup-form" novalidate>
           <span class="io-tag">Free · 30 seconds</span>
-          <h3>Create your fan account</h3>
+          <h3>Sign in or create your fan account</h3>
           <p class="acct-sub">Keep your cards, points and vouchers. Get your Fan ID. <b>+50 pts</b></p>
-          <label>Phone number<span class="phone-in"><em>+255</em><input id="su-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="7XX XXX XXX" autocomplete="tel-national" /></span></label>
-          <label>Username<span class="phone-in"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" /></span></label>
-          <label>Your team<select id="su-team"><option value="">Pick one</option>${opts}</select></label>
-          <p class="acct-err" id="su-err" role="alert"></p>
+          <label>Phone number<span class="phone-in"><em>+255</em><input id="su-phone" type="tel" inputmode="numeric" maxlength="12" placeholder="7XX XXX XXX" autocomplete="tel-national" value="${esc(signup.phone || "")}" /></span></label>
+          <p class="acct-err" id="su-err" role="alert">${signup.offline ? "Can't reach Mashabiki right now. Check your connection and reload." : ""}</p>
           <button class="btn btn-primary btn-xl" type="submit">Send my code</button>
-          <small class="acct-fine">Demo: nothing leaves your phone. Your current progress moves into the account.</small>
+          <small class="acct-fine">We text you a 6-digit code. No password needed.</small>
         </form>
         ${perksHTML()}
       </div>`;
       $("#signup-form").addEventListener("submit", e => {
         e.preventDefault();
-        const phone = $("#su-phone").value.replace(/\D/g, ""), handle = $("#su-handle").value.trim().toLowerCase(), team = $("#su-team").value;
-        const err = msg => { $("#su-err").textContent = msg; };
-        if (!/^[67]\d{8}$/.test(phone)) return err("Enter a 9-digit number, like 712 345 678.");
-        if (!/^[a-z0-9_.]{3,16}$/.test(handle)) return err("Username: 3–16 letters, numbers, _ or .");
-        if (FANS.some(f => f.handle === handle) || handle === "you") return err(`@${handle} is taken. Try another.`);
-        if (!team) return err("Pick your team.");
-        signup = { step: "code", phone, handle, team, code: String(rand(1000, 9999)) };
-        renderProfile();
-        toast(`📩 Demo SMS: your Mashabiki code is <b>${signup.code}</b>`);
+        const form = e.currentTarget, phone = $("#su-phone").value.replace(/\D/g, "").replace(/^(255|0)/, "");
+        if (!/^[67]\d{8}$/.test(phone)) { $("#su-err").textContent = "Enter a 9-digit number, like 712 345 678."; return; }
+        busy(form, async () => {
+          const r = await api("auth/start", { phone });
+          signup = { step: "code", phone, to: r.to };
+          renderProfile();
+          if (r.devCode) toast(`📩 Dev SMS: your Mashabiki code is <b>${esc(r.devCode)}</b>`);
+        });
       });
       return;
     }
     if (!a && signup.step === "code") {
-      box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="code-form">
-          <span class="io-tag">Step 2 of 2</span>
+      box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="code-form" novalidate>
+          <span class="io-tag">Check your SMS</span>
           <h3>Enter your code</h3>
-          <p class="acct-sub">Sent to +255 ••• ••• ${signup.phone.slice(-3)}</p>
-          <input class="code-in" id="su-code" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="one-time-code" />
+          <p class="acct-sub">Sent to +255 ••• ••• ${esc(signup.phone.slice(-3))}</p>
+          <input class="code-in" id="su-code" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" />
           <p class="acct-err" id="su-err" role="alert"></p>
-          <button class="btn btn-primary btn-xl" type="submit">Create account</button>
-          <button class="link-btn" type="button" id="su-back">← Change details</button>
+          <button class="btn btn-primary btn-xl" type="submit">Continue</button>
+          <button class="link-btn" type="button" id="su-back">← Change number</button>
         </form>${perksHTML()}</div>`;
       $("#su-code").focus();
-      $("#su-back").addEventListener("click", () => { signup = { step: "form" }; renderProfile(); });
+      $("#su-back").addEventListener("click", () => { signup = { step: "phone", phone: signup.phone }; renderProfile(); });
       $("#code-form").addEventListener("submit", e => {
         e.preventDefault();
-        if ($("#su-code").value.trim() !== signup.code) { $("#su-err").textContent = "That code doesn't match. Check the SMS."; return; }
-        const id = "MSB-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-        state.account = { id, handle: signup.handle, team: signup.team, phoneEnd: signup.phone.slice(-3), since: new Date().toISOString() };
-        if (!state.clubs.includes(signup.team)) state.clubs.push(signup.team);
-        signup = { step: "form" }; save();
-        addPoints(50, "Fan account created"); confetti(90);
-        refreshAll(); renderClubs();
+        const form = e.currentTarget, code = $("#su-code").value.replace(/\D/g, "");
+        if (code.length !== 6) { $("#su-err").textContent = "Enter the 6-digit code."; return; }
+        busy(form, async () => {
+          const r = await api("auth/verify", { phone: signup.phone, code });
+          if (r.needsProfile) { signup = { step: "profile" }; renderProfile(); return; }
+          signup = { step: "phone" };
+          applyMe(await api("me"));
+          refreshAll(); renderClubs();
+          toast(`Welcome back, <b>@${esc(state.account.handle)}</b>`);
+        });
+      });
+      return;
+    }
+    if (!a && signup.step === "profile") {
+      const opts = TEAMS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+      box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="fan-form" novalidate>
+          <span class="io-tag">Last step</span>
+          <h3>Pick your name and team</h3>
+          <p class="acct-sub">This is how other fans see you.</p>
+          <label>Username<span class="phone-in"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" /></span></label>
+          <small class="acct-fine" id="su-handle-hint" aria-live="polite"></small>
+          <label>Your team<select id="su-team"><option value="">Pick one</option>${opts}</select></label>
+          <p class="acct-err" id="su-err" role="alert"></p>
+          <button class="btn btn-primary btn-xl" type="submit">Create my Fan ID</button>
+        </form>${perksHTML()}</div>`;
+      const hint = $("#su-handle-hint"); let timer;
+      $("#su-handle").addEventListener("input", e => {
+        clearTimeout(timer);
+        const h = e.target.value.trim().toLowerCase().replace(/^@/, "");
+        if (!/^[a-z0-9_.]{3,16}$/.test(h)) { hint.textContent = h ? "3–16 letters, numbers, _ or ." : ""; return; }
+        timer = setTimeout(async () => {
+          try { const r = await api("handles?h=" + encodeURIComponent(h)); if (e.target.value.trim().toLowerCase().replace(/^@/, "") === h) hint.textContent = r.available ? `✓ @${h} is free` : `@${h} is taken. Try another.`; }
+          catch { hint.textContent = ""; }
+        }, 300);
+      });
+      $("#fan-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const form = e.currentTarget, handle = $("#su-handle").value.trim().toLowerCase().replace(/^@/, ""), team = $("#su-team").value;
+        if (!/^[a-z0-9_.]{3,16}$/.test(handle)) { $("#su-err").textContent = "Username: 3–16 letters, numbers, _ or ."; return; }
+        if (!team) { $("#su-err").textContent = "Pick your team."; return; }
+        busy(form, async () => {
+          applyMe(await api("me", { handle, team }));
+          signup = { step: "phone" };
+          refreshAll(); renderClubs();
+          renderHud(true); toast(`<b>+50 pts</b> · Fan account created`); confetti(90);
+        });
       });
       return;
     }
@@ -1515,10 +1581,13 @@
         <div class="pf-chips">${myClubs.map(c => `<button class="chip" data-room="${c.id}" style="--c1:${c.c1}">${esc(c.name)}</button>`).join("") || `<a class="chip" href="#clubs">Join a club</a>`}</div>
         <h4 class="pf-h">My vouchers</h4>
         <ul class="pf-vouchers">${vouchers.map(([oid, code]) => { const o = OFFERS.find(x => x.id === oid) || {}; return `<li><span>${esc(o.partner || "Partner")}<small>${esc(o.title || "")}</small></span><b>${esc(code)}</b></li>`; }).join("") || `<li class="pf-empty">None yet. <a href="#spend">Unlock an offer →</a></li>`}</ul>
-        <button class="link-btn" id="sign-out">Sign out (demo: keeps your progress)</button>
+        <button class="link-btn" id="sign-out">Sign out</button>
       </div>
     </div>`;
-    $("#sign-out").addEventListener("click", () => { delete state.account; save(); refreshAll(); toast("Signed out"); });
+    $("#sign-out").addEventListener("click", async () => {
+      try { await api("auth/logout", {}); } catch (e) { toast(esc(e.message)); return; }
+      delete state.account; save(); refreshAll(); renderClubs(); toast("Signed out");
+    });
   }
   const perksHTML = () => `<ul class="acct-perks">
       <li><b>🎴</b><span>Your cards and claim numbers, safe on any phone</span></li>
@@ -1649,5 +1718,6 @@
   startScreen();
   refreshAll();
   routeFromHash();
+  loadMe();
   if (state.waitlist) $("#waitlist-form").innerHTML = `<p style="font-weight:700;font-size:18px">✓ You're already on the waitlist.</p>`;
 })();
