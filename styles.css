@@ -1626,3 +1626,11 @@ body.view-mode .view-bar {
 .msel-list li[aria-selected="true"] .msel-tick { visibility: visible; }
 .msel-sw { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--ink); }
 @media (prefers-reduced-motion: reduce) { .msel-list.is-open { animation: none; } .msel-chev, .msel-btn { transition: none; } }
+
+/* Nine nav links + the account and points pills: on narrower desktops show the account as its avatar only */
+@media (min-width: 1101px) and (max-width: 1400px) {
+  .nav { gap: 16px; }
+  .nav .pill-me { padding-right: 4px; }
+  .nav .pill-me b { display: none; }
+}
+@media (min-width: 1101px) and (max-width: 1200px) { .nav-links a { padding: 8px 5px; } }
