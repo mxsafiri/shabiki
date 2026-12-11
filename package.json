@@ -3,7 +3,7 @@
   "private": true,
   "description": "Mashabiki: fan site, partner portal, team console and API (Vercel + Neon Postgres)",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "build": "node scripts/check.js",
