@@ -115,20 +115,16 @@
   // ---------- State ----------
   const STORE_KEY = "shabiki_v1";
   const defaultState = () => ({
-    wallet: 5000, points: 0, cards: [], clubs: [], following: [], claimed: [], credit: 0, pendingCredit: 0, earned: 0, vouchers: {},
-    lastFree: null, votes: {}, chatPts: 0, uid: 1, waitlist: false, mints: {},
+    points: 0, cards: [], clubs: [], following: [], claimed: [], credit: 0, pendingCredit: 0, earned: 0, vouchers: {},
+    votes: {}, chatPts: 0, uid: 1, waitlist: false,
   });
   let state;
-  try { state = { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; state.cards.forEach(c => delete c.staked); state.vouchers = state.vouchers || {}; }
+  try { state = { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; state.vouchers = state.vouchers || {}; }
   catch { state = defaultState(); }
-  // Migrate cards saved before artifacts replaced player cards
-  const OLD_PID_TO_ART = { p10: "ng-eagle", p11: "sn-lion", p12: "ma-lion", p13: "ci-tembo", p14: "eg-ahram" };
-  state.cards.forEach(c => {
-    if (!c.aid) c.aid = OLD_PID_TO_ART[c.pid] || "tz-twiga";
-    delete c.pid; delete c.stats;
-    if (!c.claimedBy) { c.claimedBy = "you"; c.claimedOn = new Date().toISOString(); c.owners = 1; }
-  });
-  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
+  // Cards, points and Fan Credit live on the server (/api/cards, /api/me); never trust a saved copy
+  delete state.wallet; delete state.mints; delete state.lastFree;
+  state.cards = []; state.freeAvailable = false;
+  const save = () => { try { const { cards, ...rest } = state; localStorage.setItem(STORE_KEY, JSON.stringify(rest)); } catch {} };
 
   // ---------- Helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -170,9 +166,11 @@
     if (why) toast(`<b>+${n} pts</b> · ${esc(why)}`);
   }
 
-  function spend(amount) {
-    if (state.wallet < amount) return false;
-    state.wallet -= amount; save(); renderHud(); return true;
+  // Points come back from the server after an action: show the change, bump the HUD
+  function setPoints(total, why) {
+    const n = total - state.points; state.points = total; save();
+    renderHud(true); renderLeaderboard();
+    if (why && n > 0) toast(`<b>+${n} pts</b> · ${esc(why)}`);
   }
 
   function avatar(handle, color) {
@@ -224,34 +222,18 @@
   const RARITY_PTS = { common: 10, rare: 40, epic: 150, legendary: 800 };
   const fanScore = c => Math.round(RARITY_PTS[c.rarity] * tierOf(c.serial).mult);
   const hash = str => [...str].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
-  // Demo: pretend other fans already claimed a few of each, so early numbers are still up for grabs
-  const START_CLAIMED = { common: [6, 60], rare: [1, 14], epic: [0, 5], legendary: [0, 1] };
-  function claimedSoFar(aid, rarity) {
-    const key = aid + ":" + rarity;
-    if (state.mints[key] == null) {
-      const [lo, hi] = START_CLAIMED[rarity];
-      state.mints[key] = lo + hash(key) % (hi - lo + 1);
-    }
-    return state.mints[key];
-  }
   const DAY = 864e5;
+  const cardValue = (rarity, serial) => Math.round(RARITY[rarity].value * tierOf(serial).mult / 50) * 50;
+  // A card as /api/cards returns it → the shape the card UI draws
+  const fromServer = c => ({
+    uid: c.id, aid: c.design_id, rarity: c.rarity, serial: c.claim_no, claimedOn: c.claimed_at, owners: c.owners,
+    claimedBy: c.first_claim ? "you" : c.first_claimer, value: cardValue(c.rarity, c.claim_no),
+  });
+  // Trade offers are still sample data (next step): another fan's card, claimed earlier
   function makeCard(aid, rarity, owner) {
-    const r = RARITY[rarity], key = aid + ":" + rarity;
-    let serial, claimedBy, claimedOn;
-    if (!owner) { // you claim it now: next number off the press
-      serial = Math.min(r.mint, claimedSoFar(aid, rarity) + 1);
-      state.mints[key] = serial;
-      claimedBy = "you"; claimedOn = new Date().toISOString();
-    } else {      // another fan's card, claimed earlier
-      serial = rand(1, Math.max(1, claimedSoFar(aid, rarity)));
-      claimedBy = owner; claimedOn = new Date(Date.now() - rand(1, 40) * DAY).toISOString();
-    }
-    const c = {
-      uid: "c" + (state.uid++) + "-" + Date.now().toString(36),
-      aid, rarity, serial, claimedBy, claimedOn, owners: owner ? rand(1, 3) : 1,
-    };
-    c.value = Math.round(r.value * tierOf(serial).mult * (0.85 + Math.random() * 0.3) / 50) * 50;
-    return c;
+    const serial = rand(1, 40);
+    return { uid: "t" + (state.uid++) + "-" + Date.now().toString(36), aid, rarity, serial, claimedBy: owner,
+      claimedOn: new Date(Date.now() - rand(1, 40) * DAY).toISOString(), owners: rand(1, 3), value: cardValue(rarity, serial) };
   }
   const randomArtifact = () => pick(ARTIFACTS).id;
 
@@ -418,7 +400,6 @@
 
   // ---------- HUD ----------
   function renderHud(bump) {
-    $("#hud-wallet").textContent = tzs(state.wallet);
     $("#hud-points").textContent = fmt(state.points);
     if (bump) {
       const el = $(".pill-points"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
@@ -488,7 +469,8 @@
   }
 
   // ---------- Packs ----------
-  function freeAvailable() { return state.lastFree !== today(); }
+  // Signed out, the free pack button leads to sign-in
+  function freeAvailable() { return !state.account || state.freeAvailable; }
 
   function renderPacks() {
     $("#packs-grid").innerHTML = PACKS.map(pk => {
@@ -499,7 +481,7 @@
           ? `<button class="btn btn-primary" data-open-pack="free">Claim free</button>`
           : `<button class="btn btn-ghost" disabled>Back tomorrow</button>`;
       } else {
-        btn = `<button class="btn btn-primary" data-open-pack="${pk.id}" ${state.wallet < pk.price ? "disabled" : ""}>Rip it · ${tzs(pk.price)}</button>`;
+        btn = `<button class="btn btn-primary" data-open-pack="${pk.id}">Rip it · ${tzs(pk.price)}</button>`;
       }
       return `<article class="pack">
         ${pk.badge ? `<span class="pack-badge">${pk.badge}</span>` : ""}
@@ -517,40 +499,25 @@
         <ul class="odds">${odds}</ul>
         ${btn}
       </article>`;
-    }).join("") + `<p class="hint" style="grid-column:1/-1;text-align:center;margin-top:8px">Low on demo cash? <button class="chip" id="topup">Top up TZS 5,000 (demo)</button></p>`;
-
-    $("#topup").addEventListener("click", () => {
-      state.wallet += 5000; save(); renderHud(); renderPacks();
-      toast("Demo wallet topped up · <b>TZS 5,000</b>");
-    });
+    }).join("");
   }
 
-  function rollRarity(odds) {
-    let n = Math.random() * 100;
-    for (let i = 0; i < odds.length; i++) { if ((n -= odds[i]) < 0) return RARITIES[i]; }
-    return "common";
-  }
-
-  function openPack(id) {
+  // The server rolls the pack, hands out claim numbers and saves the cards; we only animate the result
+  let opening = false;
+  async function openPack(id) {
     const pk = PACKS.find(p => p.id === id);
-    if (!pk) return;
-    if (pk.price === 0) {
-      if (!freeAvailable()) { toast("Your free pack is used. Come back tomorrow ⏰"); return; }
-      state.lastFree = today();
-    } else if (!spend(pk.price)) {
-      toast("Not enough in your demo wallet. Top up below 👇"); return;
-    } else {
-      // Same credit for every fan: 1 FC per TZS spent. Rarity never changes it.
-      state.pendingCredit = (state.pendingCredit || 0) + pk.price * FC_PER_TZS;
-    }
-
-    const pulled = [];
-    for (let i = 0; i < pk.cards; i++) pulled.push(makeCard(randomArtifact(), rollRarity(pk.odds)));
-    if (pk.guarantee && !pulled.some(c => RARITIES.indexOf(c.rarity) >= RARITIES.indexOf(pk.guarantee))) {
-      pulled[pulled.length - 1] = makeCard(randomArtifact(), pk.guarantee);
-    }
-    pulled.sort((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity));
-    state.cards.push(...pulled); save();
+    if (!pk || opening) return;
+    if (!state.account) { toast("Sign in to open packs and keep your cards"); location.hash = "#profile"; return; }
+    opening = true;
+    let r;
+    try { r = await api("packs/open", { pack: id }); }
+    catch (e) { toast(esc(e.message)); if (e.status === 409 && pk.price === 0) { state.freeAvailable = false; refreshAll(); } return; }
+    finally { opening = false; }
+    if (pk.price === 0) state.freeAvailable = false;
+    const pulled = r.cards.map(fromServer).sort((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity));
+    state.cards.push(...pulled);
+    state.pendingCredit = r.pendingFc; state.credit = r.creditFc;
+    revealPoints = r.points;
 
     // Modal animation
     const modal = $("#pack-modal");
@@ -580,6 +547,7 @@
     setTimeout(rip, 2200); // auto-rip if they wait
   }
 
+  let revealPoints = 0; // the server's new points total, shown once the cards are out
   function revealCards(cards) {
     const best = cards[cards.length - 1].rarity;
     $("#pack-modal-title").textContent = best === "legendary" ? "🚨 LEGENDARY PULL! 🚨" : best === "epic" ? "Epic pull! 🔥" : "Nice pull!";
@@ -596,7 +564,7 @@
     } else if (best === "epic") confetti(60);
     const early = cards.filter(c => tierOf(c.serial).mult >= 4).sort((x, y) => x.serial - y.serial)[0];
     if (early) setTimeout(() => toast(`<b>You're claimer №${early.serial}</b> of ${esc(artById[early.aid].title)}. ${tierOf(early.serial).label} status, printed on the card forever.`), 900);
-    addPoints(50 * cards.length, `Opened ${cards.length} artifact${cards.length > 1 ? "s" : ""}`);
+    setPoints(revealPoints, `Opened ${cards.length} artifact${cards.length > 1 ? "s" : ""}`);
     refreshAll();
   }
 
@@ -619,6 +587,10 @@
     const cards = state.cards
       .filter(c => filter === "all" || c.rarity === filter)
       .sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity));
+    if (!state.account) {
+      grid.innerHTML = `<div class="empty"><h3>Your binder lives in your account</h3><p>Sign in to rip your free pack and keep every card.</p><a class="btn btn-primary" href="#profile">Sign in</a></div>`;
+      return;
+    }
     if (!state.cards.length) {
       grid.innerHTML = `<div class="empty"><h3>Binder empty</h3><p>Rip your free pack. Start the collection.</p><button class="btn btn-primary" data-open-pack="free" ${freeAvailable() ? "" : "disabled"}>${freeAvailable() ? "Claim free pack" : "Free pack used today"}</button></div>`;
       return;
@@ -731,10 +703,12 @@
     btn.disabled = !gain;
     btn.textContent = gain ? `Collect +${fmt(gain)} FC` : (state.earned ? "Collected ✓" : "Buy a pack first");
   }
-  $("#collect-credit").addEventListener("click", () => {
-    const gain = state.pendingCredit || 0; if (!gain) return;
-    state.pendingCredit = 0; state.credit += gain; state.earned = (state.earned || 0) + gain; save();
-    addPoints(25, `+${fmt(gain)} Fan Credit`);
+  $("#collect-credit").addEventListener("click", async () => {
+    if (!state.pendingCredit) return;
+    let r;
+    try { r = await api("credit/collect", {}); } catch (e) { toast(esc(e.message)); return; }
+    state.pendingCredit = r.pendingFc; state.credit = state.earned = r.creditFc;
+    setPoints(r.points, `+${fmt(r.gained)} Fan Credit`);
     confetti(40);
     refreshAll();
   });
@@ -829,12 +803,6 @@
         state.vouchers[o.id] = "SHB-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + String(rand(10, 99));
         state.clears = (state.clears || 0) + 1;
         addPoints(50, `Unlocked at ${o.partner}`);
-        if (state.clears % 3 === 0) {
-          const c = makeCard(randomArtifact(), "rare"); state.cards.push(c);
-          extra = `<p class="ch-bonus">🎁 3 challenges beaten: a free <b>Rare</b> card is in your binder.</p>`;
-        } else {
-          extra = `<p class="ch-bonus">${3 - state.clears % 3} more to a free Rare card.</p>`;
-        }
         save(); confetti(90);
       }
       stage.innerHTML = `<span class="eyebrow">${esc(o.partner)}</span>
@@ -1417,73 +1385,145 @@
   }
 
   // ---------- Fan account & profile ----------
-  // Demo only: the account is saved in this browser. A real launch verifies the phone by SMS on the server.
+  // ---------- Account: phone sign-in against /api ----------
+  // The server owns the account (users + fans tables). The browser keeps only a copy for rendering.
+  async function api(path, body) {
+    const r = await fetch("/api/" + path, body === undefined ? { credentials: "same-origin" }
+      : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || "Something went wrong. Try again."); e.status = r.status; e.field = data.field; throw e; }
+    return data;
+  }
+  function applyMe(me) {
+    if (me && me.signedIn && me.fan) {
+      const f = me.fan;
+      state.account = { id: f.fan_code, handle: f.handle, team: f.team, phoneEnd: String(me.phone).slice(-3), since: f.created_at };
+      state.points = f.points; state.credit = state.earned = f.credit_fc; state.pendingCredit = f.pending_fc;
+      if (!state.clubs.includes(f.team)) state.clubs.push(f.team);
+    } else { delete state.account; state.cards = []; state.freeAvailable = false; }
+    save();
+  }
+  async function loadCards() {
+    if (!state.account) return;
+    const r = await api("cards");
+    state.cards = r.cards.map(fromServer); state.freeAvailable = r.freeAvailable;
+  }
+  async function loadMe() {
+    try {
+      const me = await api("me");
+      applyMe(me);
+      await loadCards();
+      if (me.signedIn && !me.fan) signup = { step: "profile" };
+    } catch { signup.offline = true; }
+    refreshAll(); renderClubs();
+  }
   const myHandle = () => (state.account && state.account.handle) || "you";
   const LEVELS = [[0, "Rookie"], [500, "Fan"], [2000, "Super fan"], [5000, "Legend"]];
   const levelOf = pts => { let i = 0; LEVELS.forEach(([min], k) => { if (pts >= min) i = k; }); return i; };
-  let signup = { step: "form" };
+  let signup = { step: "phone" };
   function renderHudMe() {
     const a = state.account;
     $("#hud-av").textContent = a ? a.handle[0].toUpperCase() : "+";
     $("#hud-av").style.background = a ? (teamById[a.team] || {}).c1 || "#3ddc97" : "";
-    $("#hud-handle").textContent = a ? "@" + a.handle : "Sign up";
+    $("#hud-handle").textContent = a ? "@" + a.handle : "Sign in";
     $("#hud-me").classList.toggle("signed", !!a);
-    const tp = $("#tb-profile"); if (tp) tp.textContent = a ? "@" + a.handle : "Create account";
+    const tp = $("#tb-profile"); if (tp) tp.textContent = a ? "@" + a.handle : "Sign in";
+  }
+  // Disable the submit button while a request runs; show the server's error under the form
+  async function busy(form, fn) {
+    const btn = form.querySelector("button[type=submit]"), label = btn.textContent, err = form.querySelector(".acct-err");
+    btn.disabled = true; btn.textContent = "One moment…"; err.textContent = "";
+    try { await fn(); } catch (e) { err.textContent = e.message; } finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = label; } }
   }
   function renderProfile() {
     renderHudMe();
     const box = $("#profile-body"), a = state.account;
-    if (!a && signup.step === "form") {
-      const opts = TEAMS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+    if (!a && signup.step === "phone") {
       box.innerHTML = `<div class="acct-wrap">
         <form class="acct-card" id="signup-form" novalidate>
           <span class="io-tag">Free · 30 seconds</span>
-          <h3>Create your fan account</h3>
+          <h3>Sign in or create your fan account</h3>
           <p class="acct-sub">Keep your cards, points and vouchers. Get your Fan ID. <b>+50 pts</b></p>
-          <label>Phone number<span class="phone-in"><em>+255</em><input id="su-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="7XX XXX XXX" autocomplete="tel-national" /></span></label>
-          <label>Username<span class="phone-in"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" /></span></label>
-          <label>Your team<select id="su-team"><option value="">Pick one</option>${opts}</select></label>
-          <p class="acct-err" id="su-err" role="alert"></p>
+          <label>Phone number<span class="phone-in"><em>+255</em><input id="su-phone" type="tel" inputmode="numeric" maxlength="12" placeholder="7XX XXX XXX" autocomplete="tel-national" value="${esc(signup.phone || "")}" /></span></label>
+          <p class="acct-err" id="su-err" role="alert">${signup.offline ? "Can't reach Mashabiki right now. Check your connection and reload." : ""}</p>
           <button class="btn btn-primary btn-xl" type="submit">Send my code</button>
-          <small class="acct-fine">Demo: nothing leaves your phone. Your current progress moves into the account.</small>
+          <small class="acct-fine">We text you a 6-digit code. No password needed.</small>
         </form>
         ${perksHTML()}
       </div>`;
       $("#signup-form").addEventListener("submit", e => {
         e.preventDefault();
-        const phone = $("#su-phone").value.replace(/\D/g, ""), handle = $("#su-handle").value.trim().toLowerCase(), team = $("#su-team").value;
-        const err = msg => { $("#su-err").textContent = msg; };
-        if (!/^[67]\d{8}$/.test(phone)) return err("Enter a 9-digit number, like 712 345 678.");
-        if (!/^[a-z0-9_.]{3,16}$/.test(handle)) return err("Username: 3–16 letters, numbers, _ or .");
-        if (FANS.some(f => f.handle === handle) || handle === "you") return err(`@${handle} is taken. Try another.`);
-        if (!team) return err("Pick your team.");
-        signup = { step: "code", phone, handle, team, code: String(rand(1000, 9999)) };
-        renderProfile();
-        toast(`📩 Demo SMS: your Mashabiki code is <b>${signup.code}</b>`);
+        const form = e.currentTarget, phone = $("#su-phone").value.replace(/\D/g, "").replace(/^(255|0)/, "");
+        if (!/^[67]\d{8}$/.test(phone)) { $("#su-err").textContent = "Enter a 9-digit number, like 712 345 678."; return; }
+        busy(form, async () => {
+          const r = await api("auth/start", { phone });
+          signup = { step: "code", phone, to: r.to };
+          renderProfile();
+          if (r.devCode) toast(`📩 Dev SMS: your Mashabiki code is <b>${esc(r.devCode)}</b>`);
+        });
       });
       return;
     }
     if (!a && signup.step === "code") {
-      box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="code-form">
-          <span class="io-tag">Step 2 of 2</span>
+      box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="code-form" novalidate>
+          <span class="io-tag">Check your SMS</span>
           <h3>Enter your code</h3>
-          <p class="acct-sub">Sent to +255 ••• ••• ${signup.phone.slice(-3)}</p>
-          <input class="code-in" id="su-code" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="one-time-code" />
+          <p class="acct-sub">Sent to +255 ••• ••• ${esc(signup.phone.slice(-3))}</p>
+          <input class="code-in" id="su-code" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" />
           <p class="acct-err" id="su-err" role="alert"></p>
-          <button class="btn btn-primary btn-xl" type="submit">Create account</button>
-          <button class="link-btn" type="button" id="su-back">← Change details</button>
+          <button class="btn btn-primary btn-xl" type="submit">Continue</button>
+          <button class="link-btn" type="button" id="su-back">← Change number</button>
         </form>${perksHTML()}</div>`;
       $("#su-code").focus();
-      $("#su-back").addEventListener("click", () => { signup = { step: "form" }; renderProfile(); });
+      $("#su-back").addEventListener("click", () => { signup = { step: "phone", phone: signup.phone }; renderProfile(); });
       $("#code-form").addEventListener("submit", e => {
         e.preventDefault();
-        if ($("#su-code").value.trim() !== signup.code) { $("#su-err").textContent = "That code doesn't match. Check the SMS."; return; }
-        const id = "MSB-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-        state.account = { id, handle: signup.handle, team: signup.team, phoneEnd: signup.phone.slice(-3), since: new Date().toISOString() };
-        if (!state.clubs.includes(signup.team)) state.clubs.push(signup.team);
-        signup = { step: "form" }; save();
-        addPoints(50, "Fan account created"); confetti(90);
-        refreshAll(); renderClubs();
+        const form = e.currentTarget, code = $("#su-code").value.replace(/\D/g, "");
+        if (code.length !== 6) { $("#su-err").textContent = "Enter the 6-digit code."; return; }
+        busy(form, async () => {
+          const r = await api("auth/verify", { phone: signup.phone, code });
+          if (r.needsProfile) { signup = { step: "profile" }; renderProfile(); return; }
+          signup = { step: "phone" };
+          applyMe(await api("me")); await loadCards();
+          refreshAll(); renderClubs();
+          toast(`Welcome back, <b>@${esc(state.account.handle)}</b>`);
+        });
+      });
+      return;
+    }
+    if (!a && signup.step === "profile") {
+      const opts = TEAMS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+      box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="fan-form" novalidate>
+          <span class="io-tag">Last step</span>
+          <h3>Pick your name and team</h3>
+          <p class="acct-sub">This is how other fans see you.</p>
+          <label>Username<span class="phone-in"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" /></span></label>
+          <small class="acct-fine" id="su-handle-hint" aria-live="polite"></small>
+          <label>Your team<select id="su-team"><option value="">Pick one</option>${opts}</select></label>
+          <p class="acct-err" id="su-err" role="alert"></p>
+          <button class="btn btn-primary btn-xl" type="submit">Create my Fan ID</button>
+        </form>${perksHTML()}</div>`;
+      const hint = $("#su-handle-hint"); let timer;
+      $("#su-handle").addEventListener("input", e => {
+        clearTimeout(timer);
+        const h = e.target.value.trim().toLowerCase().replace(/^@/, "");
+        if (!/^[a-z0-9_.]{3,16}$/.test(h)) { hint.textContent = h ? "3–16 letters, numbers, _ or ." : ""; return; }
+        timer = setTimeout(async () => {
+          try { const r = await api("handles?h=" + encodeURIComponent(h)); if (e.target.value.trim().toLowerCase().replace(/^@/, "") === h) hint.textContent = r.available ? `✓ @${h} is free` : `@${h} is taken. Try another.`; }
+          catch { hint.textContent = ""; }
+        }, 300);
+      });
+      $("#fan-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const form = e.currentTarget, handle = $("#su-handle").value.trim().toLowerCase().replace(/^@/, ""), team = $("#su-team").value;
+        if (!/^[a-z0-9_.]{3,16}$/.test(handle)) { $("#su-err").textContent = "Username: 3–16 letters, numbers, _ or ."; return; }
+        if (!team) { $("#su-err").textContent = "Pick your team."; return; }
+        busy(form, async () => {
+          applyMe(await api("me", { handle, team })); await loadCards();
+          signup = { step: "phone" };
+          refreshAll(); renderClubs();
+          renderHud(true); toast(`<b>+50 pts</b> · Fan account created`); confetti(90);
+        });
       });
       return;
     }
@@ -1515,10 +1555,13 @@
         <div class="pf-chips">${myClubs.map(c => `<button class="chip" data-room="${c.id}" style="--c1:${c.c1}">${esc(c.name)}</button>`).join("") || `<a class="chip" href="#clubs">Join a club</a>`}</div>
         <h4 class="pf-h">My vouchers</h4>
         <ul class="pf-vouchers">${vouchers.map(([oid, code]) => { const o = OFFERS.find(x => x.id === oid) || {}; return `<li><span>${esc(o.partner || "Partner")}<small>${esc(o.title || "")}</small></span><b>${esc(code)}</b></li>`; }).join("") || `<li class="pf-empty">None yet. <a href="#spend">Unlock an offer →</a></li>`}</ul>
-        <button class="link-btn" id="sign-out">Sign out (demo: keeps your progress)</button>
+        <button class="link-btn" id="sign-out">Sign out</button>
       </div>
     </div>`;
-    $("#sign-out").addEventListener("click", () => { delete state.account; save(); refreshAll(); toast("Signed out"); });
+    $("#sign-out").addEventListener("click", async () => {
+      try { await api("auth/logout", {}); } catch (e) { toast(esc(e.message)); return; }
+      applyMe(null); refreshAll(); renderClubs(); toast("Signed out");
+    });
   }
   const perksHTML = () => `<ul class="acct-perks">
       <li><b>🎴</b><span>Your cards and claim numbers, safe on any phone</span></li>
@@ -1649,5 +1692,6 @@
   startScreen();
   refreshAll();
   routeFromHash();
+  loadMe();
   if (state.waitlist) $("#waitlist-form").innerHTML = `<p style="font-weight:700;font-size:18px">✓ You're already on the waitlist.</p>`;
 })();
