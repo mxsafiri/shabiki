@@ -1410,41 +1410,38 @@
     const r = await api("cards");
     state.cards = r.cards.map(fromServer); state.freeAvailable = r.freeAvailable;
   }
+  // Bumped on every sign-in and sign-out, so an account check that started before one is ignored when it returns
+  let authGen = 0;
   async function loadMe() {
-    await loadCountries();
+    const gen = authGen;
     try {
       const me = await api("me");
+      if (gen !== authGen) return;
       applyMe(me);
       await loadCards();
+      if (gen !== authGen) return;
       if (me.signedIn && !me.fan) signup = { step: "profile" };
-    } catch { signup.offline = true; }
+    } catch { if (gen !== authGen) return; signup.offline = true; }
     refreshAll(); renderClubs();
   }
   const myHandle = () => (state.account && state.account.handle) || "you";
   const LEVELS = [[0, "Rookie"], [500, "Fan"], [2000, "Super fan"], [5000, "Legend"]];
   const levelOf = pts => { let i = 0; LEVELS.forEach(([min], k) => { if (pts >= min) i = k; }); return i; };
-  let signup = { step: "phone" };
-  // Countries fans can sign up from (GET /api/auth/countries); this list is only used if that call fails
-  const signInCountries = { list: [{ code: "TZ", name: "Tanzania", dial: "255" }, { code: "KE", name: "Kenya", dial: "254" }, { code: "UG", name: "Uganda", dial: "256" }], channels: ["whatsapp", "sms"] };
-  const flagOf = cc => String.fromCodePoint(...[...cc].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
-  // First visit: the country from the browser's language (en-KE → Kenya), then whatever the fan picked last
-  function defaultCountry() {
-    const codes = signInCountries.list.map(c => c.code);
-    let saved = null; try { saved = localStorage.getItem("mashabiki_country"); } catch {}
-    if (codes.includes(saved)) return saved;
-    const fromLang = (navigator.languages || [navigator.language]).map(l => (String(l).split("-")[1] || "").toUpperCase()).find(c => codes.includes(c));
-    return fromLang || "TZ";
-  }
-  async function loadCountries() {
-    try { const r = await api("auth/countries"); if (r.countries && r.countries.length) { signInCountries.list = r.countries; signInCountries.channels = r.channels; } } catch {}
-    if (!signup.country) signup.country = defaultCountry();
-  }
-  async function sendCode({ country, phone }, channel) {
-    const r = await api("auth/start", { country, phone, channel });
-    signup = { step: "code", country, phone, to: r.to, channel: r.channel, sentAt: Date.now() };
-    if (r.channels) signInCountries.channels = r.channels;
-    renderProfile();
-    if (r.devCode) toast(`📩 Dev ${r.channel === "whatsapp" ? "WhatsApp" : "SMS"}: your Mashabiki code is <b>${esc(r.devCode)}</b>`);
+  // Not signed in: "auth" (username + password, mode signup|login). "profile" is only for older phone accounts with no Fan ID yet.
+  let signup = { step: "auth", mode: "signup" };
+  const cleanHandle = v => String(v || "").trim().toLowerCase().replace(/^@/, "");
+  // Live "is this username free?" under the username box
+  function watchHandle(input, hint) {
+    let timer;
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      const h = cleanHandle(input.value);
+      if (!/^[a-z0-9_.]{3,16}$/.test(h)) { hint.textContent = h ? "3–16 letters, numbers, _ or ." : ""; return; }
+      timer = setTimeout(async () => {
+        try { const r = await api("handles?h=" + encodeURIComponent(h)); if (cleanHandle(input.value) === h) hint.textContent = r.available ? `✓ @${h} is free` : `@${h} is taken. Try another.`; }
+        catch { hint.textContent = ""; }
+      }, 300);
+    });
   }
   function renderHudMe() {
     const a = state.account;
@@ -1463,77 +1460,71 @@
   function renderProfile() {
     renderHudMe();
     const box = $("#profile-body"), a = state.account;
-    if (!a && signup.step === "phone") {
-      const list = signInCountries.list;
-      if (!list.some(c => c.code === signup.country)) signup.country = defaultCountry();
-      const cur = list.find(c => c.code === signup.country) || list[0];
-      const opts = list.map(c => `<option value="${c.code}" ${c.code === cur.code ? "selected" : ""}>${flagOf(c.code)}  ${esc(c.name)}  +${c.dial}</option>`).join("");
+    if (!a && signup.step === "auth") {
+      const isNew = signup.mode === "signup";
+      // Redrawn while the fan is typing (e.g. the account check finishing on a slow network): keep what they typed
+      const prev = $("#auth-form"), focused = prev && prev.contains(document.activeElement) ? document.activeElement.id : null;
+      const typedPass = prev && $("#su-pass") ? $("#su-pass").value : "";
+      if (prev) { signup.handle = cleanHandle($("#su-handle").value); if ($("#su-team")) signup.team = $("#su-team").value; }
+      const opts = TEAMS.map(t => `<option value="${t.id}" data-swatch="${esc(teamSwatch(t))}" ${t.id === signup.team ? "selected" : ""}>${esc(t.name)}</option>`).join("");
       box.innerHTML = `<div class="acct-wrap">
-        <form class="acct-card" id="signup-form" novalidate>
-          <span class="io-tag">Free · 30 seconds</span>
-          <h3>Sign in or create your fan account</h3>
-          <p class="acct-sub">Keep your cards, points and vouchers. Get your Fan ID. <b>+50 pts</b></p>
-          <label>Country<select id="su-country" autocomplete="country">${opts}</select></label>
-          <label>WhatsApp or mobile number<span class="phone-in"><em id="su-dial">+${cur.dial}</em><input id="su-phone" type="tel" inputmode="tel" maxlength="20" placeholder="712 345 678" autocomplete="tel-national" value="${esc(signup.phone || "")}" /></span></label>
+        <form class="acct-card" id="auth-form" novalidate>
+          <div class="auth-switch" role="tablist" aria-label="Account">
+            <button type="button" role="tab" data-mode="signup" aria-selected="${isNew}">New here</button>
+            <button type="button" role="tab" data-mode="login" aria-selected="${!isNew}">I have an account</button>
+          </div>
+          <h3>${isNew ? "Create your fan account" : "Welcome back"}</h3>
+          <p class="acct-sub">${isNew ? "Keep your cards, points and vouchers. Get your Fan ID. <b>+50 pts</b>" : "Sign in with your username and password."}</p>
+          <label>Username<span class="phone-in" data-field="handle"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(signup.handle || "")}" /></span></label>
+          ${isNew ? `<small class="acct-fine" id="su-handle-hint" aria-live="polite"></small>` : ""}
+          <label>Password<span class="phone-in pw-in" data-field="password"><input id="su-pass" type="password" maxlength="128" autocomplete="${isNew ? "new-password" : "current-password"}" ${isNew ? 'placeholder="At least 8 characters"' : ""} /><button type="button" class="pw-eye" id="su-eye" aria-pressed="false" aria-controls="su-pass">Show</button></span></label>
+          ${isNew ? `<label>Your team<select id="su-team" data-field="team"><option value="">Pick one</option>${opts}</select></label>` : ""}
           <p class="acct-err" id="su-err" role="alert">${signup.offline ? "Can't reach Mashabiki right now. Check your connection and reload." : ""}</p>
-          <button class="btn btn-primary btn-xl" type="submit">${signInCountries.channels.includes("whatsapp") ? "Send my code on WhatsApp" : "Send my code"}</button>
-          <small class="acct-fine">We send a 6-digit code to your WhatsApp${signInCountries.channels.includes("sms") ? ", or by SMS if you don't have it" : ""}. No password needed.</small>
+          <button class="btn btn-primary btn-xl" type="submit">${isNew ? "Create my Fan ID" : "Sign in"}</button>
+          <small class="acct-fine">${isNew ? "We can't reset passwords yet, so keep yours somewhere safe." : "Forgot your password? We can't reset it yet. Contact us and we'll help."}</small>
         </form>
         ${perksHTML()}
       </div>`;
-      $("#su-country").addEventListener("change", e => {
-        const c = list.find(x => x.code === e.target.value); signup.country = c.code;
-        try { localStorage.setItem("mashabiki_country", c.code); } catch {}
-        $("#su-dial").textContent = "+" + c.dial; $("#su-phone").focus();
+      const form = $("#auth-form"), handleIn = $("#su-handle"), passIn = $("#su-pass");
+      passIn.value = typedPass;
+      if (focused && document.getElementById(focused)) document.getElementById(focused).focus();
+      if (isNew) watchHandle(handleIn, $("#su-handle-hint"));
+      form.querySelectorAll(".auth-switch [data-mode]").forEach(b => b.addEventListener("click", () => {
+        if (b.dataset.mode === signup.mode) return;
+        signup = { step: "auth", mode: b.dataset.mode, handle: cleanHandle(handleIn.value), team: isNew ? $("#su-team").value : signup.team };
+        passIn.value = ""; renderProfile(); $("#su-handle").focus();
+      }));
+      $("#su-eye").addEventListener("click", e => {
+        const show = passIn.type === "password"; passIn.type = show ? "text" : "password";
+        e.currentTarget.textContent = show ? "Hide" : "Show"; e.currentTarget.setAttribute("aria-pressed", show); passIn.focus();
       });
-      $("#signup-form").addEventListener("submit", e => {
-        e.preventDefault();
-        const form = e.currentTarget, country = $("#su-country").value, phone = $("#su-phone").value.trim();
-        if (phone.replace(/\D/g, "").length < 6) { $("#su-err").textContent = "Enter your mobile number."; return; }
-        busy(form, () => sendCode({ country, phone }, "whatsapp"));
-      });
-      return;
-    }
-    if (!a && signup.step === "code") {
-      const other = signup.channel === "whatsapp" ? "sms" : "whatsapp";
-      const canOther = signInCountries.channels.includes(other);
-      const where = signup.channel === "whatsapp" ? "WhatsApp" : "SMS";
-      box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="code-form" novalidate>
-          <span class="io-tag">${signup.channel === "whatsapp" ? "Check WhatsApp" : "Check your SMS"}</span>
-          <h3>Enter your code</h3>
-          <p class="acct-sub">Sent by ${where} to <b>${esc(signup.to)}</b></p>
-          <input class="code-in" id="su-code" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" />
-          <p class="acct-err" id="su-err" role="alert"></p>
-          <button class="btn btn-primary btn-xl" type="submit">Continue</button>
-          <div class="su-resend">
-            <span>Didn't get it?</span>
-            <button class="link-btn" type="button" id="su-resend" data-channel="${canOther ? other : signup.channel}" disabled></button>
-          </div>
-          <button class="link-btn" type="button" id="su-back">← Change number</button>
-        </form>${perksHTML()}</div>`;
-      $("#su-code").focus();
-      $("#su-back").addEventListener("click", () => { clearInterval(signup.timer); signup = { step: "phone", country: signup.country, phone: signup.phone }; renderProfile(); });
-      // Offer the other channel (or a resend) after 30 seconds
-      const rb = $("#su-resend"), label = rb.dataset.channel === signup.channel ? "Send a new code" : rb.dataset.channel === "sms" ? "Send by SMS instead" : "Send on WhatsApp instead";
-      const tick = () => {
-        const left = Math.ceil((signup.sentAt + 30e3 - Date.now()) / 1e3);
-        rb.disabled = left > 0; rb.textContent = left > 0 ? `${label} in ${left}s` : label;
-        if (left <= 0) clearInterval(signup.timer);
+      form.addEventListener("input", e => { const f = e.target.closest("[data-field]") || e.target; f.classList.remove("is-invalid"); });
+      // Outline the field that's wrong (the team list is drawn by ui-select.js, so outline its button)
+      const mark = field => {
+        let el = field && form.querySelector(`[data-field="${field}"]`);
+        if (el && el.tagName === "SELECT") el = (el.closest(".msel") && el.closest(".msel").querySelector(".msel-btn")) || el;
+        if (el) el.classList.add("is-invalid");
       };
-      clearInterval(signup.timer); signup.timer = setInterval(tick, 1000); tick();
-      rb.addEventListener("click", () => busy($("#code-form"), () => sendCode({ country: signup.country, phone: signup.phone }, rb.dataset.channel), rb));
-      $("#code-form").addEventListener("submit", e => {
+      const flag = (field, msg) => {
+        form.querySelectorAll(".is-invalid").forEach(x => x.classList.remove("is-invalid"));
+        mark(field); $("#su-err").textContent = msg;
+      };
+      form.addEventListener("submit", e => {
         e.preventDefault();
-        const form = e.currentTarget, code = $("#su-code").value.replace(/\D/g, "");
-        if (code.length !== 6) { $("#su-err").textContent = "Enter the 6-digit code."; return; }
+        const handle = cleanHandle(handleIn.value), password = passIn.value, team = isNew ? $("#su-team").value : undefined;
+        if (!/^[a-z0-9_.]{3,16}$/.test(handle)) return flag("handle", isNew ? "Username: 3–16 letters, numbers, _ or ." : "Enter your username.");
+        if (isNew && password.length < 8) return flag("password", "Password: at least 8 characters.");
+        if (!isNew && !password) return flag("password", "Enter your password.");
+        if (isNew && !team) return flag("team", "Pick your team.");
         busy(form, async () => {
-          const r = await api("auth/verify", { country: signup.country, phone: signup.phone, code });
-          clearInterval(signup.timer);
-          if (r.needsProfile) { signup = { step: "profile" }; renderProfile(); return; }
-          signup = { step: "phone" };
+          try { await api("auth/password", { mode: signup.mode, handle, password, team }); }
+          catch (err) { mark(err.field); throw err; }
+          authGen++;
           applyMe(await api("me")); await loadCards();
+          signup = { step: "auth", mode: "login" };
           refreshAll(); renderClubs();
-          toast(`Welcome back, <b>@${esc(state.account.handle)}</b>`);
+          if (isNew) { renderHud(true); toast(`<b>+50 pts</b> · Fan account created`); confetti(90); }
+          else toast(`Welcome back, <b>@${esc(state.account.handle)}</b>`);
         });
       });
       return;
@@ -1544,30 +1535,21 @@
           <span class="io-tag">Last step</span>
           <h3>Pick your name and team</h3>
           <p class="acct-sub">This is how other fans see you.</p>
-          <label>Username<span class="phone-in"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" /></span></label>
+          <label>Username<span class="phone-in"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" autocapitalize="none" spellcheck="false" /></span></label>
           <small class="acct-fine" id="su-handle-hint" aria-live="polite"></small>
           <label>Your team<select id="su-team"><option value="">Pick one</option>${opts}</select></label>
           <p class="acct-err" id="su-err" role="alert"></p>
           <button class="btn btn-primary btn-xl" type="submit">Create my Fan ID</button>
         </form>${perksHTML()}</div>`;
-      const hint = $("#su-handle-hint"); let timer;
-      $("#su-handle").addEventListener("input", e => {
-        clearTimeout(timer);
-        const h = e.target.value.trim().toLowerCase().replace(/^@/, "");
-        if (!/^[a-z0-9_.]{3,16}$/.test(h)) { hint.textContent = h ? "3–16 letters, numbers, _ or ." : ""; return; }
-        timer = setTimeout(async () => {
-          try { const r = await api("handles?h=" + encodeURIComponent(h)); if (e.target.value.trim().toLowerCase().replace(/^@/, "") === h) hint.textContent = r.available ? `✓ @${h} is free` : `@${h} is taken. Try another.`; }
-          catch { hint.textContent = ""; }
-        }, 300);
-      });
+      watchHandle($("#su-handle"), $("#su-handle-hint"));
       $("#fan-form").addEventListener("submit", e => {
         e.preventDefault();
-        const form = e.currentTarget, handle = $("#su-handle").value.trim().toLowerCase().replace(/^@/, ""), team = $("#su-team").value;
+        const form = e.currentTarget, handle = cleanHandle($("#su-handle").value), team = $("#su-team").value;
         if (!/^[a-z0-9_.]{3,16}$/.test(handle)) { $("#su-err").textContent = "Username: 3–16 letters, numbers, _ or ."; return; }
         if (!team) { $("#su-err").textContent = "Pick your team."; return; }
         busy(form, async () => {
           applyMe(await api("me", { handle, team })); await loadCards();
-          signup = { step: "phone" };
+          signup = { step: "auth", mode: "login" };
           refreshAll(); renderClubs();
           renderHud(true); toast(`<b>+50 pts</b> · Fan account created`); confetti(90);
         });
@@ -1607,6 +1589,8 @@
     </div>`;
     $("#sign-out").addEventListener("click", async () => {
       try { await api("auth/logout", {}); } catch (e) { toast(esc(e.message)); return; }
+      authGen++;
+      signup = { step: "auth", mode: "login" };
       applyMe(null); refreshAll(); renderClubs(); toast("Signed out");
     });
   }

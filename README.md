@@ -90,6 +90,8 @@ The API lives in `api/` as Vercel Node functions; `api/_lib/` holds shared code 
 | Endpoint | What it does |
 |---|---|
 | `GET /api/health` | API is up and can reach the database |
+| `POST /api/auth/password` `{ mode: "signup", handle, password, team }` | Fans sign up with a unique username and a password (8+ characters, scrypt-hashed). Creates the account and Fan ID, +50 pts, and signs in. 20 new accounts per network per hour |
+| `POST /api/auth/password` `{ mode: "login", handle, password }` | Signs in. 10 wrong passwords lock that username for 15 minutes; 30 wrong passwords from one network block it for 15 minutes |
 | `GET /api/auth/countries` | Countries fans can sign up from (with dialling codes) and which code channels are working |
 | `POST /api/auth/start` `{ country, phone, channel? }` | Sends a 6-digit code by WhatsApp, or by SMS if asked, if WhatsApp isn't set up, or if the WhatsApp send fails. 3 per 10 minutes per phone, 20 per hour per network, 5-minute expiry |
 | `POST /api/auth/verify` `{ country, phone, code }` | Signs in with an HttpOnly session cookie; creates the user on first login. Any code sent in the last few minutes works; 5 wrong tries locks them |
@@ -114,6 +116,12 @@ The full schema for fans, cards with claim numbers, packs, trades, partners, inv
    - WhatsApp codes (see below): `WHATSAPP_PROVIDER=meta`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE`
    - SMS fallback: `SMS_PROVIDER=africastalking`, plus `AT_USERNAME`, `AT_API_KEY` and `AT_SENDER_ID` from Africa's Talking
 4. Redeploy and open `/api/health`.
+
+### Fan sign-in today: username and password
+
+Fans currently sign up with a username and password, so no SMS or WhatsApp setup is needed to launch.
+Passwords can't be reset yet; adding a phone or email to an account for recovery is the next step.
+The phone-code endpoints below stay in place for when WhatsApp or SMS codes are switched on.
 
 ### Set up WhatsApp sign-in codes (Meta)
 
