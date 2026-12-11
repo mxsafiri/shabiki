@@ -1399,7 +1399,7 @@
   function applyMe(me) {
     if (me && me.signedIn && me.fan) {
       const f = me.fan;
-      state.account = { id: f.fan_code, handle: f.handle, team: f.team, phoneEnd: String(me.phone).slice(-3), since: f.created_at };
+      state.account = { id: f.fan_code, handle: f.handle, team: f.team, phone: me.phone, since: f.created_at };
       state.points = f.points; state.credit = state.earned = f.credit_fc; state.pendingCredit = f.pending_fc;
       if (!state.clubs.includes(f.team)) state.clubs.push(f.team);
     } else { delete state.account; state.cards = []; state.freeAvailable = false; }
@@ -1411,6 +1411,7 @@
     state.cards = r.cards.map(fromServer); state.freeAvailable = r.freeAvailable;
   }
   async function loadMe() {
+    await loadCountries();
     try {
       const me = await api("me");
       applyMe(me);
@@ -1423,6 +1424,28 @@
   const LEVELS = [[0, "Rookie"], [500, "Fan"], [2000, "Super fan"], [5000, "Legend"]];
   const levelOf = pts => { let i = 0; LEVELS.forEach(([min], k) => { if (pts >= min) i = k; }); return i; };
   let signup = { step: "phone" };
+  // Countries fans can sign up from (GET /api/auth/countries); this list is only used if that call fails
+  const signInCountries = { list: [{ code: "TZ", name: "Tanzania", dial: "255" }, { code: "KE", name: "Kenya", dial: "254" }, { code: "UG", name: "Uganda", dial: "256" }], channels: ["whatsapp", "sms"] };
+  const flagOf = cc => String.fromCodePoint(...[...cc].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
+  // First visit: the country from the browser's language (en-KE → Kenya), then whatever the fan picked last
+  function defaultCountry() {
+    const codes = signInCountries.list.map(c => c.code);
+    let saved = null; try { saved = localStorage.getItem("mashabiki_country"); } catch {}
+    if (codes.includes(saved)) return saved;
+    const fromLang = (navigator.languages || [navigator.language]).map(l => (String(l).split("-")[1] || "").toUpperCase()).find(c => codes.includes(c));
+    return fromLang || "TZ";
+  }
+  async function loadCountries() {
+    try { const r = await api("auth/countries"); if (r.countries && r.countries.length) { signInCountries.list = r.countries; signInCountries.channels = r.channels; } } catch {}
+    if (!signup.country) signup.country = defaultCountry();
+  }
+  async function sendCode({ country, phone }, channel) {
+    const r = await api("auth/start", { country, phone, channel });
+    signup = { step: "code", country, phone, to: r.to, channel: r.channel, sentAt: Date.now() };
+    if (r.channels) signInCountries.channels = r.channels;
+    renderProfile();
+    if (r.devCode) toast(`📩 Dev ${r.channel === "whatsapp" ? "WhatsApp" : "SMS"}: your Mashabiki code is <b>${esc(r.devCode)}</b>`);
+  }
   function renderHudMe() {
     const a = state.account;
     $("#hud-av").textContent = a ? a.handle[0].toUpperCase() : "+";
@@ -1432,8 +1455,8 @@
     const tp = $("#tb-profile"); if (tp) tp.textContent = a ? "@" + a.handle : "Sign in";
   }
   // Disable the submit button while a request runs; show the server's error under the form
-  async function busy(form, fn) {
-    const btn = form.querySelector("button[type=submit]"), label = btn.textContent, err = form.querySelector(".acct-err");
+  async function busy(form, fn, button) {
+    const btn = button || form.querySelector("button[type=submit]"), label = btn.textContent, err = form.querySelector(".acct-err");
     btn.disabled = true; btn.textContent = "One moment…"; err.textContent = "";
     try { await fn(); } catch (e) { err.textContent = e.message; } finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = label; } }
   }
@@ -1441,49 +1464,71 @@
     renderHudMe();
     const box = $("#profile-body"), a = state.account;
     if (!a && signup.step === "phone") {
+      const list = signInCountries.list;
+      if (!list.some(c => c.code === signup.country)) signup.country = defaultCountry();
+      const cur = list.find(c => c.code === signup.country) || list[0];
+      const opts = list.map(c => `<option value="${c.code}" ${c.code === cur.code ? "selected" : ""}>${flagOf(c.code)}  ${esc(c.name)}  +${c.dial}</option>`).join("");
       box.innerHTML = `<div class="acct-wrap">
         <form class="acct-card" id="signup-form" novalidate>
           <span class="io-tag">Free · 30 seconds</span>
           <h3>Sign in or create your fan account</h3>
           <p class="acct-sub">Keep your cards, points and vouchers. Get your Fan ID. <b>+50 pts</b></p>
-          <label>Phone number<span class="phone-in"><em>+255</em><input id="su-phone" type="tel" inputmode="numeric" maxlength="12" placeholder="7XX XXX XXX" autocomplete="tel-national" value="${esc(signup.phone || "")}" /></span></label>
+          <label>Country<select id="su-country" autocomplete="country">${opts}</select></label>
+          <label>WhatsApp or mobile number<span class="phone-in"><em id="su-dial">+${cur.dial}</em><input id="su-phone" type="tel" inputmode="tel" maxlength="20" placeholder="712 345 678" autocomplete="tel-national" value="${esc(signup.phone || "")}" /></span></label>
           <p class="acct-err" id="su-err" role="alert">${signup.offline ? "Can't reach Mashabiki right now. Check your connection and reload." : ""}</p>
-          <button class="btn btn-primary btn-xl" type="submit">Send my code</button>
-          <small class="acct-fine">We text you a 6-digit code. No password needed.</small>
+          <button class="btn btn-primary btn-xl" type="submit">${signInCountries.channels.includes("whatsapp") ? "Send my code on WhatsApp" : "Send my code"}</button>
+          <small class="acct-fine">We send a 6-digit code to your WhatsApp${signInCountries.channels.includes("sms") ? ", or by SMS if you don't have it" : ""}. No password needed.</small>
         </form>
         ${perksHTML()}
       </div>`;
+      $("#su-country").addEventListener("change", e => {
+        const c = list.find(x => x.code === e.target.value); signup.country = c.code;
+        try { localStorage.setItem("mashabiki_country", c.code); } catch {}
+        $("#su-dial").textContent = "+" + c.dial; $("#su-phone").focus();
+      });
       $("#signup-form").addEventListener("submit", e => {
         e.preventDefault();
-        const form = e.currentTarget, phone = $("#su-phone").value.replace(/\D/g, "").replace(/^(255|0)/, "");
-        if (!/^[67]\d{8}$/.test(phone)) { $("#su-err").textContent = "Enter a 9-digit number, like 712 345 678."; return; }
-        busy(form, async () => {
-          const r = await api("auth/start", { phone });
-          signup = { step: "code", phone, to: r.to };
-          renderProfile();
-          if (r.devCode) toast(`📩 Dev SMS: your Mashabiki code is <b>${esc(r.devCode)}</b>`);
-        });
+        const form = e.currentTarget, country = $("#su-country").value, phone = $("#su-phone").value.trim();
+        if (phone.replace(/\D/g, "").length < 6) { $("#su-err").textContent = "Enter your mobile number."; return; }
+        busy(form, () => sendCode({ country, phone }, "whatsapp"));
       });
       return;
     }
     if (!a && signup.step === "code") {
+      const other = signup.channel === "whatsapp" ? "sms" : "whatsapp";
+      const canOther = signInCountries.channels.includes(other);
+      const where = signup.channel === "whatsapp" ? "WhatsApp" : "SMS";
       box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="code-form" novalidate>
-          <span class="io-tag">Check your SMS</span>
+          <span class="io-tag">${signup.channel === "whatsapp" ? "Check WhatsApp" : "Check your SMS"}</span>
           <h3>Enter your code</h3>
-          <p class="acct-sub">Sent to +255 ••• ••• ${esc(signup.phone.slice(-3))}</p>
+          <p class="acct-sub">Sent by ${where} to <b>${esc(signup.to)}</b></p>
           <input class="code-in" id="su-code" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" />
           <p class="acct-err" id="su-err" role="alert"></p>
           <button class="btn btn-primary btn-xl" type="submit">Continue</button>
+          <div class="su-resend">
+            <span>Didn't get it?</span>
+            <button class="link-btn" type="button" id="su-resend" data-channel="${canOther ? other : signup.channel}" disabled></button>
+          </div>
           <button class="link-btn" type="button" id="su-back">← Change number</button>
         </form>${perksHTML()}</div>`;
       $("#su-code").focus();
-      $("#su-back").addEventListener("click", () => { signup = { step: "phone", phone: signup.phone }; renderProfile(); });
+      $("#su-back").addEventListener("click", () => { clearInterval(signup.timer); signup = { step: "phone", country: signup.country, phone: signup.phone }; renderProfile(); });
+      // Offer the other channel (or a resend) after 30 seconds
+      const rb = $("#su-resend"), label = rb.dataset.channel === "sms" ? "Send by SMS instead" : rb.dataset.channel === signup.channel ? "Send a new code" : "Send on WhatsApp instead";
+      const tick = () => {
+        const left = Math.ceil((signup.sentAt + 30e3 - Date.now()) / 1e3);
+        rb.disabled = left > 0; rb.textContent = left > 0 ? `${label} in ${left}s` : label;
+        if (left <= 0) clearInterval(signup.timer);
+      };
+      clearInterval(signup.timer); signup.timer = setInterval(tick, 1000); tick();
+      rb.addEventListener("click", () => busy($("#code-form"), () => sendCode({ country: signup.country, phone: signup.phone }, rb.dataset.channel), rb));
       $("#code-form").addEventListener("submit", e => {
         e.preventDefault();
         const form = e.currentTarget, code = $("#su-code").value.replace(/\D/g, "");
         if (code.length !== 6) { $("#su-err").textContent = "Enter the 6-digit code."; return; }
         busy(form, async () => {
-          const r = await api("auth/verify", { phone: signup.phone, code });
+          const r = await api("auth/verify", { country: signup.country, phone: signup.phone, code });
+          clearInterval(signup.timer);
           if (r.needsProfile) { signup = { step: "profile" }; renderProfile(); return; }
           signup = { step: "phone" };
           applyMe(await api("me")); await loadCards();
@@ -1542,7 +1587,7 @@
           <div><h3>@${esc(a.handle)}</h3><span class="fid-team">${crest(t)} ${esc(t.name)}</span></div>
         </div>
         <div class="fid-level"><span>${LEVELS[lv][1]}</span><i><em style="width:${pct}%"></em></i><small>${next ? fmt(next[0] - state.points) + " pts to " + next[1] : "Top level"}</small></div>
-        <div class="fid-foot"><span>Fan since ${shortDate(a.since)}</span><span>+255 ••• ••• ${esc(a.phoneEnd)}</span></div>
+        <div class="fid-foot"><span>Fan since ${shortDate(a.since)}</span><span>${esc(a.phone || "")}</span></div>
       </div>
       <div class="acct-side">
         <div class="pf-stats">

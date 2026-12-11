@@ -1,6 +1,7 @@
 // GET  /api/me → who is signed in (fan profile, partner memberships, staff role)
 // POST /api/me { handle, team } → create the fan profile after first sign-in
-const { route, send, readJson, q, requireUser, currentUser, httpError, maskPhone, randomCode, CODE_ALPHABET, audit } = require("./_lib/core");
+const { route, send, readJson, q, requireUser, currentUser, httpError, randomCode, CODE_ALPHABET, audit } = require("./_lib/core");
+const { maskPhone } = require("./_lib/phone");
 const TEAMS = ["yanga", "simba", "azam", "tz", "ke", "ug", "ng", "sn", "ma", "eg", "gh", "ci"];
 
 async function profile(user) {

@@ -73,15 +73,12 @@ function sameOrigin(req) {
   try { return new URL(origin).host === req.headers.host; } catch { return false; }
 }
 
-// ---------- Validation ----------
-// Tanzanian mobile numbers: 7XXXXXXXX / 6XXXXXXXX, with or without 0 / 255 / +255
-function normPhone(input) {
-  const d = String(input || "").replace(/\D/g, "");
-  const local = d.startsWith("255") ? d.slice(3) : d.startsWith("0") ? d.slice(1) : d;
-  if (!/^[67]\d{8}$/.test(local)) throw httpError(400, "Enter a valid Tanzanian mobile number");
-  return "+255" + local;
+// ---------- Client ----------
+// The caller's IP, for rate limits. On Vercel, x-real-ip / x-forwarded-for are set by the platform.
+function clientIp(req) {
+  const h = req.headers || {};
+  return String(h["x-real-ip"] || (h["x-forwarded-for"] || "").split(",")[0] || (req.socket && req.socket.remoteAddress) || "").trim() || null;
 }
-const maskPhone = p => "•••" + String(p).slice(-3);
 
 // ---------- Secrets and tokens ----------
 const isProd = () => process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
@@ -127,4 +124,4 @@ async function audit(actorId, action, detail = {}) {
   await q("insert into audit_log (actor_id, action, detail) values ($1, $2, $3)", [actorId, action, detail]);
 }
 
-module.exports = { db, q, tx, closeDb, driver, httpError, readJson, send, route, normPhone, maskPhone, isProd, hmac, sha256, randomCode, CODE_ALPHABET, createSession, currentUser, requireUser, endSession, audit };
+module.exports = { db, q, tx, closeDb, driver, httpError, readJson, send, route, clientIp, isProd, hmac, sha256, randomCode, CODE_ALPHABET, createSession, currentUser, requireUser, endSession, audit };

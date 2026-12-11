@@ -1636,3 +1636,7 @@ body.view-mode .view-bar {
 @media (min-width: 1101px) and (max-width: 1200px) { .nav-links a { padding: 8px 5px; } }
 /* Links into the middle of a screen (e.g. Partners → sign-up) land below the sticky nav and the yellow screen bar */
 .view-mode #top section [id] { scroll-margin-top: 120px; }
+/* Sign-in code step: "Didn't get it? Send by SMS instead" */
+.su-resend { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: center; align-items: baseline; font-size: 14px; }
+.su-resend span { opacity: .7; }
+.su-resend .link-btn:disabled { opacity: .45; cursor: default; text-decoration: none; }

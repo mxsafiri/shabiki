@@ -38,6 +38,10 @@ create table if not exists otp_codes (
   created_at  timestamptz not null default now()
 );
 create index if not exists otp_codes_phone_idx on otp_codes (phone, created_at desc);
+-- How the code was sent, and from which IP (rate limit per network against SMS-pumping fraud)
+alter table otp_codes add column if not exists channel text not null default 'sms' check (channel in ('whatsapp', 'sms'));
+alter table otp_codes add column if not exists ip text;
+create index if not exists otp_codes_ip_idx on otp_codes (ip, created_at desc);
 
 -- Sessions: the browser holds a random token in an HttpOnly cookie; we store its hash
 create table if not exists sessions (

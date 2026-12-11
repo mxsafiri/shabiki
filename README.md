@@ -90,8 +90,9 @@ The API lives in `api/` as Vercel Node functions; `api/_lib/` holds shared code 
 | Endpoint | What it does |
 |---|---|
 | `GET /api/health` | API is up and can reach the database |
-| `POST /api/auth/start` `{ phone }` | Sends a 6-digit SMS code (3 per 10 minutes per phone, 5-minute expiry) |
-| `POST /api/auth/verify` `{ phone, code }` | Signs in with an HttpOnly session cookie; creates the user on first login (5 wrong tries locks the code) |
+| `GET /api/auth/countries` | Countries fans can sign up from (with dialling codes) and which code channels are working |
+| `POST /api/auth/start` `{ country, phone, channel? }` | Sends a 6-digit code by WhatsApp, or by SMS if asked, if WhatsApp isn't set up, or if the WhatsApp send fails. 3 per 10 minutes per phone, 20 per hour per network, 5-minute expiry |
+| `POST /api/auth/verify` `{ country, phone, code }` | Signs in with an HttpOnly session cookie; creates the user on first login. Any code sent in the last few minutes works; 5 wrong tries locks them |
 | `GET /api/me` | Who is signed in: fan profile, partner memberships, staff role |
 | `POST /api/me` `{ handle, team }` | Creates the fan profile and Fan ID (`MSB-XXXXXX`), +50 pts |
 | `GET /api/handles?h=` | Is a username free? |
@@ -110,8 +111,22 @@ The full schema for fans, cards with claim numbers, packs, trades, partners, inv
 2. In the Neon console, open the **SQL Editor** and run `db/schema.sql`, then `db/seed.sql`. Or, from your computer: `DATABASE_URL=... npm run db:migrate`.
 3. In Vercel → Settings → Environment Variables, add the rest from `.env.example`:
    - `AUTH_SECRET`: a long random string (`openssl rand -hex 32`)
-   - `SMS_PROVIDER=africastalking`, plus `AT_USERNAME`, `AT_API_KEY` and `AT_SENDER_ID` from Africa's Talking
+   - WhatsApp codes (see below): `WHATSAPP_PROVIDER=meta`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE`
+   - SMS fallback: `SMS_PROVIDER=africastalking`, plus `AT_USERNAME`, `AT_API_KEY` and `AT_SENDER_ID` from Africa's Talking
 4. Redeploy and open `/api/health`.
+
+### Set up WhatsApp sign-in codes (Meta)
+
+Fans get their sign-in code on WhatsApp; SMS is the fallback ("Send by SMS instead" appears after 30 seconds, and the server switches to SMS on its own if the WhatsApp send fails).
+
+1. Create a Meta Business account at business.facebook.com and start **Business verification** (Settings → Security Center). It can take a few days to two weeks, so start early.
+2. At developers.facebook.com, create an app of type **Business** and add the **WhatsApp** product. Add a phone number for Mashabiki. It must not be in use on the normal WhatsApp app. Copy its **Phone number ID** into `WHATSAPP_PHONE_NUMBER_ID`.
+3. In Business Settings → Users → **System users**, add one, give it the app and the WhatsApp account with full control, and generate a token with `whatsapp_business_messaging` and `whatsapp_business_management`. Put it in `WHATSAPP_TOKEN`. Tokens from the API Setup page expire after 24 hours, so don't use those in production.
+4. In WhatsApp Manager → **Message templates**, create a template in the **Authentication** category, named e.g. `mashabiki_login`, language English, with the **Copy code** button and "Add expiry time" set to 5 minutes. Put its name in `WHATSAPP_TEMPLATE`. Approval is usually quick.
+5. Add a payment method in WhatsApp Manager. Meta charges per authentication message by the fan's country (about $0.004–0.007 in most of Africa; check Meta's rate card). Some countries, such as Nigeria, Egypt and South Africa, charge a higher "authentication-international" rate when the business is registered in another country.
+6. Set `WHATSAPP_PROVIDER=meta` and redeploy.
+
+Fans can sign up from the countries in `PHONE_COUNTRIES` (default list in `api/_lib/phone.js`). Numbers are stored in international format (`+254712345678`).
 
 ### Run locally
 
@@ -125,4 +140,4 @@ npm test
 
 `npm test` signs up test phones (`+25571998…`, `+25571999…`) and deletes everything they created afterwards, then rewinds each claim counter to just after the highest number a remaining card holds, so tests don't use up real claim numbers. Still, prefer a Neon dev branch for testing.
 
-Locally, `SMS_PROVIDER=dev` with `OTP_DEV_ECHO=1` prints the code and returns it in the response, so no SMS is needed. Both are refused in production.
+Locally, `WHATSAPP_PROVIDER=dev` and `SMS_PROVIDER=dev` print the code in the terminal, and `OTP_DEV_ECHO=1` also returns it in the response, so no message is needed. All three are refused in production.
