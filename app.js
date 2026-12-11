@@ -10,6 +10,8 @@
   const ROSTER = window.SHABIKI_ROSTER;
   const TEAMS = ROSTER.teams;
   const teamById = Object.fromEntries(TEAMS.map(t => [t.id, t]));
+  // Colour for a team in pickers: the flag for nations, club colours for clubs
+  const teamSwatch = t => t.kind === "nation" ? t.flag : `linear-gradient(135deg, ${t.c1} 50%, ${t.c2} 50%)`;
   const PLAYERS = ROSTER.players;            // Player Watch: real players, sample cards only
   const playerById = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
   // Tradeable artifacts: original "Road to 2027" artwork (artifacts.js)
@@ -1233,7 +1235,7 @@
   const CLUB_COLOURS = [["#0a7d38", "#f6d200"], ["#c8102e", "#ffd400"], ["#0b4ea2", "#6fb6ff"], ["#111a15", "#3ddc97"], ["#f77f00", "#ffe07a"], ["#6b2fb3", "#e2c6ff"]];
   function openCreateClub() {
     stopRoom(); room = { id: null };
-    const opts = TEAMS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+    const opts = TEAMS.map(t => `<option value="${t.id}" data-swatch="${esc(teamSwatch(t))}">${esc(t.name)}</option>`).join("");
     $("#room").innerHTML = `<form class="create-club" id="create-club">
         <span class="eyebrow">Start a club</span>
         <h3>Your crew. Your colours.</h3>
@@ -1492,7 +1494,7 @@
       return;
     }
     if (!a && signup.step === "profile") {
-      const opts = TEAMS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+      const opts = TEAMS.map(t => `<option value="${t.id}" data-swatch="${esc(teamSwatch(t))}">${esc(t.name)}</option>`).join("");
       box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="fan-form" novalidate>
           <span class="io-tag">Last step</span>
           <h3>Pick your name and team</h3>
