@@ -4,24 +4,38 @@ const crypto = require("node:crypto");
 const { Pool } = require("pg");
 
 // ---------- Database ----------
-// One pool per function instance. Neon: use the pooled ("-pooler") connection string.
-let pool;
+// Production (Vercel): node-postgres with Neon's POOLED connection string, and
+// attachDatabasePool so Vercel Fluid compute closes idle clients before a function suspends.
+// DB_DRIVER=neon-http: Neon's serverless HTTP driver, one query per HTTPS request. Used for
+// scripts and tests from places that can't open a Postgres TCP connection.
+let pool, http;
+const driver = () => process.env.DB_DRIVER === "neon-http" ? "neon-http" : "pg";
+function dbUrl() { const url = process.env.DATABASE_URL; if (!url) throw httpError(500, "DATABASE_URL is not set"); return url; }
 function db() {
   if (!pool) {
-    const url = process.env.DATABASE_URL;
-    if (!url) throw httpError(500, "DATABASE_URL is not set");
+    const url = dbUrl();
     const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
-    pool = new Pool({ connectionString: url, max: 3, ssl: local ? false : { rejectUnauthorized: true } });
+    pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 5000, ssl: local ? false : { rejectUnauthorized: true } });
+    try { require("@vercel/functions").attachDatabasePool(pool); } catch { /* not on Vercel */ }
   }
   return pool;
 }
-const q = (text, params) => db().query(text, params);
+function neonHttp() {
+  if (!http) { const { neon } = require("@neondatabase/serverless"); http = neon(dbUrl(), { fullResults: true }); }
+  return http;
+}
+async function q(text, params = []) {
+  if (driver() === "neon-http") { const r = await neonHttp().query(text, params); return { rows: r.rows, rowCount: r.rowCount }; }
+  return db().query(text, params);
+}
 async function tx(fn) {
+  if (driver() === "neon-http") throw new Error("Transactions need the pg driver");
   const client = await db().connect();
   try { await client.query("begin"); const out = await fn(client); await client.query("commit"); return out; }
   catch (e) { await client.query("rollback").catch(() => {}); throw e; }
   finally { client.release(); }
 }
+async function closeDb() { if (pool) { await pool.end(); pool = null; } }
 
 // ---------- HTTP ----------
 function httpError(status, message, extra) { const e = new Error(message); e.status = status; e.extra = extra; return e; }
@@ -113,4 +127,4 @@ async function audit(actorId, action, detail = {}) {
   await q("insert into audit_log (actor_id, action, detail) values ($1, $2, $3)", [actorId, action, detail]);
 }
 
-module.exports = { db, q, tx, httpError, readJson, send, route, normPhone, maskPhone, isProd, hmac, sha256, randomCode, CODE_ALPHABET, createSession, currentUser, requireUser, endSession, audit };
+module.exports = { db, q, tx, closeDb, driver, httpError, readJson, send, route, normPhone, maskPhone, isProd, hmac, sha256, randomCode, CODE_ALPHABET, createSession, currentUser, requireUser, endSession, audit };

@@ -4,7 +4,7 @@ process.env.SMS_PROVIDER = "dev"; process.env.OTP_DEV_ECHO = "1";
 const test = require("node:test");
 const assert = require("node:assert");
 const http = require("node:http");
-const { db } = require("../api/_lib/core");
+const { q, closeDb } = require("../api/_lib/core");
 
 const routes = { "/api/health": "../api/health", "/api/auth/start": "../api/auth/start", "/api/auth/verify": "../api/auth/verify", "/api/auth/logout": "../api/auth/logout", "/api/me": "../api/me", "/api/handles": "../api/handles" };
 let server, base;
@@ -12,9 +12,9 @@ test.before(async () => {
   server = http.createServer((req, res) => { const r = routes[new URL(req.url, "http://x").pathname]; if (!r) { res.statusCode = 404; return res.end(); } require(r)(req, res); });
   await new Promise(r => server.listen(0, r));
   base = `http://127.0.0.1:${server.address().port}`;
-  await db().query("delete from otp_codes where phone like '+25571999%'; delete from fans where handle like 'test_%'; delete from users where phone like '+25571999%'");
+  for (const st of ["delete from otp_codes where phone like '+25571999%'", "delete from sessions where user_id in (select id from users where phone like '+25571999%')", "delete from audit_log where actor_id in (select id from users where phone like '+25571999%')", "delete from fans where handle like 'test_%'", "delete from users where phone like '+25571999%'"]) await q(st);
 });
-test.after(async () => { server.close(); await db().end(); });
+test.after(async () => { server.close(); await closeDb(); });
 
 const call = async (path, { method = "GET", body, cookie, origin } = {}) => {
   const r = await fetch(base + path, { method, headers: { "Content-Type": "application/json", ...(cookie ? { Cookie: cookie } : {}), ...(origin ? { Origin: origin } : {}) }, body: body && JSON.stringify(body) });
