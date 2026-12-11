@@ -6,7 +6,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "build": "node scripts/check.js",
+    "build": "node scripts/build.js",
     "dev": "node scripts/dev.js",
     "db:migrate": "node scripts/migrate.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js"

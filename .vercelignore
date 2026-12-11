@@ -1,7 +1,10 @@
 db/
-# Local-only scripts. The build check stays: Vercel runs it as `npm run build`.
+# Local-only scripts. The build scripts stay: Vercel runs them as `npm run build`.
 scripts/*
+!scripts/build.js
 !scripts/check.js
+# The build makes public/ itself
+public/
 tests/
 .env
 .env.*
