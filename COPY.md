@@ -164,3 +164,14 @@ Fan Credit is a loyalty level: every TZS 500 on packs earns the same 500 FC, wha
 - **Check a code:** "A fan shows you their voucher. Type it in to check it and mark it used." · results: "✓ Valid", "Already used", "Another partner's code", "Code not found" · button "Mark as used"
 - **Fans:** groups only: "We only show groups, never a fan's name or number."
 - **Payouts:** "Paid every Friday to your mobile money"
+
+## Team console (admin.html, Mashabiki staff only)
+
+- **Login:** "Team console" · "Vet partners, review their offers, push them to fans and approve payouts." · staff code + 6-digit authenticator code
+- **Nav:** Review queue · Partners · Live pushes · Payouts · Activity
+- **Review queue:** "Nothing reaches fans until someone on the team approves and pushes it." · buttons "Approve & push…", "Ask for changes", "Reject" · automatic checks: "Sounds like a lottery. Mashabiki is skill-only…" (blocks approval), "Brand quiz needs 3 questions.", too many spots
+- **Approve & push:** "Push to fans in" (regions) · "Who sees it" · "Send a push notification too" · "Approve & push now"
+- **Partners:** "Every business is checked before it gets an invite to the partner portal." · checks: licence/TIN, called the owner, location confirmed → "Send invite"
+- **Payouts:** "Friday's mobile-money batch. Check holds before approving."
+- **Activity:** "Every team decision is recorded."
+- **Partner side:** statuses "Changes asked" and "Not approved" show the team's note; button "Fix and resend".

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mashabiki Admin</title>
+  <meta name="description" content="Mashabiki team console: vet partner businesses, review offers and push them to fans, approve payouts." />
+  <meta name="theme-color" content="#0f1a14" />
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Unbounded:wght@500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="portal.css" />
+</head>
+<body class="portal admin">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="em-clip"><path d="M100 22 C162 80 162 220 100 278 C38 220 38 80 100 22Z"/></clipPath>
+      <symbol id="emblem" viewBox="0 0 200 300">
+        <path d="M100 6 C176 70 176 230 100 294 C24 230 24 70 100 6Z" fill="#006b45" stroke="#fff" stroke-width="6"/>
+        <g clip-path="url(#em-clip)">
+          <rect x="0" y="0" width="100" height="80" fill="#e4232b"/><rect x="100" y="0" width="100" height="80" fill="#1a1a1a"/>
+          <rect x="0" y="80" width="100" height="62" fill="#1a1a1a"/><rect x="100" y="80" width="100" height="62" fill="#e4232b"/>
+          <rect x="0" y="142" width="100" height="62" fill="#19c25a"/><rect x="100" y="142" width="100" height="62" fill="#ffd400"/>
+          <rect x="0" y="204" width="100" height="44" fill="#ffd400"/><rect x="100" y="204" width="100" height="44" fill="#19c25a"/>
+          <rect x="0" y="248" width="200" height="52" fill="#12c6ef"/>
+          <g fill="none" stroke="#006b45" stroke-width="5">
+            <path d="M0 80 H200 M0 142 H200 M0 204 H200 M0 248 H200"/>
+            <polyline points="30,92 40,102 50,92 60,102 70,92 80,102 90,92"/><polyline points="110,92 120,102 130,92 140,102 150,92 160,102 170,92"/>
+            <polyline points="30,192 40,182 50,192 60,182 70,192 80,182 90,192"/><polyline points="110,192 120,182 130,192 140,182 150,192 160,182 170,192"/>
+            <path d="M78 262 L100 288 L122 262 Z M58 256 L72 274 M142 256 L128 274"/>
+          </g>
+          <rect x="94" y="0" width="12" height="300" fill="#fff"/>
+          <g fill="#006b45"><circle cx="100" cy="40" r="3.4"/><circle cx="100" cy="58" r="3.4"/><circle cx="100" cy="226" r="3.4"/><circle cx="100" cy="240" r="3.4"/></g>
+        </g>
+        <g transform="rotate(-8 100 146)">
+          <rect x="64" y="94" width="72" height="104" rx="9" fill="#fff" stroke="#006b45" stroke-width="5"/>
+          <rect x="72" y="102" width="56" height="88" rx="5" fill="none" stroke="#006b45" stroke-width="2" stroke-dasharray="3 3"/>
+          <text x="100" y="168" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="50" fill="#006b45">M</text>
+          <path d="M100 108 l3 6 6 1 -4.5 4 1 6 -5.5-3 -5.5 3 1-6 -4.5-4 6-1z" fill="#ffd400" stroke="#006b45" stroke-width="1.2"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ============ LOGIN (staff only) ============ -->
+  <main class="pp-login" id="pp-login">
+    <form class="pp-login-card" id="login-form" novalidate>
+      <a href="index.html" class="pp-back">← Mashabiki for fans</a>
+      <div class="pp-brand"><svg class="emblem-sm" aria-hidden="true"><use href="#emblem"/></svg><span class="wordmark">MASHABIKI</span><em class="em-admin">Admin</em></div>
+      <span class="io-tag">🛡️ Mashabiki team only</span>
+      <h1>Team console</h1>
+      <p class="pp-sub">Vet partners, review their offers, push them to fans and approve payouts.</p>
+      <label>Staff code<input id="staff-code" autocomplete="off" placeholder="XXXX-0000" maxlength="12" /></label>
+      <label>6-digit code from your authenticator<input id="staff-otp" inputmode="numeric" maxlength="6" placeholder="000000" /></label>
+      <p class="acct-err" id="login-err" role="alert"></p>
+      <button class="btn btn-primary btn-xl" type="submit">Sign in</button>
+      <p class="pp-demo">Demo: <button type="button" class="link-btn" id="fill-demo">TEAM-2027 · 123456</button></p>
+    </form>
+  </main>
+
+  <!-- ============ CONSOLE ============ -->
+  <div class="pp-app" id="pp-app" hidden>
+    <header class="pp-top">
+      <div class="pp-brand"><svg class="emblem-sm" aria-hidden="true"><use href="#emblem"/></svg><span class="wordmark">MASHABIKI</span><em class="em-admin">Admin</em></div>
+      <div class="pp-biz"><span class="pp-biz-av">NM</span><span><b>Neema M.</b><small>Partnerships · reviewer</small></span></div>
+      <button class="btn btn-small btn-ghost pp-logout" id="logout">Log out</button>
+    </header>
+    <nav class="pp-nav" aria-label="Admin">
+      <button data-page="queue" class="on"><span>📥</span>Review queue<i class="nav-count" id="n-queue"></i></button>
+      <button data-page="partners"><span>🏪</span>Partners<i class="nav-count" id="n-partners"></i></button>
+      <button data-page="live"><span>📣</span>Live pushes</button>
+      <button data-page="payouts"><span>💸</span>Payouts</button>
+      <button data-page="activity"><span>🧾</span>Activity</button>
+    </nav>
+    <main class="pp-main" id="pp-main"></main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="admin.js"></script>
+</body>
+</html>

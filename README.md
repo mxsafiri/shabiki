@@ -77,3 +77,7 @@ Drop the repo into Vercel, Netlify or GitHub Pages as a static site.
 ## Partner portal
 
 `portal.html` is an invite-only sketch for vetted partner businesses (demo invite `KILI-2027`, any 9-digit phone). Partners post offers that go to the Mashabiki team for review before they are pushed to fans, check fan voucher codes at the counter, and see sample results and mobile-money payouts. Everything is sample data kept in the browser; a real version needs the backend (invites, review queue, voucher ledger, payouts).
+
+## Team console
+
+`admin.html` is the Mashabiki staff side (demo staff code `TEAM-2027`, any 6-digit code). The team vets invite requests (including ones sent from the fan site's form) before sending an invite code, reviews partner offers with automatic checks (anything that sounds like luck or a lottery is blocked, since Mashabiki is skill-only), approves and pushes offers to chosen regions and audiences, asks for changes or rejects with a note the partner sees, pauses live offers, approves the Friday payout batch with fraud holds, and keeps an activity log. In the demo it shares browser storage with `portal.html` and `index.html`; a real version needs the backend, staff accounts with two-factor sign-in, and role permissions.

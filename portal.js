@@ -21,7 +21,7 @@
 
   const seedOffers = () => ([
     { id: "o2", title: "Nyama choma for two", cat: "Food & drink", level: 6000, spots: 12, challenge: "Football quiz", status: "live", views: 18420, attempts: 2210, unlocks: 1290, redeemed: 412, pushed: "Arusha + Dar es Salaam" },
-    { id: "k2", title: "Free soda with any grill plate on derby day", cat: "Food & drink", level: 1000, spots: 40, challenge: "Your brand quiz", status: "review", views: 0, attempts: 0, unlocks: 0, redeemed: 0 },
+    { id: "k2", title: "Free soda with any grill plate on derby day", cat: "Food & drink", level: 1000, spots: 40, challenge: "Your brand quiz", questions: ["Which day is our derby special?", "What do we grill over?", "Which street are we on?"], status: "review", sent: "Yesterday, 18:40", views: 0, attempts: 0, unlocks: 0, redeemed: 0 },
     { id: "k3", title: "Kids eat free on Sundays", cat: "Food & drink", level: 2000, spots: 20, challenge: "Football quiz", status: "ended", views: 9100, attempts: 1040, unlocks: 610, redeemed: 188 },
   ]);
   const seedCodes = () => ({ "SHB-K9TZ-41": "unused", "SHB-7QWE-18": "unused", "SHB-PL2M-63": "used" });
@@ -46,6 +46,7 @@
   const PAGES = { overview, offers, check, fans, payouts, settings };
   function go(page) {
     if (!PAGES[page]) page = "overview";
+    try { const fresh = JSON.parse(localStorage.getItem(KEY) || "null"); if (fresh) st = fresh; } catch {}
     $$(".pp-nav button").forEach(b => b.classList.toggle("on", b.dataset.page === page));
     history.replaceState(null, "", "#" + page);
     PAGES[page]();
@@ -55,7 +56,7 @@
   $("#pp-main").addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
 
   const head = (title, sub, action = "") => `<div class="pp-head"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${action}</div>`;
-  const STATUS = { live: ["Live", "s-live"], review: ["In review", "s-review"], draft: ["Draft", "s-draft"], ended: ["Ended", "s-ended"] };
+  const STATUS = { live: ["Live", "s-live"], review: ["In review", "s-review"], draft: ["Draft", "s-draft"], ended: ["Ended", "s-ended"], changes: ["Changes asked", "s-changes"], rejected: ["Not approved", "s-rejected"] };
 
   // ---------- Overview ----------
   // Sample: redemptions per day for the live offer, last 14 days (derby on day 9)
@@ -87,7 +88,7 @@
       </div>
       <section class="pp-card">
         <div class="pp-card-head"><h3>Your offers</h3><button class="link-btn" data-go="offers">Manage →</button></div>
-        <ul class="pp-offer-mini">${st.offers.map(o => `<li><span class="pp-status ${STATUS[o.status][1]}">${STATUS[o.status][0]}</span><b>${esc(o.title)}</b><small>${o.status === "live" ? fmt(o.redeemed) + " redeemed" : o.status === "review" ? "Mashabiki team is reviewing" : o.status === "draft" ? "Not sent yet" : fmt(o.redeemed) + " redeemed in total"}</small></li>`).join("")}</ul>
+        <ul class="pp-offer-mini">${st.offers.map(o => `<li><span class="pp-status ${STATUS[o.status][1]}">${STATUS[o.status][0]}</span><b>${esc(o.title)}</b><small>${o.status === "live" ? fmt(o.redeemed) + " redeemed" : o.status === "review" ? "Mashabiki team is reviewing" : o.status === "changes" ? "The team asked for changes" : o.status === "rejected" ? "Not approved" : o.status === "draft" ? "Not sent yet" : fmt(o.redeemed) + " redeemed in total"}</small></li>`).join("")}</ul>
       </section>`;
     drawChart();
     let asTable = false;
@@ -134,8 +135,9 @@
           <h3>${esc(o.title)}</h3>
           <dl><div><dt>Fan level to enter</dt><dd>${fmt(o.level)} FC</dd></div><div><dt>Spots / week</dt><dd>${o.spots}</dd></div><div><dt>Challenge</dt><dd>${esc(o.challenge)}</dd></div></dl>
           ${o.status === "live" ? `<p class="pp-pushed">📣 Pushed to fans in ${esc(o.pushed)}</p><div class="pp-offer-stats"><span><b>${fmt(o.unlocks)}</b>unlocked</span><span><b>${fmt(o.redeemed)}</b>redeemed</span></div><button class="btn btn-small btn-ghost" data-pause="${o.id}">Pause offer</button>` : ""}
-          ${o.status === "review" ? `<div class="pp-review"><span>⏳ The Mashabiki team checks it within 24 hours, then pushes it to fans.</span><button class="link-btn" data-approve="${o.id}">Demo: approve it</button></div>` : ""}
-          ${o.status === "draft" ? `<button class="btn btn-small btn-primary" data-submit="${o.id}">Send for review</button>` : ""}
+          ${o.status === "review" ? `<div class="pp-review"><span>⏳ The Mashabiki team checks it within 24 hours, then pushes it to fans.</span><a class="link-btn" href="admin.html#queue" target="_blank" rel="noopener">Demo: open the team console →</a></div>` : ""}
+          ${o.note && (o.status === "changes" || o.status === "rejected" || o.status === "draft") ? `<p class="pp-admin-note${o.status === "rejected" ? " rej" : ""}"><b>Mashabiki team:</b> ${esc(o.note)}</p>` : ""}
+          ${o.status === "draft" || o.status === "changes" ? `<button class="btn btn-small btn-primary" data-submit="${o.id}">${o.status === "changes" ? "Fix and resend" : "Send for review"}</button>` : ""}
           ${o.status === "ended" ? `<div class="pp-offer-stats"><span><b>${fmt(o.redeemed)}</b>redeemed</span></div><button class="btn btn-small btn-ghost" data-rerun="${o.id}">Run it again</button>` : ""}
         </article>`).join("")}</div>`;
     $("#new-offer").addEventListener("click", offerForm);
@@ -163,7 +165,7 @@
       const title = $("#of-title").value.trim();
       if (!title) { $("#of-title").focus(); return; }
       st.offers.unshift({ id: "k" + Date.now(), title, cat: "Food & drink", level: +$("#of-level").value, spots: +$("#of-spots").value || 20,
-        challenge: $('input[name="of-ch"]:checked').value, status, views: 0, attempts: 0, unlocks: 0, redeemed: 0 });
+        challenge: $('input[name="of-ch"]:checked').value, questions: $$("#brandq input").map(i => i.value.trim()), status, sent: "Today, " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), views: 0, attempts: 0, unlocks: 0, redeemed: 0 });
       save(); offers();
       toast(status === "review" ? "📨 Sent to the Mashabiki team for review" : "Draft saved");
     };
@@ -175,7 +177,7 @@
     const t = e.target.closest("[data-approve],[data-submit],[data-pause],[data-rerun]"); if (!t) return;
     const id = t.dataset.approve || t.dataset.submit || t.dataset.pause || t.dataset.rerun, o = st.offers.find(x => x.id === id);
     if (t.dataset.approve) { o.status = "live"; o.pushed = "Arusha + Dar es Salaam"; o.views = 1240; o.attempts = 150; o.unlocks = 88; toast("✅ Approved. Pushed to fans in Arusha + Dar es Salaam"); }
-    if (t.dataset.submit || t.dataset.rerun) { o.status = "review"; toast("📨 Sent to the Mashabiki team for review"); }
+    if (t.dataset.submit || t.dataset.rerun) { o.status = "review"; o.note = ""; toast("📨 Sent to the Mashabiki team for review"); }
     if (t.dataset.pause) { o.status = "draft"; toast("Offer paused. Fans no longer see it."); }
     save(); offers();
   });

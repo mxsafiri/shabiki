@@ -891,6 +891,12 @@
   $("#biz-form").addEventListener("submit", e => {
     e.preventDefault();
     const name = e.currentTarget.querySelector("input").value.trim();
+    // Demo: hand the request to the team console (admin.html) in this browser
+    try {
+      const f = e.currentTarget, reqs = JSON.parse(localStorage.getItem("mashabiki_requests_v1") || "[]");
+      reqs.push({ id: "w" + Date.now(), name, type: f.querySelector("select").value, phoneEnd: f.querySelector('input[type="tel"]').value.replace(/\D/g, "").slice(-3), at: "Today, " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) });
+      localStorage.setItem("mashabiki_requests_v1", JSON.stringify(reqs));
+    } catch {}
     e.currentTarget.innerHTML = `<p class="biz-thanks">🏪 Asante! We'll review ${esc(name)} and send an invite if it's a fit. (Demo: nothing was sent.)</p>`;
   });
   function renderSpotRace() {
