@@ -1578,7 +1578,8 @@
   let lastRank = 0;
   const NAV_IDS = ["play", "how", "spend", "packs", "collection", "watch", "clubs", "leaderboard", "profile", "partners", "waitlist"];
   function setActive(id) {
-    $$("#nav-links a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
+    // A link can point inside a screen (Partners → its sign-up) and still light up for that screen
+    $$("#nav-links a").forEach(a => a.classList.toggle("on", (a.dataset.nav || a.getAttribute("href").slice(1)) === id));
     $$(".tabbar [data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === id));
     const inMore = !["play", "spend", "packs", "collection"].includes(id) && id;
     $("#tb-more").classList.toggle("on", !!inMore);

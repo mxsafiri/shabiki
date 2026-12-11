@@ -1634,3 +1634,5 @@ body.view-mode .view-bar {
   .nav .pill-me b { display: none; }
 }
 @media (min-width: 1101px) and (max-width: 1200px) { .nav-links a { padding: 8px 5px; } }
+/* Links into the middle of a screen (e.g. Partners → sign-up) land below the sticky nav and the yellow screen bar */
+.view-mode #top section [id] { scroll-margin-top: 120px; }
