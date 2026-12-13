@@ -1,6 +1,6 @@
 // Run: npm test  (needs DATABASE_URL to a throwaway database; uses the dev SMS provider)
 require("../scripts/env");
-process.env.SMS_PROVIDER = "dev"; process.env.OTP_DEV_ECHO = "1";
+process.env.SMS_PROVIDER = "dev"; process.env.WHATSAPP_PROVIDER = "dev"; process.env.OTP_DEV_ECHO = "1"; process.env.OTP_MAX_PER_IP_HOUR = "1000";
 const test = require("node:test");
 const assert = require("node:assert");
 const http = require("node:http");
@@ -37,7 +37,7 @@ test("blocks cross-site POSTs", async () => {
 test("full fan sign-up: code → session → profile → me → logout", async () => {
   const phone = "0719990002";
   const s = await call("/api/auth/start", { method: "POST", body: { phone } });
-  assert.equal(s.status, 200); assert.match(s.json.devCode, /^\d{6}$/); assert.equal(s.json.to, "•••002");
+  assert.equal(s.status, 200); assert.match(s.json.devCode, /^\d{6}$/); assert.equal(s.json.to, "+255 ••• 002"); assert.equal(s.json.channel, "whatsapp");
 
   const wrong = await call("/api/auth/verify", { method: "POST", body: { phone, code: s.json.devCode === "000000" ? "111111" : "000000" } });
   assert.equal(wrong.status, 400);
@@ -57,7 +57,7 @@ test("full fan sign-up: code → session → profile → me → logout", async (
   const avail = await call("/api/handles?h=test_dex"); assert.equal(avail.json.available, false);
 
   const me = await call("/api/me", { cookie: v.cookie });
-  assert.equal(me.json.signedIn, true); assert.equal(me.json.fan.handle, "test_dex"); assert.equal(me.json.phone, "•••002");
+  assert.equal(me.json.signedIn, true); assert.equal(me.json.fan.handle, "test_dex"); assert.equal(me.json.phone, "+255 ••• 002");
 
   const out = await call("/api/auth/logout", { method: "POST", cookie: v.cookie }); assert.equal(out.status, 200);
   const after = await call("/api/me", { cookie: v.cookie }); assert.equal(after.json.signedIn, false);

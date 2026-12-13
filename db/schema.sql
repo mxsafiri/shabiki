@@ -15,6 +15,21 @@ create table if not exists users (
   created_at  timestamptz not null default now()
 );
 
+-- Username + password sign-in (phone is optional until codes by WhatsApp/SMS are live)
+alter table users alter column phone drop not null;
+alter table users add column if not exists password_hash text;
+
+create table if not exists login_attempts (
+  id          bigserial primary key,
+  kind        text not null check (kind in ('login', 'signup')),
+  handle      text not null,
+  ip          text,
+  ok          boolean not null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists login_attempts_handle_idx on login_attempts (handle, created_at desc);
+create index if not exists login_attempts_ip_idx on login_attempts (ip, created_at desc);
+
 create table if not exists fans (
   user_id         uuid primary key references users(id) on delete cascade,
   handle          text unique not null check (handle ~ '^[a-z0-9_.]{3,16}$'),
@@ -38,6 +53,10 @@ create table if not exists otp_codes (
   created_at  timestamptz not null default now()
 );
 create index if not exists otp_codes_phone_idx on otp_codes (phone, created_at desc);
+-- How the code was sent, and from which IP (rate limit per network against SMS-pumping fraud)
+alter table otp_codes add column if not exists channel text not null default 'sms' check (channel in ('whatsapp', 'sms'));
+alter table otp_codes add column if not exists ip text;
+create index if not exists otp_codes_ip_idx on otp_codes (ip, created_at desc);
 
 -- Sessions: the browser holds a random token in an HttpOnly cookie; we store its hash
 create table if not exists sessions (

@@ -1,6 +1,6 @@
 // Packs, binder and Fan Credit. Run: npm test (uses test phones +25571998xxxx)
 require("../scripts/env");
-process.env.SMS_PROVIDER = "dev"; process.env.OTP_DEV_ECHO = "1";
+process.env.SMS_PROVIDER = "dev"; process.env.WHATSAPP_PROVIDER = "dev"; process.env.OTP_DEV_ECHO = "1"; process.env.OTP_MAX_PER_IP_HOUR = "1000";
 const test = require("node:test");
 const assert = require("node:assert");
 const http = require("node:http");
