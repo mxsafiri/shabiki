@@ -3,6 +3,7 @@
 // The stand block repeats every SEG metres and snaps forward, so the stadium never ends.
 import * as THREE from "three";
 import { LANE_W } from "../shared/course.mjs";
+import { createCrowd } from "./crowd.mjs";
 
 const SEG = 24;            // repeat length of stands, boards and floodlights
 const SEGS = 11;           // how many repeats are built (about 260 m)
@@ -76,60 +77,9 @@ export function createStadium(renderer, quality) {
     for (let k = 0; k < SEGS; k++) { const w = wall.clone(); w.position.z = -k * SEG; moving.add(w); const rf = roof.clone(); rf.position.z = -k * SEG; moving.add(rf); }
   }
 
-  // ---------- Crowd (instanced; bounces in a vertex shader) ----------
-  const fanGeo = (() => {
-    const b = new THREE.CapsuleGeometry(0.2, 0.42, 3, 6); b.translate(0, 0.5, 0);
-    const h = new THREE.SphereGeometry(0.15, 8, 6); h.translate(0, 1.05, 0);
-    const arm = new THREE.CapsuleGeometry(0.06, 0.4, 2, 4); arm.translate(0.25, 1.0, 0); arm.rotateZ(0.0);
-    const merged = mergeGeos([b, h, arm]);
-    return merged;
-  })();
-  const fanMat = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: false });
-  fanMat.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = uniforms.uTime; sh.uniforms.uCheer = uniforms.uCheer;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTime; uniform float uCheer;")
-      .replace("#include <begin_vertex>", `#include <begin_vertex>
-        float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 0.63;
-        float speed = 5.0 + 6.0 * uCheer;
-        float hop = max(0.0, sin(uTime * speed + ph)) * (0.12 + 0.28 * uCheer);
-        transformed.y += hop;
-        if (position.y > 0.8 && position.x > 0.15) { transformed.y += (0.35 + 0.25 * sin(uTime * 9.0 + ph)) * uCheer; }`)
-      .replace("#include <color_vertex>", `#include <color_vertex>
-        // Two-tone fans: skin on head and arms, shirt colour on the body; stands are lit by spill, so dimmer
-        float hh = fract(sin((instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 0.63) * 12.9898) * 43758.5453);
-        vec3 skin = mix(vec3(0.16, 0.09, 0.05), vec3(0.42, 0.26, 0.16), hh);
-        if (position.y > 0.9 || position.x > 0.2) vColor.rgb = skin;
-        vColor.rgb *= 0.55 + 0.25 * fract(hh * 7.13);`);
-  };
-  const perRow = Math.floor(SEG / 0.62);
-  const count = 2 * ROWS * perRow * SEGS;
-  const crowd = new THREE.InstancedMesh(fanGeo, fanMat, count);
-  crowd.frustumCulled = false;
-  const m4 = new THREE.Matrix4(), col = new THREE.Color();
-  let i = 0;
-  const crowdSlots = [];      // remember side per instance for recolouring
-  for (let k = 0; k < SEGS; k++) for (const side of [-1, 1]) for (let r = 0; r < ROWS; r++) for (let s = 0; s < perRow; s++) {
-    const empty = ((k * 131 + r * 17 + s * 7) % 11) === 0;
-    const x = side * (X0 + r * STEP_D - 0.1), y = 0.95 + r * STEP_H, z = -k * SEG + SEG / 2 - 0.3 - s * 0.62 + (r % 2) * 0.2;
-    m4.makeRotationY(side < 0 ? -Math.PI / 2 : Math.PI / 2);
-    m4.setPosition(x, empty ? -50 : y, z);
-    const sc = 0.88 + ((s * 37 + r * 11) % 10) / 40;
-    m4.scale(new THREE.Vector3(sc, sc, sc));
-    crowd.setMatrixAt(i, m4); crowd.setColorAt(i, col.set(0xffffff)); crowdSlots.push(side); i++;
-  }
-  moving.add(crowd);
-
-  function setCrowdColors(left, right) {
-    // left/right: arrays of hex colours. Mix in skin tones and a few neutral shirts.
-    const skins = [0x5a3a26, 0x7a4d33, 0x3e2719];
-    for (let n = 0; n < count; n++) {
-      const pal = crowdSlots[n] < 0 ? left : right;
-      const h = (n * 2654435761) >>> 0;
-      const pickC = (h % 9) === 0 ? 0xdfe6ee : (h % 13) === 0 ? skins[h % 3] : pal[h % pal.length];
-      crowd.setColorAt(n, col.set(pickC));
-    }
-    crowd.instanceColor.needsUpdate = true;
-  }
+  // ---------- Crowd (see crowd.mjs) ----------
+  const crowd = createCrowd({ moving, rows: ROWS, seg: SEG, segs: SEGS, x0: X0, stepH: STEP_H, stepD: STEP_D, uniforms });
+  const setCrowdColors = (left, right, nations) => crowd.setColors(left, right, nations);
 
   // ---------- LED boards ----------
   const boardTex = canvasTex(1024, 64, (x, w, h) => {

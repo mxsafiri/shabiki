@@ -84,7 +84,7 @@ function renderWho() {
 
 function menuBackdrop() {
   if (game.running) return;
-  game.prepare({ seed: "menu", kit: kitFor(S.nation, S.me && S.me.fan ? S.me.fan.handle : "") });
+  game.prepare({ seed: "menu", kit: kitFor(S.nation, S.me && S.me.fan ? S.me.fan.handle : ""), crowdNations: [S.nation, S.nation] });
 }
 
 async function boot() {
@@ -119,7 +119,7 @@ function countdown(startPerf, then) {
 function startPlay(o) {
   hud.reset(); hud.show(true); show(null);
   input.enable(true);
-  game.prepare(o);
+  game.prepare({ crowdNations: [S.nation, S.nation], ...o });
 }
 
 async function startSolo() {
@@ -299,7 +299,7 @@ function beginBattle(m, startPerf) {
   hud.setTeams(na, nb, flag(m.a, 26, 17), flag(m.b, 26, 17));
   S.others.clear();
   startPlay({
-    seed: m.seed, live: true, kit: kitFor(S.run.side, S.me.fan.handle), crowd: [na.kit, nb.kit], onEnd: onBattleEnd,
+    seed: m.seed, live: true, kit: kitFor(S.run.side, S.me.fan.handle), crowd: [na.kit, nb.kit], crowdNations: [m.a, m.b], onEnd: onBattleEnd,
     defenderKit: rivalKit(S.run.side === m.a ? m.b : m.a, S.run.side),
     opponents: () => opponentList(),
   });
@@ -406,7 +406,7 @@ $("#p-quit").addEventListener("click", () => { $("#pause").hidden = true; game.s
 function quitToMenu() {
   clearInterval(S.live); clearInterval(S.poll);
   S.mode = null; S.match = null; input.enable(false); hud.show(false);
-  game.prepare({ seed: "menu", kit: kitFor(S.nation, S.me && S.me.fan ? S.me.fan.handle : "") });
+  game.prepare({ seed: "menu", kit: kitFor(S.nation, S.me && S.me.fan ? S.me.fan.handle : ""), crowdNations: [S.nation, S.nation] });
   show("menu");
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden && game.running && S.mode !== "battle") togglePause(true); });

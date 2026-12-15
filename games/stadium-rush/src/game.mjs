@@ -84,7 +84,7 @@ export function createGame(canvas, { quality, audio, hud }) {
     items.reset(); items.setDefenderKit(o.defenderKit || null); ball.reset();
     for (const g of ghosts.values()) scene.remove(g.f.root);
     ghosts.clear();
-    stadium.setCrowdColors(o.crowd ? o.crowd[0] : o.kit.colors, o.crowd ? o.crowd[1] : o.kit.colors);
+    stadium.setCrowdColors(o.crowd ? o.crowd[0] : o.kit.colors, o.crowd ? o.crowd[1] : o.kit.colors, o.crowdNations);
     if (!raf) loop();
   }
 
