@@ -56,6 +56,7 @@ export function createGame(canvas, { quality, audio, hud }) {
   let prev = { d: 0, x: 0, y: 0 }, phase = 0, lastTouch = 0, shake = 0, fovKick = 0;
   let tut = null;                     // tutorial progress
   let raf = 0, slowFrames = 0, fpsAvg = 60;
+  let script = null;                  // frame → actions, for recording the trailer (?promo)
 
   function resize() {
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
@@ -120,6 +121,7 @@ export function createGame(canvas, { quality, audio, hud }) {
   function stepSim() {
     const s = sim.state;
     let acts = null;
+    if (script && script.has(s.frame)) queue.push(...script.get(s.frame));   // promo recording only
     if (queue.length && !(opts.live && paused)) { acts = queue.splice(0, 3); for (const a of acts) inputs.push([s.frame, a]); }
     prev = { d: s.d, x: s.x, y: s.y };
     const evs = sim.step(acts);
@@ -324,6 +326,7 @@ export function createGame(canvas, { quality, audio, hud }) {
 
   return {
     prepare, go, action, setPaused, destroy, resize,
+    setScript: (pairs) => { script = new Map(); for (const [f, a] of pairs) script.set(f, [...(script.get(f) || []), a]); },
     get state() { return sim ? sim.state : null; },
     get running() { return running && !ended; },
     get paused() { return paused; },

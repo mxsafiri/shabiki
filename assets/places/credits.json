@@ -29,6 +29,11 @@
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Urban_Rising%2C_KAMPALA%2C_Uganda.jpg"
  },
+ "bwindi": {
+  "author": "Duncan Wright",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bwindi.JPG"
+ },
  "lagos": {
   "author": "FrankvEck",
   "license": "CC BY-SA 4.0",
@@ -59,6 +64,11 @@
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg"
  },
+ "maasai-mara": {
+  "author": "Daniel Case",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sunset_and_clouds_over_Maasai_Mara_savanna_landscape%2C_Kenya.jpg"
+ },
  "lamu": {
   "author": "Almaddy2022",
   "license": "CC BY-SA 4.0",
@@ -78,5 +88,65 @@
   "author": "Gregor Rom",
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Ile-de-goree.jpg"
+ },
+ "naivasha": {
+  "author": "undeklinable",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Naivasha_lake.jpg"
+ },
+ "obudu": {
+  "author": "Dotun55",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fair_weather_clouds_on_Obudu_mountains.jpg"
+ },
+ "lac-rose": {
+  "author": "Jjm2311",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:RetbaLakeShore.jpg"
+ },
+ "chefchaouen": {
+  "author": "Badr Rachadi",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg"
+ },
+ "merzouga": {
+  "author": "Bjørn Christian Tørrissen",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Merzouga_Dunes_2011.jpg"
+ },
+ "grand-bassam": {
+  "author": "Joker-x",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:800px-Grand-Bassam.jpg"
+ },
+ "luxor": {
+  "author": "René Hourdry",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Temple_de_Louxor_68.jpg"
+ },
+ "aswan": {
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Panoramic_view_of_Aswan%2C_Egypt.jpg"
+ },
+ "accra": {
+  "author": "Rjruiziii",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Independence_Square%2C_Accra%2C_Ghana.JPG"
+ },
+ "cape-coast": {
+  "author": "Rjruiziii",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cape_Coast_Castle%2C_Cape_Coast%2C_Ghana.JPG"
+ },
+ "kakum": {
+  "author": "Chiappinik (Italian Wikipedia)",
+  "license": "CC BY 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Kakum.jpg"
+ },
+ "tai": {
+  "author": "yakovlev.alexey from Moscow, Russia",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ta%C3%AF_National_Park_(24148248710).jpg"
  }
 }
