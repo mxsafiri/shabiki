@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { LANE_W } from "../shared/course.mjs";
 import { createCrowd } from "./crowd.mjs";
+import { createRoof } from "./roof.mjs";
 
 const SEG = 24;            // repeat length of stands, boards and floodlights
 const SEGS = 11;           // how many repeats are built (about 260 m)
@@ -58,7 +59,6 @@ export function createStadium(renderer, quality) {
   // ---------- Stands (one SEG-long module, repeated) ----------
   const concrete = new THREE.MeshStandardMaterial({ color: 0x1d2640, roughness: 0.85 });
   const seatMat = new THREE.MeshStandardMaterial({ color: 0x16203a, roughness: 0.7 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x0b1024, roughness: 0.5, metalness: 0.4 });
   const ROWS = quality.crowdRows, STEP_H = 0.75, STEP_D = 1.05, X0 = 12.5;
   const steps = new THREE.BoxGeometry(STEP_D, STEP_H, SEG);
   for (const side of [-1, 1]) {
@@ -72,10 +72,10 @@ export function createStadium(renderer, quality) {
     const wallH = 2 + ROWS * STEP_H;
     const wall = new THREE.Mesh(new THREE.BoxGeometry(0.6, wallH + 3, SEG), concrete);
     wall.position.set(side * (X0 + ROWS * STEP_D + 0.6), (wallH + 3) / 2, 0);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(ROWS * STEP_D + 3, 0.35, SEG), roofMat);
-    roof.position.set(side * (X0 + (ROWS * STEP_D) / 2), wallH + 3.2, 0); roof.rotation.z = side * -0.09;
-    for (let k = 0; k < SEGS; k++) { const w = wall.clone(); w.position.z = -k * SEG; moving.add(w); const rf = roof.clone(); rf.position.z = -k * SEG; moving.add(rf); }
+    for (let k = 0; k < SEGS; k++) { const w = wall.clone(); w.position.z = -k * SEG; moving.add(w); }
   }
+  // Cantilevered steel roof with LED floodlights in its fascia (see roof.mjs)
+  createRoof({ moving, seg: SEG, segs: SEGS, x0: X0, rows: ROWS, stepD: STEP_D, wallTop: 2 + ROWS * STEP_H + 3, quality });
 
   // ---------- Crowd (see crowd.mjs) ----------
   const crowd = createCrowd({ moving, rows: ROWS, seg: SEG, segs: SEGS, x0: X0, stepH: STEP_H, stepD: STEP_D, uniforms });
@@ -98,22 +98,6 @@ export function createStadium(renderer, quality) {
     b.position.set(side * 7.6, 0.45, -k * SEG); moving.add(b);
   }
 
-  // ---------- Floodlights ----------
-  const glowTex = canvasTex(128, 128, (x) => {
-    const g = x.createRadialGradient(64, 64, 2, 64, 64, 62);
-    g.addColorStop(0, "rgba(255,255,240,1)"); g.addColorStop(0.25, "rgba(255,246,210,0.55)"); g.addColorStop(1, "rgba(255,240,200,0)");
-    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-  });
-  const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a3350, metalness: 0.6, roughness: 0.4 });
-  const panelMat = new THREE.MeshBasicMaterial({ color: 0xfffbe8, toneMapped: false });
-  for (let k = 0; k < SEGS; k += 2) for (const side of [-1, 1]) {
-    const x = side * (X0 + ROWS * STEP_D + 2.5), z = -k * SEG;
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 26, 8), poleMat); pole.position.set(x, 13, z); moving.add(pole);
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.4, 4.2), panelMat); panel.position.set(x - side * 0.4, 26.5, z); panel.rotation.z = side * 0.35; moving.add(panel);
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfff4d6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    glow.scale.set(18, 18, 1); glow.position.set(x - side * 1.2, 26.5, z); moving.add(glow);
-  }
-
   // Light beams (cheap additive cones) and haze for atmosphere
   if (quality.beams) {
     const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0.016, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -129,7 +113,8 @@ export function createStadium(renderer, quality) {
     uniforms: {},
     vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
     fragmentShader: `varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 top = vec3(0.016,0.03,0.09); vec3 hor = vec3(0.09,0.12,0.26);
-      vec3 c = mix(hor, top, smoothstep(-0.05, 0.55, h)); c += vec3(0.25,0.22,0.12) * pow(max(0.0, 1.0 - abs(h - 0.06) * 6.0), 3.0) * 0.35; gl_FragColor = vec4(c, 1.0); }`,
+      vec3 c = mix(hor, top, smoothstep(-0.05, 0.55, h)); vec3 d = normalize(vP); vec2 g = floor(vec2(atan(d.z, d.x), asin(d.y)) * 260.0);
+      float st = fract(sin(dot(g, vec2(12.9898, 78.233))) * 43758.5453); c += vec3(0.75, 0.8, 1.0) * step(0.9975, st) * smoothstep(0.12, 0.5, h) * 0.6; c += vec3(0.25,0.22,0.12) * pow(max(0.0, 1.0 - abs(h - 0.06) * 6.0), 3.0) * 0.35; gl_FragColor = vec4(c, 1.0); }`,
   }));
   group.add(sky);
 
