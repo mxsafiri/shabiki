@@ -2,7 +2,7 @@
 // rolls with true rotation for the distance covered, pops up on jumps, flies on shots.
 import * as THREE from "three";
 
-const R = 0.22;
+const R = 0.12;                              // ball radius in metres: a real size-5 ball is 0.11, a touch larger reads better on phones
 
 function ballTexture() {
   const c = document.createElement("canvas"); c.width = 512; c.height = 256;
@@ -22,7 +22,7 @@ function ballTexture() {
 }
 
 export function createBall() {
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(R, 24, 16), new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.38, metalness: 0.05 }));
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 20), new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.38, metalness: 0.05 }));
   mesh.castShadow = true;
   const state = { lead: 0.9, touchT: 0, y: R, vy: 0, flying: null, hidden: 0, x: 0 };
   const q = new THREE.Quaternion(), axis = new THREE.Vector3(1, 0, 0);

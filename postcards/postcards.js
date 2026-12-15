@@ -12,7 +12,8 @@
   const a = ARTIFACTS.find((x) => x.id === id);
   const ids = BY[id];
   let current = Math.max(0, ids.indexOf(qs.get("place")));
-  const shareUrl = `${location.origin}/p/${id}`;
+  const SITE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : "https://mashabiki.app";   // links people share and scan
+  const shareUrl = `${SITE}/p/${id}`;
   let credits = {};
 
   document.documentElement.style.setProperty("--accent", a.ink || "#006b45");

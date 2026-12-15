@@ -210,10 +210,11 @@
   }
 
   // Real QR code to an artifact's postcard page (/p/<id>): scannable, and tappable on the card
+  const SITE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : "https://mashabiki.app";   // links people share and scan
   const qrCache = {};
   function postcardQR(aid) {
     if (qrCache[aid]) return qrCache[aid];
-    const url = `${location.origin}/p/${aid}`;
+    const url = `${SITE}/p/${aid}`;
     let svg;
     try {
       const q = window.qrcode(0, "L"); q.addData(url); q.make();
@@ -1250,7 +1251,7 @@
       toast(`You left ${esc(clubById(room.id).name)}`); return renderRoom();
     }
     if (e.target.closest("[data-room-invite]")) {
-      const link = location.href.split("#")[0] + "#clubs";
+      const link = SITE + "/#clubs";
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).catch(() => {});
       toast("Invite link copied (demo) 📋");
     }
@@ -1664,7 +1665,7 @@
   // Install to the home screen (pwa.js) and share the site with the phone's own share sheet
   $("#tb-install").addEventListener("click", () => window.MashabikiApp && window.MashabikiApp.install());
   $("#tb-share").addEventListener("click", async () => {
-    const data = { title: "Mashabiki", text: "Prove you're a super fan: rip packs, play Stadium Rush for your nation and unlock real offers.", url: location.origin + "/" };
+    const data = { title: "Mashabiki", text: "Prove you're a super fan: rip packs, play Stadium Rush for your nation and unlock real offers.", url: SITE + "/" };
     try {
       if (navigator.share) await navigator.share(data);
       else { await navigator.clipboard.writeText(data.url); toast("Link copied. Send it to your crew!"); }
