@@ -3,9 +3,12 @@ db/
 scripts/*
 !scripts/build.js
 !scripts/check.js
+!scripts/bundle-game.js
 # The build makes public/ itself
 public/
 tests/
 .env
 .env.*
 COPY.md
+# Mixamo source models: converted into assets/rush/*.glb, never deployed
+assets/rush/source/
