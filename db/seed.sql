@@ -25,3 +25,17 @@ insert into clubs (id, name, kind, city) values
   ('ng', 'Nigeria', 'nation', null), ('sn', 'Senegal', 'nation', null), ('ma', 'Morocco', 'nation', null),
   ('eg', 'Egypt', 'nation', null), ('gh', 'Ghana', 'nation', null), ('ci', 'Ivory Coast', 'nation', null)
 on conflict (id) do nothing;
+
+-- Stadium Rush countries (keep in step with games/stadium-rush/js/sim/nations.js)
+insert into game_nations (code, name, sort) values
+  ('tz', 'Tanzania', 1), ('ke', 'Kenya', 2), ('ug', 'Uganda', 3), ('ng', 'Nigeria', 4), ('gh', 'Ghana', 5),
+  ('za', 'South Africa', 6), ('ma', 'Morocco', 7), ('sn', 'Senegal', 8), ('eg', 'Egypt', 9), ('cm', 'Cameroon', 10)
+on conflict (code) do nothing;
+
+-- Stadium Rush Fan Credit policies (small, skill-based, capped at GAME_FC_DAILY_CAP a day; edit or switch off here)
+insert into game_reward_policies (code, label, kind, threshold, fc) values
+  ('run_5000',  'for a 5,000-point run',     'run_score',     5000, 5),
+  ('run_10000', 'for a 10,000-point run',    'run_score',    10000, 10),
+  ('battle_ft', 'for playing a full National Battle', 'battle_finish', 0, 5),
+  ('battle_win','for winning a National Battle for your nation', 'battle_win', 0, 10)
+on conflict (code) do nothing;

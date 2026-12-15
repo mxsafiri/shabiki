@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#06102a" />
+  <title>Stadium Rush leaderboards · Shabiki</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/games/stadium-rush/game.css" />
+  <link rel="stylesheet" href="/games/stadium-rush/pages.css" />
+</head>
+<body class="page">
+  <header class="page-top">
+    <a class="back" href="/games/stadium-rush/">&larr; Stadium Rush</a>
+    <a class="back" href="/#play">Shabiki</a>
+  </header>
+  <main class="page-body">
+    <span class="kicker">National Superfan League</span>
+    <h1>Leader<b>boards</b></h1>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-scope="nations" role="tab">Nations</button>
+      <button class="tab" data-scope="players" role="tab">Players</button>
+    </div>
+    <div class="filters">
+      <div class="chips" id="periods"><button class="chip on" data-p="day">Today</button><button class="chip" data-p="week">This week</button><button class="chip" data-p="all">All time</button></div>
+      <select id="nation-filter" class="sel" hidden aria-label="Country"><option value="">All countries</option></select>
+    </div>
+    <div class="board panel" id="board"><p class="empty">Loading…</p></div>
+    <p class="fine note" id="note"></p>
+  </main>
+  <script type="module" src="/games/stadium-rush/js/pages.js"></script>
+</body>
+</html>

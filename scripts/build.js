@@ -12,5 +12,6 @@ fs.mkdirSync(out);
 const files = fs.readdirSync(root, { withFileTypes: true }).filter(e => e.isFile() && SITE.test(e.name)).map(e => e.name);
 for (const f of files) fs.copyFileSync(path.join(root, f), path.join(out, f));
 fs.cpSync(path.join(root, "assets"), path.join(out, "assets"), { recursive: true });
+fs.cpSync(path.join(root, "games"), path.join(out, "games"), { recursive: true });   // browser games (Stadium Rush)
 if (!files.includes("index.html")) throw new Error("index.html is missing");
 console.log(`site ok: ${files.length} files + assets/ copied to public/`);

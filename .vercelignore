@@ -9,3 +9,6 @@ tests/
 .env
 .env.*
 COPY.md
+# Stadium Rush match server runs on its own host (see fly.toml)
+realtime/
+fly.toml

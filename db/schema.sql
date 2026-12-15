@@ -244,3 +244,90 @@ create table if not exists audit_log (
   detail    jsonb not null default '{}',
   at        timestamptz not null default now()
 );
+
+-- ---------- Stadium Rush ----------
+-- Game Points (scores, personal bests, leaderboards) are kept apart from Fan Credit. FC from the game is
+-- only ever awarded by the server, from runs it has replayed itself, under the policies below.
+alter table fans add column if not exists game_nation text;   -- the country a fan runs for in Stadium Rush
+
+create table if not exists game_nations (
+  code     text primary key,                  -- tz, ke, ...
+  name     text not null,
+  enabled  boolean not null default true,
+  sort     smallint not null default 0
+);
+
+-- One row per run: practice runs start here (the server picks the seed), battle runs are written by the match server
+create table if not exists game_runs (
+  id             uuid primary key default gen_random_uuid(),
+  user_id        uuid not null references users(id) on delete cascade,
+  kind           text not null check (kind in ('practice', 'battle')),
+  nation         text not null references game_nations(code),
+  seed           bigint not null,
+  rules          smallint not null default 1,
+  status         text not null default 'started' check (status in ('started', 'scored', 'rejected')),
+  score          integer, distance integer, tokens integer, goals integer, best_combo integer, hits integer,
+  inputs         integer,
+  reject_reason  text,
+  match_id       uuid,
+  day            date not null default ((now() at time zone 'Africa/Dar_es_Salaam')::date),
+  started_at     timestamptz not null default now(),
+  finished_at    timestamptz
+);
+create index if not exists game_runs_board_idx on game_runs (day, score desc) where status = 'scored';
+create index if not exists game_runs_user_idx on game_runs (user_id, started_at desc);
+create index if not exists game_runs_nation_idx on game_runs (nation, day) where status = 'scored';
+
+-- National Battles: two nations, equal team sizes, team score = sum of the server's scores
+create table if not exists game_matches (
+  id          uuid primary key default gen_random_uuid(),
+  room        text unique not null,
+  nation_a    text not null references game_nations(code),
+  nation_b    text not null references game_nations(code),
+  team_a      integer not null,
+  team_b      integer not null,
+  team_size   smallint not null,
+  winner      text references game_nations(code),          -- null = draw
+  seed        bigint not null,
+  day         date not null default ((now() at time zone 'Africa/Dar_es_Salaam')::date),
+  ended_at    timestamptz not null default now()
+);
+-- ranked = every player was signed in; only ranked battles count for the national league
+alter table game_matches add column if not exists ranked boolean not null default false;
+create index if not exists game_matches_day_idx on game_matches (day desc);
+create table if not exists game_match_players (
+  id         bigserial primary key,
+  match_id   uuid not null references game_matches(id) on delete cascade,
+  user_id    uuid references users(id) on delete set null,  -- null = guest
+  name       text not null,
+  nation     text not null references game_nations(code),
+  score      integer not null,
+  rank       smallint not null,
+  finished   boolean not null default true                   -- false = left before full time
+);
+create index if not exists game_match_players_user_idx on game_match_players (user_id);
+
+-- Fan Credit rewards for the game: configurable, capped per day, at most once per policy per fan per day
+create table if not exists game_reward_policies (
+  code        text primary key,
+  label       text not null,
+  kind        text not null check (kind in ('run_score', 'battle_finish', 'battle_win')),
+  threshold   integer not null default 0,     -- run_score: minimum validated score
+  fc          integer not null check (fc >= 0),
+  active      boolean not null default true,
+  campaign    text,                           -- e.g. 'afcon-2027'
+  starts_at   timestamptz,
+  ends_at     timestamptz
+);
+create table if not exists game_rewards (
+  id          bigserial primary key,
+  user_id     uuid not null references users(id) on delete cascade,
+  policy      text not null references game_reward_policies(code),
+  day         date not null,
+  fc          integer not null,
+  run_id      uuid references game_runs(id) on delete set null,
+  match_id    uuid references game_matches(id) on delete set null,
+  created_at  timestamptz not null default now(),
+  unique (user_id, policy, day)               -- duplicate prevention
+);
+create index if not exists game_rewards_user_day_idx on game_rewards (user_id, day);
