@@ -13,7 +13,7 @@ const games = require("./_lib/games");
 
 const op = (req) => new URL(req.url, "http://x").searchParams;
 async function ticket(req, res) {
-  const url = process.env.REALTIME_URL || (isProd() ? "" : "ws://localhost:3101");
+  const url = process.env.REALTIME_URL || (process.env.VERCEL || isProd() ? "" : "ws://localhost:3101");   // on Vercel, only when configured
   if (!url) throw httpError(503, "National Battles aren't switched on yet", { code: "realtime_off" });
   let who = null;
   try {
