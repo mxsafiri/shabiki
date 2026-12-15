@@ -149,3 +149,15 @@ npm test
 `npm test` signs up test phones (`+25571998…`, `+25571999…`) and deletes everything they created afterwards, then rewinds each claim counter to just after the highest number a remaining card holds, so tests don't use up real claim numbers. Still, prefer a Neon dev branch for testing.
 
 Locally, `WHATSAPP_PROVIDER=dev` and `SMS_PROVIDER=dev` print the code in the terminal, and `OTP_DEV_ECHO=1` also returns it in the response, so no message is needed. All three are refused in production.
+
+## Stadium Rush (3D game)
+
+A Three.js football runner at `/games/stadium-rush/`, linked from the Play section.
+
+- **Code:** `games/stadium-rush/src/` (bundled by `scripts/bundle-game.js` into `public/games/stadium-rush/game.js` at build time; `npm run dev` bundles on request).
+- **Fair scores:** `src/shared/sim.mjs` is a deterministic 60 Hz simulation. The browser records only the player's inputs; the server replays them (`api/_lib/rush.js`) and stores the official score. A run can't be submitted sooner than 90 seconds after it started.
+- **National battles:** `POST /api/rush/queue` matches two nations (4 v 4, or equal sides after 20 s), every player gets the same course seed and kick-off time, and positions are shared through `POST /api/rush/live` about 4 times a second. Team score = sum of verified scores.
+- **Fan Credit:** policies live in `POLICIES` in `api/_lib/rush.js` (daily limits, one audit row per award in `rush_rewards`). FC goes to `fans.pending_fc` and is collected as before.
+- **Nations:** `src/shared/nations.mjs` (used by the game and the server).
+- **Database:** the `rush_*` tables in `db/schema.sql` — run `npm run db:migrate` once on each database.
+- **Tests:** `tests/rush.test.js`.

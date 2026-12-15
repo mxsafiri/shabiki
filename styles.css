@@ -1645,3 +1645,15 @@ body.view-mode .view-bar {
 #auth-form { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .pw-in .pw-eye { align-self: stretch; font: 800 13px/1 var(--font-body); padding: 0 14px; border: 0; border-left: 1.5px solid var(--ink); background: var(--cream); color: var(--ink); cursor: pointer; text-transform: uppercase; letter-spacing: .04em; }
 .pw-in .pw-eye:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+
+/* ---------- Stadium Rush feature card (Play section) ---------- */
+.rush-feature { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 22px; padding: 22px 24px; border-radius: var(--radius); color: #fff; text-decoration: none;
+  background: radial-gradient(90% 140% at 100% 0%, rgba(255,212,0,.28), transparent 55%), repeating-linear-gradient(90deg, #13204a 0 34px, #0f1b40 34px 68px); box-shadow: var(--shadow-soft); transition: transform .15s; }
+.rush-feature:hover { transform: translateY(-2px); }
+.rush-copy { display: grid; gap: 6px; }
+.rush-tag { justify-self: start; font: 800 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: #0b1530; background: var(--yellow); padding: 4px 8px; border-radius: 6px; }
+.rush-title { font: 900 clamp(28px, 5vw, 42px)/1 var(--font-display); text-transform: uppercase; }
+.rush-title i { color: var(--yellow); }
+.rush-sub { font: 500 14px/1.4 var(--font-body); color: #dfe7ff; max-width: 460px; }
+.rush-cta { flex: none; background: var(--yellow); color: #0b1530; font: 900 15px var(--font-body); padding: 14px 18px; border-radius: 14px; }
+@media (max-width: 560px) { .rush-feature { flex-direction: column; align-items: stretch; } .rush-cta { text-align: center; } }

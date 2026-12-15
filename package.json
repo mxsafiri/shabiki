@@ -18,5 +18,9 @@
     "@vercel/functions": "^4.0.0",
     "libphonenumber-js": "^1.13.18",
     "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
   }
 }

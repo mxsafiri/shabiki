@@ -244,3 +244,88 @@ create table if not exists audit_log (
   detail    jsonb not null default '{}',
   at        timestamptz not null default now()
 );
+
+-- ---------- Stadium Rush (3D football runner, national team battles) ----------
+-- Scores are never taken from the browser: the server replays each run's input log with the same
+-- simulation the game uses (games/stadium-rush/src/shared/sim.mjs) and stores the result.
+create table if not exists rush_profiles (
+  user_id     uuid primary key references users(id) on delete cascade,
+  nation      text not null,
+  best_score  integer not null default 0,
+  runs        integer not null default 0,
+  updated_at  timestamptz not null default now()
+);
+create table if not exists rush_matches (
+  id          uuid primary key default gen_random_uuid(),
+  nation_a    text not null,
+  nation_b    text not null,
+  size        smallint not null,                 -- players per side
+  seed        text not null,
+  starts_at   timestamptz not null,
+  ends_at     timestamptz not null,
+  status      text not null default 'live' check (status in ('live', 'finished')),
+  score_a     integer,
+  score_b     integer,
+  winner      text,                              -- nation code, or 'draw'
+  campaign    text,
+  created_at  timestamptz not null default now()
+);
+create index if not exists rush_matches_live on rush_matches (status, ends_at);
+create table if not exists rush_runs (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references users(id) on delete cascade,
+  nation        text not null,
+  seed          text not null,
+  match_id      uuid references rush_matches(id) on delete set null,
+  status        text not null default 'started' check (status in ('started', 'finished', 'rejected')),
+  started_at    timestamptz not null default now(),
+  finished_at   timestamptz,
+  score         integer,
+  distance      integer,
+  tokens        integer,
+  goals         integer,
+  hits          integer,
+  best_combo    integer,
+  inputs        integer,
+  reject_reason text,
+  campaign      text
+);
+create index if not exists rush_runs_done on rush_runs (finished_at) where status = 'finished';
+create index if not exists rush_runs_user on rush_runs (user_id, started_at desc);
+create table if not exists rush_match_players (
+  match_id    uuid not null references rush_matches(id) on delete cascade,
+  user_id     uuid not null references users(id) on delete cascade,
+  nation      text not null,
+  handle      text not null,
+  run_id      uuid references rush_runs(id) on delete set null,
+  score       integer,                           -- official, from the replay
+  live_d      real not null default 0,           -- live position reported by the game (display only)
+  live_x      real not null default 0,
+  live_y      real not null default 0,
+  live_mode   text not null default 'run',
+  live_score  integer not null default 0,
+  seen_at     timestamptz not null default now(),
+  primary key (match_id, user_id)
+);
+create table if not exists rush_queue (
+  user_id    uuid primary key references users(id) on delete cascade,
+  nation     text not null,
+  handle     text not null,
+  joined_at  timestamptz not null default now(),
+  seen_at    timestamptz not null default now(),
+  match_id   uuid references rush_matches(id) on delete set null
+);
+-- Fan Credit from Stadium Rush: one row per award, so every FC can be traced to a run and a rule
+create table if not exists rush_rewards (
+  id         bigserial primary key,
+  user_id    uuid not null references users(id) on delete cascade,
+  run_id     uuid references rush_runs(id) on delete set null,
+  match_id   uuid references rush_matches(id) on delete set null,
+  policy     text not null,
+  day        date not null,
+  n          smallint not null,                  -- 1..daily limit
+  fc         integer not null check (fc > 0),
+  created_at timestamptz not null default now(),
+  unique (user_id, policy, day, n),
+  unique (run_id, policy)
+);

@@ -5,7 +5,7 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.join(__dirname, "..");
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".webp": "image/webp" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".webp": "image/webp" };
 const port = Number(process.env.PORT || 3000);
 
 http.createServer(async (req, res) => {
@@ -13,9 +13,18 @@ http.createServer(async (req, res) => {
   if (url.pathname.startsWith("/api/")) {
     const rel = url.pathname.slice(1).replace(/\/$/, "");
     if (rel.split("/").some(s => s.startsWith("_") || s.startsWith("."))) { res.statusCode = 404; return res.end(); }
-    const file = [path.join(root, rel + ".js"), path.join(root, rel, "index.js")].find(f => fs.existsSync(f));
+    let file = [path.join(root, rel + ".js"), path.join(root, rel, "index.js")].find(f => fs.existsSync(f));
+    if (!file) {                                       // dynamic segment, like api/rush/[action].js
+      const dir = path.join(root, path.dirname(rel));
+      const dyn = fs.existsSync(dir) && fs.readdirSync(dir).find(f => /^\[[a-z]+\]\.js$/.test(f));
+      if (dyn) file = path.join(dir, dyn);
+    }
     if (!file) { res.statusCode = 404; return res.end(JSON.stringify({ error: "Not found" })); }
     return require(file)(req, res);
+  }
+  if (url.pathname === "/games/stadium-rush/game.js") {   // bundle the game on request
+    try { const js = await require("./bundle-game").bundle({ minify: false }); res.setHeader("Content-Type", "text/javascript"); return res.end(js); }
+    catch (e) { res.statusCode = 500; return res.end(String(e.message)); }
   }
   let file = path.join(root, decodeURIComponent(url.pathname));
   if (!file.startsWith(root) || /[\\/](\.|node_modules|db|scripts|api)/.test(path.relative(root, file) ? "/" + path.relative(root, file) : "")) { res.statusCode = 404; return res.end(); }

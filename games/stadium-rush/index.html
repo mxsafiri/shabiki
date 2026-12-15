@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Stadium Rush · Mashabiki</title>
+  <meta name="description" content="Stadium Rush: a 3D football runner where fans race for their nation. Run the pitch, beat the fans, represent your nation." />
+  <meta name="claude:search" content="Stadium Rush, a 3D football endless-runner game inside the Mashabiki fan site: dribble through a floodlit stadium, dodge defenders and tackles, score past keepers, and race four-a-side national team battles against fans of another country." />
+  <meta name="theme-color" content="#0b1530" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600..900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <symbol id="emblem" viewBox="0 0 200 300">
+        <path d="M100 6 C176 70 176 230 100 294 C24 230 24 70 100 6Z" fill="#006b45" stroke="#fff" stroke-width="6"/>
+        <g clip-path="url(#em-clip)">
+          <rect x="0" y="0" width="100" height="80" fill="#e4232b"/><rect x="100" y="0" width="100" height="80" fill="#1a1a1a"/>
+          <rect x="0" y="80" width="100" height="62" fill="#1a1a1a"/><rect x="100" y="80" width="100" height="62" fill="#e4232b"/>
+          <rect x="0" y="142" width="100" height="62" fill="#19c25a"/><rect x="100" y="142" width="100" height="62" fill="#ffd400"/>
+          <rect x="0" y="204" width="100" height="44" fill="#ffd400"/><rect x="100" y="204" width="100" height="44" fill="#19c25a"/>
+          <rect x="0" y="248" width="200" height="52" fill="#12c6ef"/>
+          <g fill="none" stroke="#006b45" stroke-width="5">
+            <path d="M0 80 H200 M0 142 H200 M0 204 H200 M0 248 H200"/>
+            <polyline points="30,92 40,102 50,92 60,102 70,92 80,102 90,92"/><polyline points="110,92 120,102 130,92 140,102 150,92 160,102 170,92"/>
+            <polyline points="30,192 40,182 50,192 60,182 70,192 80,182 90,192"/><polyline points="110,192 120,182 130,192 140,182 150,192 160,182 170,192"/>
+            <path d="M78 262 L100 288 L122 262 Z M58 256 L72 274 M142 256 L128 274"/>
+          </g>
+          <rect x="94" y="0" width="12" height="300" fill="#fff"/>
+          <g fill="#006b45"><circle cx="100" cy="40" r="3.4"/><circle cx="100" cy="58" r="3.4"/><circle cx="100" cy="226" r="3.4"/><circle cx="100" cy="240" r="3.4"/></g>
+        </g>
+        <g transform="rotate(-8 100 146)">
+          <rect x="64" y="94" width="72" height="104" rx="9" fill="#fff" stroke="#006b45" stroke-width="5"/>
+          <rect x="72" y="102" width="56" height="88" rx="5" fill="none" stroke="#006b45" stroke-width="2" stroke-dasharray="3 3"/>
+          <text x="100" y="168" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="50" fill="#006b45">M</text>
+          <path d="M100 108 l3 6 6 1 -4.5 4 1 6 -5.5-3 -5.5 3 1-6 -4.5-4 6-1z" fill="#ffd400" stroke="#006b45" stroke-width="1.2"/>
+        </g>
+      </symbol>
+  </defs></svg>
+
+  <canvas id="stage" aria-label="Stadium Rush game"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hud" hidden>
+    <header class="hud-top">
+      <a class="hud-mark" href="/" aria-label="Mashabiki home"><svg><use href="#emblem"/></svg></a>
+      <div class="hud-teams" id="hud-teams" hidden>
+        <div class="team team-a"><span class="flag" id="hud-flag-a"></span><b id="hud-name-a">TAN</b><output id="hud-score-a">0</output></div>
+        <div class="hud-clock"><output id="hud-time">1:30</output></div>
+        <div class="team team-b"><output id="hud-score-b">0</output><b id="hud-name-b">KEN</b><span class="flag" id="hud-flag-b"></span></div>
+      </div>
+      <div class="hud-clock solo" id="hud-clock-solo"><output id="hud-time-solo">1:30</output></div>
+      <button class="hud-btn" id="btn-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    </header>
+
+    <div class="hud-score">
+      <output id="hud-score">0</output>
+      <div class="hud-combo" id="hud-combo"><b id="hud-mult">x1</b><span id="hud-combo-n">0 combo</span></div>
+      <div class="hud-chips">
+        <span class="chip tok"><i></i><output id="hud-tokens">0</output></span>
+        <span class="chip pu" id="pu-double" hidden>x2</span>
+        <span class="chip pu boost" id="pu-boost" hidden>⚡</span>
+        <span class="chip pu shield" id="pu-shield" hidden>🛡</span>
+      </div>
+    </div>
+
+    <div class="hud-track" id="hud-track" aria-hidden="true"><div class="lane-line"></div></div>
+
+    <div class="hud-floats" id="hud-floats"></div>
+    <div class="hud-center" id="hud-center"></div>
+    <div class="hud-prompt" id="hud-prompt" hidden></div>
+    <div class="hud-zone" id="hud-zone" hidden>GOAL CHANCE · <span class="kb">E</span><span class="touch-only">tap SHOOT</span> when the keeper leaves your lane</div>
+
+    <button class="skill-btn" id="btn-skill" aria-label="Skill move / shoot"><span>SKILL</span></button>
+  </div>
+
+  <!-- ============ MENU ============ -->
+  <main id="menu" class="screen">
+    <div class="menu-wrap">
+      <a class="back-link" href="/#play">← Mashabiki</a>
+      <div class="title-block">
+        <p class="eyebrow">Mashabiki Superfan Games</p>
+        <h1 class="logo-type">STADIUM<br/><span>RUSH</span></h1>
+        <p class="tagline">Run the pitch. Beat the fans. Represent your nation.</p>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Your nation</h2>
+          <span class="who" id="who">…</span>
+        </div>
+        <div class="nation-grid" id="nation-grid" role="radiogroup" aria-label="Choose your nation"></div>
+      </section>
+
+      <div class="menu-actions">
+        <button class="btn btn-primary btn-xl" id="btn-battle">
+          <span class="btn-k">4 v 4 · 90 seconds</span>National battle
+        </button>
+        <button class="btn btn-ghost" id="btn-solo">Solo run</button>
+        <button class="btn btn-ghost" id="btn-tutorial">How to play</button>
+        <button class="btn btn-ghost" id="btn-boards">Leaderboards</button>
+      </div>
+      <p class="fine" id="menu-fine"></p>
+      <ul class="controls-hint">
+        <li><span class="kb">A</span><span class="kb">D</span> or swipe ← → move</li>
+        <li><span class="kb">Space</span> or swipe ↑ jump</li>
+        <li><span class="kb">↓</span> / <span class="kb">Shift</span> or swipe ↓ slide</li>
+        <li><span class="kb">E</span> or SKILL: skill move · shoot</li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- ============ MATCHMAKING ============ -->
+  <section id="queue" class="screen" hidden>
+    <div class="queue-wrap">
+      <p class="eyebrow" id="q-status">Finding an opposing nation…</p>
+      <div class="versus">
+        <div class="side" id="q-side-a"></div>
+        <div class="vs">VS</div>
+        <div class="side" id="q-side-b"></div>
+      </div>
+      <p class="q-count" id="q-count"></p>
+      <p class="fine" id="q-note">Only real fans are shown. A battle starts with 4 v 4, or with equal sides after 20 seconds.</p>
+      <div class="menu-actions row">
+        <button class="btn btn-ghost" id="q-cancel">Leave queue</button>
+        <button class="btn btn-primary" id="q-solo" hidden>Solo run instead</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAUSE ============ -->
+  <section id="pause" class="screen dim" hidden>
+    <div class="dialog">
+      <h2 id="pause-title">Paused</h2>
+      <p class="fine" id="pause-note"></p>
+      <button class="btn btn-primary" id="p-resume">Resume</button>
+      <button class="btn btn-ghost" id="p-restart">Restart</button>
+      <button class="btn btn-ghost" id="p-sound">Sound: on</button>
+      <button class="btn btn-ghost" id="p-quit">Quit to menu</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="screen dim" hidden>
+    <div class="results-wrap">
+      <div class="r-banner" id="r-banner"></div>
+      <div class="r-grid">
+        <div class="r-card r-me">
+          <p class="eyebrow">Your run</p>
+          <output class="r-score" id="r-score">0</output>
+          <dl class="r-stats" id="r-stats"></dl>
+          <p class="r-pb" id="r-pb"></p>
+        </div>
+        <div class="r-card r-rewards" id="r-rewards"></div>
+      </div>
+      <div class="r-card r-table" id="r-table" hidden></div>
+      <div class="menu-actions row">
+        <button class="btn btn-primary" id="r-again">Play again</button>
+        <button class="btn btn-ghost" id="r-boards">Leaderboards</button>
+        <a class="btn btn-ghost" href="/#play">Back to Mashabiki</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LEADERBOARDS + NATION ============ -->
+  <section id="boards" class="screen" hidden>
+    <div class="menu-wrap wide">
+      <button class="back-link" id="b-back">← Menu</button>
+      <h2 class="section-title">Superfan League</h2>
+      <div class="tabs" role="tablist" id="b-kind">
+        <button class="tab on" data-kind="nations">Nations</button>
+        <button class="tab" data-kind="players">Players</button>
+      </div>
+      <div class="tabs small" role="tablist" id="b-period">
+        <button class="tab on" data-period="day">Today</button>
+        <button class="tab" data-period="week">This week</button>
+        <button class="tab" data-period="all">All time</button>
+      </div>
+      <ol class="board" id="board"></ol>
+      <p class="fine" id="b-note"></p>
+    </div>
+  </section>
+
+  <section id="nation" class="screen" hidden>
+    <div class="menu-wrap wide">
+      <button class="back-link" id="n-back">← Leaderboards</button>
+      <div class="n-hero" id="n-hero"></div>
+      <div class="n-grid">
+        <div class="panel"><h3>Top supporters this week</h3><ol class="board compact" id="n-fans"></ol></div>
+        <div class="panel"><h3>Recent battles</h3><ul class="battles" id="n-battles"></ul></div>
+      </div>
+      <div class="panel"><h3>Upcoming challenges</h3><ul class="challenges" id="n-challenges"></ul></div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="boot" id="boot"><div class="boot-ball"></div><p>Loading the stadium…</p></div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
