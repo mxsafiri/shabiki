@@ -18,6 +18,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Unbounded:wght@500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Phones (and the installed app) get the game-first layout. Set before first paint, so nothing flashes.
+    (function () { var m = function (q) { return window.matchMedia(q).matches; };
+      if (m("(max-width: 820px)") || m("(pointer: coarse) and (max-height: 500px)") || (m("(display-mode: standalone)") && m("(max-width: 1100px)"))) document.documentElement.classList.add("game-mode"); })();
+  </script>
 </head>
 <body data-install-banner="on">
   <!-- Mashabiki emblem: original mark. Maasai-shield shape, beadwork bands in the
@@ -93,6 +98,23 @@
           <button class="hero-pause" id="hero-pause" type="button" aria-pressed="false">❚❚ Pause</button>
         </div>
       </div>
+      <!-- Phone title screen: the intro plays clean, then blurs and steps back as the buttons rise in -->
+      <div class="title-ui" id="title-ui">
+        <div class="title-mark">
+          <svg class="title-emblem" aria-hidden="true"><use href="#emblem"/></svg>
+          <b class="title-word">MASHABIKI</b>
+          <span class="title-tag">Prove you're the realest fan</span>
+        </div>
+        <div class="title-btns">
+          <a href="#play" class="tbtn tbtn-play"><span>▶</span> Play</a>
+          <a href="#packs" class="tbtn tbtn-rip">Rip a pack <i id="title-free" hidden>FREE</i></a>
+          <div class="title-row">
+            <a href="#road" class="tbtn tbtn-small">Road to 2027</a>
+            <a href="#squad" class="tbtn tbtn-small">Squad</a>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="title-skip" id="title-skip">Skip ›</button>
     </section>
 
     <!-- ============ TICKER ============ -->
@@ -435,6 +457,14 @@
     <a href="#packs" data-tab="packs" class="tb-rip"><span class="tb-rip-btn"><b>RIP</b><small id="tb-rip-sub">pack</small></span><i class="tb-badge tb-free" id="tb-free" hidden>FREE</i></a>
     <a href="#collection" data-tab="collection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="M6 9h5M6 12h5"/></svg><span>Binder</span><i class="tb-badge" id="tb-binder" hidden></i></a>
     <button type="button" id="tb-more" aria-expanded="false" aria-controls="tb-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg><span>More</span></button>
+  </nav>
+  <!-- ============ PHONE GAME BAR (game-mode) ============ -->
+  <nav class="tabbar gamebar" aria-label="Game">
+    <a href="#play" data-tab="g-play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg><span>Play</span></a>
+    <a href="#road" data-tab="g-road"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Road</span><i class="tb-badge" id="gb-binder" hidden></i></a>
+    <a href="#packs" data-tab="g-packs" class="tb-rip"><span class="tb-rip-btn"><b>RIP</b><small>pack</small></span><i class="tb-badge tb-free" id="gb-free" hidden>FREE</i></a>
+    <a href="#squad" data-tab="g-squad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.2c.6-.2 1.3-.2 2-.2 2.8 0 4 2 4 5"/></svg><span>Squad</span></a>
+    <a href="#me" data-tab="g-me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span>Me</span></a>
   </nav>
   <div class="tb-sheet" id="tb-sheet" aria-hidden="true">
     <div class="tb-sheet-backdrop" data-sheet-close></div>

@@ -1677,3 +1677,87 @@ button.tb-tile { font: inherit; cursor: pointer; }
 .is-app .nav { padding-top: calc(12px + env(safe-area-inset-top)); top: 0; }
 .is-app { overscroll-behavior-y: none; }
 .is-app body { overscroll-behavior-y: none; }
+
+/* =========================================================
+   Phone game mode (html.game-mode, set in <head> for phones and the installed app)
+   Home is a title screen; five tabs open screens; desktop is untouched.
+   ========================================================= */
+.title-ui, .title-skip, .gamebar { display: none; }
+html.game-mode .tabbar:not(.gamebar), html.game-mode .footer, html.game-mode .rush-video { display: none; }
+html.game-mode .gamebar { display: grid; }
+html.game-mode body:not(.view-mode) #top > :not(.hero) { display: none; }
+html.game-mode body.view-mode #top { display: flex; flex-direction: column; }
+html.game-mode body.view-mode .view-bar { order: -1; }
+
+/* Title screen: the video fills the phone, portrait */
+html.game-mode .hero.hero-video {
+  position: fixed; inset: 0; z-index: 40; display: block; height: auto; min-height: 0; padding: 0; overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 28%, #0e4a30 0%, #06180f 62%, #030a06 100%);
+}
+html.game-mode body.view-mode .hero.hero-video { display: none; }
+html.game-mode .hero-overlay { display: none; }
+html.game-mode .hero-reel {
+  position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; transform-origin: 50% 38%;
+  transition: transform 1.1s cubic-bezier(.2,.8,.2,1), filter 1.1s ease, border-radius 1.1s ease;
+}
+/* ...then it blurs and steps back, so it never fights the buttons */
+html.game-mode .hero.settled .hero-reel {
+  transform: scale(.84) translateY(-7%); border-radius: 34px;
+  filter: blur(10px) brightness(.48) saturate(1.3);
+}
+html.game-mode body:not(.view-mode) .nav { position: fixed; left: 0; right: 0; top: 0; background: linear-gradient(rgba(3,10,6,.7), rgba(3,10,6,0)); transition: opacity .5s; }
+html.game-mode body:not(.view-mode) .nav::after, html.game-mode body:not(.view-mode) .nav .logo { display: none; }
+html.game-mode body:not(.view-mode) .nav { justify-content: flex-end; }
+/* During the intro only the video and Skip show */
+html.game-mode body:not(.view-mode):has(.hero.intro:not(.settled)) .nav,
+html.game-mode body:not(.view-mode):has(.hero.intro:not(.settled)) .gamebar { opacity: 0; pointer-events: none; }
+html.game-mode .gamebar { transition: opacity .5s .3s; }
+
+html.game-mode .title-ui {
+  display: flex; flex-direction: column; justify-content: space-between; position: absolute; inset: 0; z-index: 2;
+  padding: calc(84px + env(safe-area-inset-top)) 20px calc(104px + env(safe-area-inset-bottom)); pointer-events: none;
+}
+.title-mark { display: grid; justify-items: center; gap: 8px; text-align: center; color: #fff; }
+.title-emblem { width: 66px; height: 99px; filter: drop-shadow(0 8px 16px rgba(0,0,0,.55)); }
+.title-word { font: 900 clamp(32px, 10.5vw, 46px)/1 var(--font-display); letter-spacing: .02em; text-shadow: 0 4px 0 rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.5); }
+.title-tag { font: 700 11px/1.2 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--yellow); }
+.title-btns { display: grid; gap: 14px; pointer-events: auto; width: min(100%, 420px); margin: 0 auto; }
+.title-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tbtn {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; border-radius: 18px;
+  border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); color: var(--ink); background: #fff;
+  font: 900 19px/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; transition: transform .1s, box-shadow .1s;
+}
+.tbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+.tbtn-play { height: 74px; font-size: 27px; background: radial-gradient(circle at 30% 25%, #fff36b, var(--yellow) 55%, #e8c000); box-shadow: 0 0 0 3px rgba(255,212,0,.35), 0 7px 0 var(--ink); }
+.tbtn-play span { font-size: 22px; }
+.tbtn-rip i {
+  position: absolute; top: -11px; right: 14px; padding: 5px 8px; border-radius: 8px; border: 2px solid var(--ink); transform: rotate(6deg);
+  background: #19c25a; color: #fff; font: 800 11px/1 var(--font-display); font-style: normal; letter-spacing: .06em;
+}
+.tbtn-small {
+  height: 48px; font-size: 12.5px; color: #fff; background: rgba(15,26,20,.62); border-color: rgba(255,255,255,.85);
+  box-shadow: 0 4px 0 rgba(0,0,0,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.tbtn-small:active { box-shadow: 0 1px 0 rgba(0,0,0,.55); }
+/* Buttons rise in once the intro settles */
+.hero.intro .title-mark, .hero.intro .title-btns > * { opacity: 0; transform: translateY(30px); }
+.hero.settled .title-mark, .hero.settled .title-btns > * {
+  opacity: 1; transform: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2,1.4,.4,1);
+}
+.hero.settled .title-mark { transition-delay: .25s; }
+.hero.settled .title-btns > :nth-child(1) { transition-delay: .5s; }
+.hero.settled .title-btns > :nth-child(2) { transition-delay: .62s; }
+.hero.settled .title-btns > :nth-child(3) { transition-delay: .74s; }
+.hero.settled .tbtn-play { animation: playPulse 2.6s ease-in-out 1.6s infinite; }
+@keyframes playPulse { 0%, 100% { scale: 1; } 50% { scale: 1.03; } }
+html.game-mode .title-skip {
+  display: block; position: absolute; z-index: 3; right: 16px; top: calc(16px + env(safe-area-inset-top));
+  padding: 9px 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,.8); background: rgba(0,0,0,.35); color: #fff;
+  font: 800 12px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; transition: opacity .3s;
+}
+html.game-mode .hero.settled .title-skip { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.game-mode .hero-reel, .hero.settled .title-mark, .hero.settled .title-btns > * { transition: none; }
+  .hero.settled .tbtn-play { animation: none; }
+}

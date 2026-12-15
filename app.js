@@ -440,8 +440,38 @@
     players: { src: "assets/video/mashabiki-players", label: "Mashabiki intro: players, their numbers and the cards fans collect" },
     nations: { src: "assets/video/shabiki-hero", label: "Mashabiki intro: the Pamoja Series artifacts, claim order and partner perks" },
   };
+  const GAME = () => document.documentElement.classList.contains("game-mode");
+  // Phone title screen: the portrait intro plays clean, then blurs and steps back while the buttons rise in.
+  // Tap anywhere (or Skip) to jump ahead; after the first time in a visit it starts settled.
+  function titleScreen() {
+    const hero = $(".hero-video"), v = $("#hero-reel");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let seen = false; try { seen = sessionStorage.getItem("mashabiki_intro") === "1"; } catch (e) { /* private mode */ }
+    hero.classList.add("intro");
+    const settle = () => {
+      if (hero.classList.contains("settled")) return;
+      hero.classList.add("settled");
+      try { sessionStorage.setItem("mashabiki_intro", "1"); } catch (e) { /* private mode */ }
+    };
+    v.poster = "assets/promo/intro-portrait.jpg";
+    v.src = "assets/promo/intro-portrait.mp4";
+    v.setAttribute("aria-label", "Stadium Rush intro: run the pitch, beat the fans, represent your nation");
+    v.addEventListener("error", () => {           // no portrait intro: fall back to the player reel, settled
+      if (v.dataset.fallback) return; v.dataset.fallback = "1";
+      v.poster = "assets/video/mashabiki-players-poster.jpg"; v.src = "assets/video/mashabiki-players-720.mp4"; settle();
+      if (!reduce) v.play().catch(() => {});
+    });
+    v.addEventListener("timeupdate", () => { if (v.currentTime > 7.6) settle(); });
+    hero.addEventListener("click", e => { if (!e.target.closest("a")) settle(); });
+    $("#title-skip").addEventListener("click", settle);
+    setTimeout(settle, 9500);                     // never leave the buttons hidden for long
+    if (seen || reduce) settle();
+    if (reduce) { v.dataset.still = "1"; v.pause(); return; }
+    v.play().catch(settle);                       // autoplay refused: show the buttons over the poster
+  }
   function renderHero() {
     const v = $("#hero-reel"); if (!v) return;
+    if (GAME()) return titleScreen();
     const btn = $("#hero-pause");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = window.matchMedia("(max-width: 900px)").matches;
@@ -1634,10 +1664,20 @@
   // ---------- Nav: active section + mobile tab bar ----------
   let lastRank = 0;
   const NAV_IDS = ["play", "how", "spend", "packs", "collection", "watch", "clubs", "leaderboard", "profile", "partners", "waitlist"];
+  // Phones: five tabs, each a screen that can hold more than one section (shown in this order)
+  const GROUPS = {
+    play: { t: "Play", ids: ["play"] },
+    packs: { t: "Packs & offers", ids: ["packs", "spend"] },
+    road: { t: "Road to 2027", ids: ["collection", "watch"] },
+    squad: { t: "Squad", ids: ["clubs", "leaderboard"] },
+    me: { t: "Me", ids: ["profile", "partners"] },
+  };
+  const groupOf = id => id && Object.keys(GROUPS).find(k => k === id || GROUPS[k].ids.includes(id));
   function setActive(id) {
+    $$(".gamebar [data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === "g-" + groupOf(id)));
     // A link can point inside a screen (Partners → its sign-up) and still light up for that screen
     $$("#nav-links a").forEach(a => a.classList.toggle("on", (a.dataset.nav || a.getAttribute("href").slice(1)) === id));
-    $$(".tabbar [data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === id));
+    $$(".tabbar:not(.gamebar) [data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === id));
     const inMore = !["play", "spend", "packs", "collection"].includes(id) && id;
     $("#tb-more").classList.toggle("on", !!inMore);
   }
@@ -1651,6 +1691,8 @@
     const ob = $("#tb-offers"); ob.hidden = !unlockable; ob.textContent = unlockable;
     const bb = $("#tb-binder"); bb.hidden = !state.cards.length; bb.textContent = state.cards.length;
     $("#tb-free").hidden = !freeAvailable();
+    $("#gb-free").hidden = $("#title-free").hidden = !freeAvailable();
+    const gb = $("#gb-binder"); gb.hidden = !state.cards.length; gb.textContent = state.cards.length;
     $("#tb-rank").textContent = lastRank ? "You're #" + lastRank : "#—";
     $("#tb-clubs").textContent = state.clubs.length ? state.clubs.length + " joined" : "Join yours";
   }
@@ -1677,11 +1719,20 @@
   const SCREENS = { spend: "Offers", packs: "Packs", collection: "My binder", watch: "Player Watch", clubs: "Fan clubs", leaderboard: "Ranks", profile: "Profile", partners: "Partners" };
   let homeY = 0;
   function showScreen(id, sub) {
-    if (id && SCREENS[id]) {
+    const game = GAME(), grp = game && GROUPS[id];
+    if (game) {                                   // the title video only runs while the title screen shows
+      const v = $("#hero-reel");
+      if (v && !v.dataset.still) { if (id) v.pause(); else v.play().catch(() => {}); }
+    }
+    if (id && (grp || (!game && SCREENS[id]))) {
       if (!document.body.classList.contains("view-mode")) homeY = window.scrollY;
       document.body.classList.add("view-mode");
-      $$("#top > section, #top > .ticker").forEach(s => s.classList.toggle("view-on", s.id === id));
-      $("#view-title").textContent = SCREENS[id];
+      const ids = grp ? grp.ids : [id];
+      $$("#top > section, #top > .ticker").forEach(s => {
+        const i = ids.indexOf(s.id);
+        s.classList.toggle("view-on", i >= 0); s.style.order = i >= 0 ? i : "";
+      });
+      $("#view-title").textContent = grp ? grp.t : SCREENS[id];
       setActive(id);
       if (sub) { const el = document.getElementById(sub); if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 30); }
       else window.scrollTo({ top: 0, behavior: "instant" });
@@ -1693,7 +1744,12 @@
     }
     toggleSheet(false);
   }
-  const screenFor = el => { const sec = el && el.closest("#top > section[id]"); return sec && SCREENS[sec.id] ? sec.id : null; };
+  const screenFor = el => {
+    const sec = el && el.closest("#top > section[id]"); if (!sec) return null;
+    if (GAME()) return groupOf(sec.id) || null;
+    return SCREENS[sec.id] ? sec.id : null;
+  };
+  const firstOf = scr => GAME() ? GROUPS[scr].ids[0] : scr;
   document.addEventListener("click", e => {
     const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
     const id = a.getAttribute("href").slice(1);
@@ -1701,12 +1757,15 @@
       if (document.body.classList.contains("view-mode")) { e.preventDefault(); history.pushState(null, "", "#"); showScreen(null); window.scrollTo({ top: 0, behavior: "instant" }); }
       return;
     }
+    if (GAME() && GROUPS[id] && !document.getElementById(id)) {   // #road, #squad, #me
+      e.preventDefault(); history.pushState(null, "", "#" + id); showScreen(id); return;
+    }
     const el = document.getElementById(id); if (!el) return;
     const scr = screenFor(el);
     if (scr) {
       e.preventDefault();
       history.pushState(null, "", "#" + id);
-      showScreen(scr, el.id !== scr ? el.id : null);
+      showScreen(scr, el.id !== firstOf(scr) ? el.id : null);
     } else if (document.body.classList.contains("view-mode")) {
       // a scrolling section: back to the home scroll, then glide there
       e.preventDefault();
@@ -1717,8 +1776,10 @@
   });
   $("#view-back").addEventListener("click", () => { history.pushState(null, "", "#"); showScreen(null); });
   const routeFromHash = () => {
-    const id = location.hash.slice(1), el = id && document.getElementById(id), scr = el && screenFor(el);
-    showScreen(scr, scr && el.id !== scr ? el.id : null);
+    const id = location.hash.slice(1), el = id && document.getElementById(id);
+    if (GAME() && GROUPS[id] && !el) return showScreen(id);
+    const scr = el && screenFor(el);
+    showScreen(scr, scr && el.id !== firstOf(scr) ? el.id : null);
   };
   window.addEventListener("popstate", routeFromHash);
 

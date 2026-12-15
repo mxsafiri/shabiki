@@ -137,7 +137,7 @@ async function startSolo() {
   audio.init();
   if (!localStorage.getItem("rush_tut")) return startTutorial(true);
   const me = S.me;
-  let runId = null, seed = Math.random().toString(16).slice(2, 14);
+  let runId = null, seed = (location.search.match(/[?&]promo=([\w-]+)/) || [])[1] || Math.random().toString(16).slice(2, 14);
   if (me && me.signedIn && me.fan) {
     try { const r = await api("start", { nation: S.nation }); runId = r.runId; seed = r.seed; }
     catch (e) { toast(e.message); return; }
