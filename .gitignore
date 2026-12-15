@@ -5,3 +5,9 @@ node_modules/
 .vercel/
 .neon
 public/
+
+# Mixamo character sources (~50 MB each) stay out of git; the converted GLBs are committed
+assets/rush/source/player.fbx
+assets/rush/source/defender.fbx
+assets/rush/source/keeper.fbx
+assets/rush/source/*.fbm/

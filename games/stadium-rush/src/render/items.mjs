@@ -2,7 +2,8 @@
 // sliding tacklers, defenders and goalkeepers with goals. Objects are pooled and recycled.
 import * as THREE from "three";
 import { LANE_W, KIND, KEEPER_LEN } from "../shared/course.mjs";
-import { createFootballer, blobShadow } from "./footballer.mjs";
+import { blobShadow } from "./footballer.mjs";
+import { makeFootballer } from "./characters.mjs";
 
 const AHEAD = 140, BEHIND = 10;
 const DEF_KIT = { shirt: "#141c38", shorts: "#0b1024", socks: "#141c38", trim: "#ffd400", boots: "#0a0a0a" };
@@ -83,7 +84,7 @@ export function createItems(scene, stadium) {
     let p = people.find((o) => !o.busy && o.kind === kind);
     if (!p) {
       const kit = kind === "keeper" ? KEEPER_KIT : { ...defKit, number: 2 + people.length * 3 };
-      const f = createFootballer(kit); const sh = blobShadow(1.3); f.root.add(sh);
+      const f = makeFootballer(kind === "keeper" ? "keeper" : "defender", kit); const sh = blobShadow(1.3); f.root.add(sh);
       p = { kind, f, busy: false }; group.add(f.root); people.push(p);
     }
     p.busy = true; p.f.root.visible = true; return p;
@@ -159,7 +160,8 @@ export function createItems(scene, stadium) {
           const tx = tl * LANE_W; rec.x += (tx - rec.x) * Math.min(1, dt * 5);
           const f = rec.person.f; f.root.position.set(rec.x, 0, z); f.root.rotation.y = 0;
           const k = knocked.get(it.id);
-          f.pose({ mode: k !== undefined ? "stumble" : "standDefend", t: t + it.id, dt });
+          const moving = tx - rec.x;
+          f.pose({ mode: k !== undefined ? "stumble" : Math.abs(moving) > 0.15 ? "strafe" : "standDefend", t: t + it.id, dt, dir: Math.sign(moving) });
           break;
         }
         case KIND.tackle: {

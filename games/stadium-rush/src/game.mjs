@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { createSim, DT, comboMult } from "./shared/sim.mjs";
 import { buildCourse, buildTutorial, TUTORIAL_STEPS, LANE_W, KIND } from "./shared/course.mjs";
 import { createStadium } from "./render/stadium.mjs";
-import { createFootballer, blobShadow } from "./render/footballer.mjs";
+import { blobShadow } from "./render/footballer.mjs";
+import { makeFootballer } from "./render/characters.mjs";
 import { createBall } from "./render/ball.mjs";
 import { createItems } from "./render/items.mjs";
 import { createFx } from "./render/fx.mjs";
@@ -67,7 +68,7 @@ export function createGame(canvas, { quality, audio, hud }) {
 
   function makePlayer(kit) {
     if (player) scene.remove(player.root);
-    player = createFootballer(kit);
+    player = makeFootballer("player", kit);
     player.root.rotation.y = Math.PI;              // face down the pitch (-Z)
     scene.add(player.root);
   }
@@ -200,15 +201,15 @@ export function createGame(canvas, { quality, audio, hud }) {
       seen.add(o.id);
       let g = ghosts.get(o.id);
       if (!g) {
-        g = { f: createFootballer({ ...o.kit, ghost: true }), x: o.x, d: o.d, y: 0, phase: Math.random() * 6 };
+        g = { f: makeFootballer("ghost", { ...o.kit, ghost: true }), x: o.x, d: o.d, y: 0, phase: Math.random() * 6 };
         scene.add(g.f.root); g.f.root.rotation.y = Math.PI; ghosts.set(o.id, g);
       }
       const k = Math.min(1, dt * 8);
       g.x += (o.x - g.x) * k; g.d += (o.d - g.d) * k; g.y += ((o.y || 0) - g.y) * k;
       g.phase += (o.speed || 14) * dt * 2.6;
       g.f.root.position.set(g.x, g.y, -g.d);
-      g.f.root.visible = Math.abs(g.d - sim.state.d) < 70;
-      g.f.pose({ mode: o.mode || "run", phase: g.phase, t: renderT, dt });
+      const gap = g.d - sim.state.d; g.f.root.visible = gap > -3 && gap < 70;   // hide anyone right behind (they would fill the camera)
+      g.f.pose({ mode: o.mode || "run", phase: g.phase, t: renderT, dt, speed: o.speed || 14 });
     }
     for (const [id, g] of ghosts) if (!seen.has(id)) { scene.remove(g.f.root); ghosts.delete(id); }
   }
@@ -262,7 +263,7 @@ export function createGame(canvas, { quality, audio, hud }) {
     else mode = "run";
     const lean = (s.lane * LANE_W - x) / LANE_W;
     player.root.position.set(x, y, -d);
-    player.pose({ mode, phase, t: mode === "skill" ? sim.tuning.skillSec - s.skill : mode === "celebrate" ? celebrateT : renderT, lean, dt, air: Math.min(1, y / 1.2) });
+    player.pose({ mode, phase, t: mode === "skill" ? sim.tuning.skillSec - s.skill : mode === "celebrate" ? celebrateT : renderT, lean, dt, air: Math.min(1, y / 1.2), speed: s.v, boost: s.boost > 0 });
     playerShadow.position.set(x, 0.02, -d); playerShadow.scale.setScalar(1 - Math.min(0.5, y * 0.3));
     ball.update({ px: x, pz: -d, py: y, mode: ended ? "idle" : mode, speed: s.v, dt, touch: touch && moving, skillT: sim.tuning.skillSec - s.skill });
 

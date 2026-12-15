@@ -7,6 +7,7 @@ import { createAudio } from "./audio.mjs";
 import { createHud } from "./hud.mjs";
 import { createInput } from "./input.mjs";
 import { createGame } from "./game.mjs";
+import { loadCharacters } from "./render/characters.mjs";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -88,8 +89,11 @@ function menuBackdrop() {
 
 async function boot() {
   renderNations();
+  // Realistic players load alongside the account; give up waiting after 9 s and use built-in figures meanwhile
+  const chars = Promise.race([loadCharacters(quality), new Promise((r) => setTimeout(r, 9000))]);
   try { S.me = await api("me"); } catch { S.me = { signedIn: false }; }
   if (S.me.nation && !localStorage.getItem("rush_nation")) S.nation = S.me.nation;
+  await chars;
   renderNations(); renderWho(); menuBackdrop();
   show("menu");
   const deep = new URLSearchParams(location.search);
