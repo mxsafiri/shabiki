@@ -27,6 +27,12 @@ async function api(path, body) {
 // ---------- Setup ----------
 const quality = pickQuality();
 const audio = createAudio();
+// Mashabiki Radio (/radio.js): music instead of the crowd bed while it's on; sound effects stay
+const radio = window.MashabikiRadio;
+if (radio) {
+  radio.mount($("#radio-slot")); radio.mount($("#radio-slot-pause"), { cls: "rc-wide" });
+  radio.onChange(r => audio.setAmbience(r.on ? 0.3 : 1));
+}
 const hud = createHud();
 const canvas = $("#stage");
 const game = createGame(canvas, { quality, audio, hud });

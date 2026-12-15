@@ -1813,6 +1813,11 @@
   function refreshAll() {
     renderHud(); renderPacks(); renderCollection(); renderTrades(); renderPool(); renderRewards(); renderLeaderboard(); renderSpotRace(); renderPartners(); renderTabbar(); renderProfile();
   }
+  if (window.MashabikiRadio) {
+    const R = window.MashabikiRadio; R.mount($("#radio-slot"));
+    let last = R.on + R.station.id;             // name the station when it changes (the phone header shows no label)
+    R.onChange(r => { const k = r.on + r.station.id; if (k !== last && r.on) toast("📻 Mashabiki Radio · " + esc(r.station.name)); last = k; });
+  }
   renderHero();
   renderTicker();
   genOffers();

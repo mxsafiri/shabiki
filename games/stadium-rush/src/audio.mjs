@@ -1,7 +1,7 @@
 // Procedural sound with the Web Audio API: no audio files to download.
 // Crowd bed (filtered noise with a swell), whistle, ball touches, coins, pickups, hits, whooshes, goal roar.
 export function createAudio() {
-  let ctx = null, master = null, crowdGain = null, crowdFilter = null, noiseBuf = null;
+  let ctx = null, master = null, crowdGain = null, crowdFilter = null, noiseBuf = null, ambGain = null, amb = 1;
   let muted = localStorage.getItem("rush_muted") === "1";
 
   function init() {
@@ -17,7 +17,8 @@ export function createAudio() {
     const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
     crowdFilter = ctx.createBiquadFilter(); crowdFilter.type = "bandpass"; crowdFilter.frequency.value = 650; crowdFilter.Q.value = 0.6;
     crowdGain = ctx.createGain(); crowdGain.gain.value = 0;
-    src.connect(crowdFilter).connect(crowdGain).connect(master); src.start();
+    ambGain = ctx.createGain(); ambGain.gain.value = amb;   // the crowd steps back while Mashabiki Radio plays
+    src.connect(crowdFilter).connect(crowdGain).connect(ambGain).connect(master); src.start();
     // Slow chant wobble
     const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = 0.35; lfoG.gain.value = 120;
     lfo.connect(lfoG).connect(crowdFilter.frequency); lfo.start();
@@ -70,5 +71,6 @@ export function createAudio() {
     setMuted(m) { muted = m; localStorage.setItem("rush_muted", m ? "1" : "0"); if (master) master.gain.setTargetAtTime(m ? 0 : 0.8, now(), 0.05); },
     suspend() { if (ctx) ctx.suspend(); },
     resume() { if (ctx) ctx.resume(); },
+    setAmbience(v) { amb = v; if (ambGain) ambGain.gain.setTargetAtTime(v, now(), 0.3); },
   };
 }

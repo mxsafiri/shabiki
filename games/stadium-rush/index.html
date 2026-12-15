@@ -86,7 +86,7 @@
   <!-- ============ MENU ============ -->
   <main id="menu" class="screen">
     <div class="menu-wrap">
-      <a class="back-link" href="/#play">← Mashabiki</a>
+      <div class="menu-top"><a class="back-link" href="/#play">← Mashabiki</a><span id="radio-slot"></span></div>
       <div class="title-block">
         <p class="eyebrow">Mashabiki Superfan Games</p>
         <h1 class="logo-type">STADIUM<br/><span>RUSH</span></h1>
@@ -148,6 +148,7 @@
       <button class="btn btn-primary" id="p-resume">Resume</button>
       <button class="btn btn-ghost" id="p-restart">Restart</button>
       <button class="btn btn-ghost" id="p-sound">Sound: on</button>
+      <span id="radio-slot-pause" class="pause-radio"></span>
       <button class="btn btn-ghost" id="p-quit">Quit to menu</button>
     </div>
   </section>
@@ -209,6 +210,7 @@
   <div class="boot" id="boot"><div class="boot-ball"></div><p>Loading the stadium…</p></div>
 
   <script type="module" src="game.js"></script>
+  <script src="/radio.js"></script>
   <script src="/pwa.js" defer></script>
 </body>
 </html>

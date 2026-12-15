@@ -1761,3 +1761,9 @@ html.game-mode .hero.settled .title-skip { opacity: 0; pointer-events: none; }
   html.game-mode .hero-reel, .hero.settled .title-mark, .hero.settled .title-btns > * { transition: none; }
   .hero.settled .tbtn-play { animation: none; }
 }
+/* Phone header: emblem only, so the radio, account and points fit */
+html.game-mode .nav .wordmark { display: none; }
+html.game-mode .nav-hud { margin-left: auto; }
+.radio-chip b { white-space: nowrap; }
+html.game-mode .nav .radio-chip b { display: none; }
+html.game-mode .nav .radio-chip .rc-main { padding: 0 11px; }
