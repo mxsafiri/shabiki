@@ -1816,3 +1816,14 @@ html.game-mode .me-settings {
 .me-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
 .me-actions .btn { font-size: 13px; padding-left: 8px; padding-right: 8px; }
 #radio-slot-me { color: var(--ink); }
+/* Title screen on a phone held sideways: mark left, buttons right */
+@media (orientation: landscape) and (max-height: 500px) {
+  html.game-mode .title-ui { flex-direction: row; align-items: center; justify-content: center; gap: 36px; padding: 56px 28px calc(86px + env(safe-area-inset-bottom)); }
+  html.game-mode .title-emblem { width: 44px; height: 66px; }
+  html.game-mode .title-btns { width: 340px; margin: 0; gap: 10px; }
+  html.game-mode .tbtn { height: 48px; font-size: 16px; }
+  html.game-mode .tbtn-play { height: 56px; font-size: 22px; }
+  html.game-mode .tbtn-small { height: 40px; font-size: 11px; }
+  html.game-mode .title-word { font-size: 34px; }
+}
+.tbtn { white-space: nowrap; }
