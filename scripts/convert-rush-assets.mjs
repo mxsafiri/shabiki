@@ -29,7 +29,7 @@ const CLIPS = {
   tackle: ["tackle", "Soccer Tackle"], defend: ["defend", "Standing Block Idle"],
   defend_left: ["defend_left", "Jog Strafe Left"], defend_right: ["defend_right", "Jog Strafe Right"],
 };
-const CHARACTERS = ["player", "defender", "keeper"];
+const CHARACTERS = ["player", "defender"];   // Shannon (defender.glb) also plays the keeper
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rush-"));

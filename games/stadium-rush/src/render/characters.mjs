@@ -1,4 +1,4 @@
-// Realistic footballers: Mixamo characters (player, defender, keeper) driven by motion-captured clips.
+// Realistic footballers: Mixamo characters (Bryce runs, Shannon defends and keeps goal) driven by motion-captured clips.
 // Every character shares the mixamorig skeleton, so one set of clips (anims.glb) plays on all of them.
 // Kits are recoloured per nation in code. If the files fail to load, the procedural footballer is used.
 import * as THREE from "three";
@@ -14,7 +14,6 @@ const lib = { ready: false, chars: {}, clips: {}, enabled: { player: true, defen
 const KIT_PARTS = {
   player: { shirt: /_Shirt$/, shorts: /_Shorts$/, boots: /_Sneakers$/ },
   defender: { shirt: /_Shirt$/, shorts: /_Shorts$/, socks: /_Socks$/, boots: /_Shoes$/ },
-  keeper: { shirt: /_Hoody$/, shorts: /_Pants$/ },
 };
 
 // Clip timing windows (seconds inside each clip) mapped onto the game's own timings
@@ -47,8 +46,8 @@ export async function loadCharacters(quality = {}) {
   if (lib.ready) return true;
   try {
     const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-    const [player, defender, keeper, anims] = await Promise.all(["player", "defender", "keeper", "anims"].map((n) => loadGLB(loader, `${BASE}${n}.glb`)));
-    for (const [k, g] of Object.entries({ player, defender, keeper })) { fixMaterials(g.scene); lib.chars[k] = g.scene; }
+    const [player, defender, anims] = await Promise.all(["player", "defender", "anims"].map((n) => loadGLB(loader, `${BASE}${n}.glb`)));
+    for (const [k, g] of Object.entries({ player, defender })) { fixMaterials(g.scene); lib.chars[k] = g.scene; }
     for (const c of anims.animations) {
       // Keep only rotations, plus the hips' position, so clips fit every body
       c.tracks = c.tracks.filter((t) => t.name.endsWith(".quaternion") || /Hips\.position$/.test(t.name));
@@ -80,8 +79,36 @@ function kitMaterial(src, color, { keepNormal = true, ghost = false } = {}) {
   return m;
 }
 
+// Shirt number on the upper back: a small decal riding on the upper-spine bone
+const numTex = new Map();
+function numberTexture(num, fg, edge) {
+  const key = `${num}|${fg}|${edge}`;
+  if (numTex.has(key)) return numTex.get(key);
+  const c = document.createElement("canvas"); c.width = 128; c.height = 128;
+  const x = c.getContext("2d");
+  x.font = "900 96px Unbounded, Archivo, Arial Black, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.lineJoin = "round"; x.lineWidth = 10; x.strokeStyle = edge; x.strokeText(String(num), 64, 70);
+  x.fillStyle = fg; x.fillText(String(num), 64, 70);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  numTex.set(key, t); return t;
+}
+const numGeo = new THREE.PlaneGeometry(0.24, 0.24);
+function contrast(hex) { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#111111" : "#ffffff"; }
+function addNumber(model, kit, ghost, charKey) {
+  let spine = null; model.traverse((o) => { if (o.isBone && /Spine2$/.test(o.name)) spine = o; });
+  if (!spine) return;
+  const fg = kit.trim && kit.trim.toLowerCase() !== kit.shirt.toLowerCase() ? kit.trim : contrast(kit.shirt);
+  const m = new THREE.MeshStandardMaterial({ map: numberTexture(kit.number, fg, contrast(fg) === "#111111" ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.25)"), transparent: true, opacity: ghost ? 0.5 : 1, roughness: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const n = new THREE.Mesh(numGeo, m);
+  const at = NUM_POS[charKey]; n.position.set(0, at.y, at.z); n.rotation.y = Math.PI;   // the character faces +Z, so the back is -Z
+  n.renderOrder = 2;
+  spine.add(n);
+}
+const NUM_POS = { player: { y: -0.05, z: -0.15 }, defender: { y: 0.02, z: -0.14 } };   // centre of the upper back, per body
+
 function createReal(kind, kit) {
-  const charKey = kind === "ghost" ? "player" : kind;
+  // Shannon plays defenders and the keeper (in the keeper's own kit); Bryce is the runner and opponents
+  const charKey = kind === "ghost" || kind === "player" ? "player" : "defender";
   const root = new THREE.Group();
   const model = cloneSkinned(lib.chars[charKey]);
   root.add(model);
@@ -100,6 +127,8 @@ function createReal(kind, kit) {
     if (col) o.material = kitMaterial(o.material, col, { ghost });
     else if (ghost) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.5; o.material.depthWrite = false; }
   });
+
+  if (kit.number != null) addNumber(model, kit, ghost, charKey);
 
   const mixer = new THREE.AnimationMixer(model);
   const actions = {};

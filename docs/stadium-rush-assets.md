@@ -81,7 +81,9 @@ out of the published site.
 
 ## Status (converted and in the game)
 
-- `player.glb` (Bryce), `defender.glb` (Shannon), `keeper.glb` (David) and `anims.glb` (16 clips) are in `assets/rush/`.
+- `player.glb` (Bryce) and `defender.glb` (Shannon) and `anims.glb` (16 clips) are in `assets/rush/`.
+  Shannon plays both the defenders and the keeper (in the keeper kit); David (`keeper.fbx`) is no longer used.
+- Every player has a shirt number on the upper back (a decal on the upper-spine bone).
 - `games/stadium-rush/src/render/characters.mjs` loads them, recolours the kit per nation (flat flag colours replace
   the shirt and shorts textures) and maps game moves to clips. If loading fails, the built-in figures are used.
 - Budget phones (quality tier 0) use the realistic runner only; defenders, keepers and opponents stay lightweight.
