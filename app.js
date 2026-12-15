@@ -209,6 +209,21 @@
     return `<svg viewBox="-1 -1 11 11" class="qr" aria-hidden="true"><rect x="-1" y="-1" width="11" height="11" fill="#fff"/><g fill="#111">${cells}</g></svg>`;
   }
 
+  // Real QR code to an artifact's postcard page (/p/<id>): scannable, and tappable on the card
+  const qrCache = {};
+  function postcardQR(aid) {
+    if (qrCache[aid]) return qrCache[aid];
+    const url = `${location.origin}/p/${aid}`;
+    let svg;
+    try {
+      const q = window.qrcode(0, "L"); q.addData(url); q.make();
+      const n = q.getModuleCount(); let d = "";
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+      svg = `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" class="qr" aria-hidden="true" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path fill="#111" d="${d}"/></svg>`;
+    } catch { svg = qrSVG(aid.length * 7); }
+    return (qrCache[aid] = `<a class="qr-link" href="/p/${aid}" aria-label="Postcard: the places behind this artifact" title="Open the postcard">${svg}</a>`);
+  }
+
   // ---------- Card rendering ----------
   // ---------- Claim order ----------
   // Every design + rarity has its own mint counter. Claim a card and you get the
@@ -247,7 +262,7 @@
       : `<span class="crest club" style="background:${t.c1};color:${t.c2}" title="${esc(t.name)}">${esc(t.short.slice(0, 1))}</span>`;
   }
   const slabLabel = (qrSeed, line1, line2, line3, gradeSmall, gradeBig, cls = "") =>
-    `<div class="slab-label ${cls}">${qrSVG(qrSeed)}
+    `<div class="slab-label ${cls}">${typeof qrSeed === "string" ? postcardQR(qrSeed) : qrSVG(qrSeed)}
       <div class="sl-txt"><b>${line1}</b><span>${line2}</span><span>${line3}</span></div>
       <div class="grade"><small>${gradeSmall}</small><b>${gradeBig}</b></div></div>`;
 
@@ -270,7 +285,7 @@
     const a = artById[c.aid] || ARTIFACTS[0], r = RARITY[c.rarity], t = tierOf(c.serial);
     const no = String(c.serial).padStart(3, "0");
     const serial = `${no}/${fmt(r.mint)}`;
-    const label = slabLabel(c.serial, "Mashabiki · Road to 2027", esc(a.title), `${r.label} · #${serial}`, c.rarity === "legendary" ? "GEM MT" : "MINT", GRADE[c.rarity]);
+    const label = slabLabel(a.id, "Mashabiki · Road to 2027", esc(a.title), `${r.label} · #${serial}`, c.rarity === "legendary" ? "GEM MT" : "MINT", GRADE[c.rarity]);
     const flip = opts.noflip ? "" : `tabindex="0" role="button" aria-label="${esc(a.title)}, ${esc(a.nation)}, ${r.label} artifact, claim number ${c.serial}, ${t.label}. Press to flip."`;
     const by = c.claimedBy ? (c.claimedBy === "you" ? "You" : "@" + esc(c.claimedBy)) : "—";
     const nation = a.nation.includes("·") ? "Pamoja" : a.nation;
@@ -386,7 +401,7 @@
   function bindCardInteractions(root) {
     $$(".card[tabindex]", root).forEach(card => {
       const flip = () => card.classList.toggle("flipped");
-      card.addEventListener("click", flip);
+      card.addEventListener("click", e => { if (!e.target.closest(".qr-link")) flip(); });
       card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
       card.addEventListener("mousemove", e => {
         const b = card.getBoundingClientRect();
@@ -556,7 +571,9 @@
     $("#pack-stage").innerHTML = cards.map((c, i) =>
       `<div class="reveal rv-${c.rarity}" style="animation-delay:${i * .25}s"><span class="rv-glow" aria-hidden="true"></span>${cardHTML(c)}<div class="reveal-label"><span class="r-tag ${c.rarity}">${RARITY[c.rarity].label}</span><span class="rv-no">№${String(c.serial).padStart(3, "0")}</span><b>${tierOf(c.serial).label}</b></div></div>`).join("");
     bindCardInteractions($("#pack-stage"));
+    const pc = cards[cards.length - 1].aid;
     $("#pack-actions").innerHTML = `
+      <a href="/p/${pc}" class="btn btn-ghost">Postcard from ${esc(artById[pc].special ? "the hosts" : artById[pc].nation)} ✉</a>
       <a href="#collection" class="btn btn-ghost" data-close>View my binder</a>
       <a href="#spend" class="btn btn-primary" data-close>Collect Fan Credit</a>`;
     if (best === "legendary") {

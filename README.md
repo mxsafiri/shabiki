@@ -161,3 +161,17 @@ A Three.js football runner at `/games/stadium-rush/`, linked from the Play secti
 - **Nations:** `src/shared/nations.mjs` (used by the game and the server).
 - **Database:** the `rush_*` tables in `db/schema.sql` — run `npm run db:migrate` once on each database.
 - **Tests:** `tests/rush.test.js`.
+
+## Postcards (shareable packs)
+
+Every artifact card's QR code is real: it encodes `https://<site>/p/<artifact-id>` and opens the
+postcard page for that artifact's country. Tapping the QR on a card opens it too, and the pack reveal
+has a "Postcard from …" button.
+
+- `postcards/` — the page (`/p/:id` is rewritten to `/postcards/` in `vercel.json`).
+  `places.js` holds the places, facts and travel tips for each artifact.
+- `postcards/story.js` — draws a 1080×1920 PNG story (pack-style sunburst, rosette lining, perforated
+  stamp, postmark and QR) that fans share with the phone's share sheet, or save.
+- `assets/places/` — free-licence photos from Wikimedia Commons, resized to 1280 px, with
+  `credits.json` (author, licence, source page). Credits show on each postcard and on the page.
+- `vendor/qrcode.js` — qrcode-generator (MIT).

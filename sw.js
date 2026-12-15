@@ -7,6 +7,7 @@ const CORE = `mashabiki-core-${VERSION}`, ASSETS = "mashabiki-assets-v1", FONTS 
 const PRECACHE = [
   "/", "/styles.css", "/app.js", "/roster.js", "/pwa.js", "/manifest.webmanifest", "/offline.html",
   "/games/stadium-rush/", "/games/stadium-rush/game.css", "/games/stadium-rush/game.js",
+  "/postcards/", "/postcards/postcards.css", "/postcards/postcards.js", "/postcards/places.js", "/postcards/story.js", "/vendor/qrcode.js", "/artifacts.js",
   "/assets/icons/icon-192.png", "/assets/icons/apple-touch-icon.png",
 ];
 

@@ -284,6 +284,9 @@ mark, .hl {
   padding: 1.4cqw 2cqw; font-size: 2.6cqw; line-height: 1.15; text-transform: uppercase; letter-spacing: .02em;
 }
 .slab-label .qr { width: 100%; height: auto; display: block; }
+.qr-link { display: block; position: relative; border-radius: .6cqw; outline-offset: .4cqw; }
+.qr-link::after { content: ""; position: absolute; inset: -2cqw; } /* bigger tap target */
+.qr-link:hover .qr, .qr-link:focus-visible .qr { box-shadow: 0 0 0 .5cqw #f2c14e; }
 .sl-txt { display: flex; flex-direction: column; min-width: 0; }
 .sl-txt > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-txt b { font-weight: 800; }

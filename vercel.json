@@ -42,5 +42,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/p/:id",
+      "destination": "/postcards/"
+    }
   ]
 }

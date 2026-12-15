@@ -26,6 +26,7 @@ http.createServer(async (req, res) => {
     try { const js = await require("./bundle-game").bundle({ minify: false }); res.setHeader("Content-Type", "text/javascript"); return res.end(js); }
     catch (e) { res.statusCode = 500; return res.end(String(e.message)); }
   }
+  if (/^\/p\/[a-z0-9-]+\/?$/i.test(url.pathname)) url.pathname = "/postcards/";
   let file = path.join(root, decodeURIComponent(url.pathname));
   if (!file.startsWith(root) || /[\\/](\.|node_modules|db|scripts|api)/.test(path.relative(root, file) ? "/" + path.relative(root, file) : "")) { res.statusCode = 404; return res.end(); }
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");

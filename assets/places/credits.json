@@ -1,0 +1,32 @@
+{
+ "kilimanjaro": {
+  "author": "Sergey Pesterev",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg"
+ },
+ "zanzibar": {
+  "author": "Mbz1",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Zanzibar_sultan_palace.jpg"
+ },
+ "serengeti": {
+  "author": "Bjørn Christian Tørrissen",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Serengeti-Landscape-2012.JPG"
+ },
+ "ngorongoro": {
+  "author": "Grahampurse",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ngorongoro-1001-2.jpg"
+ },
+ "nairobi": {
+  "author": "Daniel Case",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg"
+ },
+ "kampala": {
+  "author": "Chapelle musa",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Urban_Rising%2C_KAMPALA%2C_Uganda.jpg"
+ }
+}

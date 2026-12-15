@@ -1,0 +1,161 @@
+/* Mashabiki postcards: vintage postcards of the places behind each artifact.
+   Mobile first. Cream paper, sepia-warmed photos, perforated stamps and a thin rosette lining. */
+:root {
+  --paper: #f3ead8; --paper-2: #e9dcc1; --ink: #2a2118; --ink-soft: #6b5a45;
+  --night: #1b1410; --gold: #f2c14e; --accent: #006b45; --accent-2: #fcd116;
+  --rosette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23b0402f' stroke-width='1.1'%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23b0402f'/%3E%3Cpath d='M12 4.5c2 2 2 3.8 0 5.3c-2-1.5-2-3.3 0-5.3zM12 19.5c2-2 2-3.8 0-5.3c-2 1.5-2 3.3 0 5.3zM4.5 12c2-2 3.8-2 5.3 0c-1.5 2-3.3 2-5.3 0zM19.5 12c-2-2-3.8-2-5.3 0c1.5 2 3.3 2 5.3 0z' fill='%23e7a08f'/%3E%3C/g%3E%3Cg fill='%23006b45'%3E%3Ccircle cx='0' cy='0' r='1.4'/%3E%3Ccircle cx='24' cy='0' r='1.4'/%3E%3Ccircle cx='0' cy='24' r='1.4'/%3E%3Ccircle cx='24' cy='24' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: var(--paper); font-family: Inter, system-ui, sans-serif;
+  background:
+    radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 9px),
+    var(--night);
+  -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+a { color: inherit; }
+button { font: inherit; }
+
+.pc-top {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: rgba(27, 20, 16, .82); backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(243, 234, 216, .1);
+}
+.pc-back { display: flex; align-items: center; gap: 8px; text-decoration: none; font-family: Archivo, sans-serif; font-weight: 900; font-stretch: 125%; letter-spacing: .02em; font-size: 15px; }
+.pc-emblem { width: 20px; height: 30px; }
+.pc-kicker { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 700; text-align: right; }
+
+main { max-width: 980px; margin: 0 auto; padding: 18px 0 40px; }
+
+/* Hero: the artifact's stamp + title */
+.pc-hero { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; padding: 6px 18px 18px; }
+.pc-eyebrow { margin: 0; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 18px; color: var(--gold); }
+.pc-hero h1 {
+  margin: 2px 0 6px; font-family: Archivo, sans-serif; font-weight: 900; font-stretch: 125%; text-transform: uppercase;
+  font-size: clamp(26px, 8vw, 48px); line-height: .95; letter-spacing: -.01em;
+  color: var(--paper); text-shadow: 3px 3px 0 var(--accent), 5px 5px 0 rgba(0,0,0,.35);
+}
+.pc-lore { margin: 0; font-size: 14px; line-height: 1.45; color: rgba(243, 234, 216, .78); }
+
+/* Perforated stamp */
+.stamp {
+  --edge: 5px; position: relative; display: block; aspect-ratio: 4 / 5; padding: 6px; background: var(--paper);
+  -webkit-mask: radial-gradient(circle at center, transparent 2.6px, #000 3px) 0 0 / 9px 9px round, linear-gradient(#000 0 0) content-box;
+  -webkit-mask-composite: source-over; mask-composite: add;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,.45));
+}
+.stamp::before { content: ""; position: absolute; inset: 0; background: var(--paper); z-index: -1; }
+.stamp-in { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--s-bg, #333); border: 1px solid rgba(42,33,24,.25); }
+.stamp-in img, .stamp-in svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stamp-in .denom { position: absolute; left: 4px; bottom: 3px; font: 900 11px/1 Archivo, sans-serif; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+.stamp-in .cc { position: absolute; right: 4px; top: 3px; font: 800 9px/1 Archivo, sans-serif; color: #fff; letter-spacing: .08em; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+
+/* Carousel */
+.pc-rail {
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(84vw, 380px); gap: 14px;
+  overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px max(8vw, calc(50% - 190px)) 14px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.pc-rail::-webkit-scrollbar { display: none; }
+.pc-card { scroll-snap-align: center; perspective: 1400px; cursor: pointer; border: 0; padding: 0; background: none; color: inherit; text-align: left; }
+.pc-flip { position: relative; aspect-ratio: 3 / 4; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+.pc-card.flipped .pc-flip { transform: rotateY(180deg); }
+.pc-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--paper); color: var(--ink); border-radius: 6px; overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 2px 0 rgba(255,255,255,.4) inset;
+}
+.pc-face::after { /* paper grain */
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .5;
+  background: radial-gradient(rgba(120, 90, 50, .16) 1px, transparent 1.2px) 0 0 / 5px 5px, linear-gradient(160deg, rgba(255,255,255,.25), rgba(140,100,50,.12));
+}
+.pc-back-face { transform: rotateY(180deg); }
+
+/* Front: photo inside a rosette lining */
+.pc-front { padding: 12px; }
+.pc-photo-wrap { position: absolute; inset: 12px; border: 7px solid transparent; border-image: var(--rosette) 8 round; }
+.pc-photo { position: absolute; inset: 0; background: #6d5a40 center / cover no-repeat; filter: sepia(.28) saturate(1.15) contrast(1.05) brightness(.96); }
+.pc-photo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(130% 90% at 50% 40%, transparent 55%, rgba(40, 22, 8, .55)), linear-gradient(transparent 45%, rgba(20, 12, 6, .72)); }
+.pc-greet { position: absolute; left: 22px; right: 22px; bottom: 22px; color: #fff; }
+.pc-greet i { display: block; font-family: Georgia, serif; font-size: 17px; color: var(--gold); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.pc-greet b {
+  display: block; font-family: Archivo, sans-serif; font-weight: 900; font-stretch: 125%; text-transform: uppercase;
+  font-size: clamp(22px, 7vw, 34px); line-height: .95; letter-spacing: -.01em; font-stretch: 112%; overflow-wrap: break-word;
+  color: var(--paper); text-shadow: 2px 2px 0 var(--accent), 4px 4px 0 rgba(0,0,0,.45);
+}
+.pc-greet small { display: block; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.pc-front .stamp { position: absolute; top: 20px; right: 20px; width: 58px; transform: rotate(4deg); }
+.pc-postmark {
+  position: absolute; top: 30px; right: 54px; width: 70px; height: 70px; border: 2px solid rgba(255,255,255,.75); border-radius: 50%;
+  display: grid; place-items: center; text-align: center; font: 800 8px/1.15 Archivo, sans-serif; letter-spacing: .08em; color: rgba(255,255,255,.85);
+  transform: rotate(-14deg); text-transform: uppercase;
+}
+.pc-postmark::after { content: ""; position: absolute; left: -46px; right: 64px; top: 22px; height: 26px; background: repeating-linear-gradient(transparent 0 4px, rgba(255,255,255,.75) 4px 6px); border-radius: 4px; }
+
+/* Back: a written postcard */
+.pc-back-face { padding: 18px 18px 16px; display: grid; grid-template-rows: auto 1fr auto; }
+.pc-back-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid rgba(42,33,24,.2); padding-bottom: 10px; }
+.pc-back-head b { font-family: Archivo, sans-serif; font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 18px; line-height: 1; display: block; }
+.pc-back-head span { font-size: 11px; color: var(--ink-soft); letter-spacing: .1em; text-transform: uppercase; }
+.pc-back-head .stamp { width: 60px; flex: none; transform: rotate(3deg); }
+.pc-msg { padding-top: 12px; font-family: Georgia, serif; font-style: italic; font-size: 15.5px; line-height: 1.5; color: #3b2d1f;
+  background: repeating-linear-gradient(transparent 0 calc(1.5em - 1px), rgba(42,33,24,.14) calc(1.5em - 1px) 1.5em); background-position: 0 12px; }
+.pc-msg p { margin: 0 0 .6em; }
+.pc-msg .tip { font-style: normal; font-family: Inter, sans-serif; font-size: 13px; color: var(--ink-soft); }
+.pc-msg .tip::before { content: "✦ "; color: #b0402f; }
+.pc-sign { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; font-size: 10px; color: var(--ink-soft); }
+.pc-sign em { font-family: Georgia, serif; font-size: 15px; color: var(--ink); }
+.pc-sign .credit { text-align: right; max-width: 55%; line-height: 1.3; }
+.pc-sign .credit a { color: var(--ink-soft); }
+
+.pc-dots { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
+.pc-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(243,234,216,.3); transition: width .25s, background .25s; }
+.pc-dots i.on { width: 18px; background: var(--gold); }
+.pc-hint { text-align: center; font-size: 12px; color: rgba(243,234,216,.55); margin: 8px 0 0; }
+
+/* Actions */
+.pc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px; max-width: 460px; margin: 0 auto; }
+.pc-btn {
+  display: grid; place-items: center; min-height: 48px; border-radius: 12px; border: 2px solid var(--paper); background: transparent; color: var(--paper);
+  font-family: Archivo, sans-serif; font-weight: 900; font-stretch: 112%; text-transform: uppercase; letter-spacing: .03em; font-size: 14px;
+  text-decoration: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.pc-btn:active { transform: translateY(2px); }
+.pc-btn-main { grid-column: 1 / -1; background: var(--gold); color: #1b1410; border-color: var(--gold); box-shadow: 0 4px 0 #9b7414; font-size: 16px; min-height: 54px; }
+.pc-btn-main:active { box-shadow: 0 2px 0 #9b7414; }
+.pc-btn[disabled] { opacity: .6; cursor: progress; }
+
+.pc-more { padding: 10px 18px 0; }
+.pc-more h2 { font-family: Archivo, sans-serif; font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 16px; letter-spacing: .04em; margin: 8px 0 12px; color: var(--gold); }
+.pc-others { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 12px; scrollbar-width: none; }
+.pc-others::-webkit-scrollbar { display: none; }
+.pc-other { flex: 0 0 76px; text-decoration: none; display: grid; gap: 6px; align-content: start; font-size: 12px; text-align: center; color: rgba(243,234,216,.85); }
+.pc-other.on { color: var(--gold); }
+.pc-other .stamp { width: 76px; height: 95px; }
+.pc-other.on .stamp { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.pc-credits, .pc-fine { padding: 0 18px; font-size: 11px; line-height: 1.5; color: rgba(243,234,216,.45); }
+.pc-credits a { color: rgba(243,234,216,.65); }
+
+.pc-toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+  background: var(--paper); color: var(--ink); padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4); transition: .25s; max-width: calc(100vw - 32px);
+}
+.pc-toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* Story preview sheet */
+.pc-sheet { position: fixed; inset: 0; z-index: 20; background: rgba(10, 7, 5, .86); display: grid; place-items: center; padding: 20px; backdrop-filter: blur(6px); }
+.pc-sheet-in { display: grid; gap: 12px; justify-items: center; width: min(100%, 360px); }
+.pc-sheet img { width: 100%; max-height: 66vh; object-fit: contain; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+.pc-sheet .pc-actions { padding: 0; width: 100%; }
+.pc-sheet p { margin: 0; font-size: 12px; color: rgba(243,234,216,.7); text-align: center; }
+
+@media (min-width: 760px) {
+  .pc-hero { grid-template-columns: 130px 1fr; padding: 18px 28px 26px; }
+  .pc-rail { grid-auto-columns: 360px; }
+}
+@media (prefers-reduced-motion: reduce) { .pc-flip { transition: none; } }
