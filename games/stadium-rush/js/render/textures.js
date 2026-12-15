@@ -1,5 +1,6 @@
 // Procedural canvas textures: pitch, ball, LED boards, decals, glows. No image files to download.
 import * as THREE from "three";
+import { flagSvg } from "../ui/flags.js";
 
 function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; }
 function tex(c, { repeat, aniso = 4, srgb = true } = {}) {
@@ -157,4 +158,15 @@ export function stripeTexture(a, b, n = 6) {
   const [c, x] = canvas(64, 64);
   for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(0, (i * 64) / n, 64, 64 / n + 1); }
   return tex(c);
+}
+
+// Nation flag as a texture, drawn from the same SVG the menus use
+export function flagCanvas(code) {
+  const [c, x] = canvas(240, 160);
+  x.fillStyle = "#334"; x.fillRect(0, 0, 240, 160);
+  const t = tex(c);
+  const img = new Image();
+  img.onload = () => { x.drawImage(img, 0, 0, 240, 160); t.needsUpdate = true; };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(flagSvg(code).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" '));
+  return t;
 }

@@ -1,7 +1,7 @@
 // The stadium: recycled pitch tiles, stands with an instanced animated crowd, floodlight towers,
 // LED boards, goals for keeper zones, the players' tunnel at kick-off, and the night sky.
 import * as THREE from "three";
-import { pitchTexture, centreTexture, boxTexture, ledTexture, glowTexture } from "./textures.js";
+import { pitchTexture, centreTexture, boxTexture, ledTexture, glowTexture, flagCanvas } from "./textures.js";
 
 const TILE = 60;           // metres per pitch tile
 const SEG = 48;            // metres per stand segment
@@ -56,6 +56,11 @@ export function buildStadium(scene, renderer, { quality, home, away }) {
     `);
   };
   const segments = [];
+  const flagGeo = new THREE.PlaneGeometry(3.2, 2, 12, 4); flagGeo.translate(1.6, 0, 0);
+  const flagMat = (n) => { const m = new THREE.MeshStandardMaterial({ map: flagCanvas(n.code), side: THREE.DoubleSide, roughness: 0.8 });
+    m.onBeforeCompile = (sh) => { sh.uniforms.uTime = crowdUniforms.uTime; sh.vertexShader = "uniform float uTime;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float w = position.x / 3.2; transformed.z += sin(position.x * 2.2 - uTime * 6. + modelMatrix[3].z) * 0.35 * w; transformed.y += sin(position.x * 1.5 - uTime * 4.) * 0.1 * w;"); };
+    return m; };
+  const flagMats = [flagMat(home), flagMat(away)];
   const flagCols = (n) => [n.kit.shirt, n.kit.trim, n.kit.shorts, "#e9e4da", "#2a2f3a"];
   for (const side of [-1, 1]) {
     const nation = side < 0 ? home : away;
@@ -86,6 +91,13 @@ export function buildStadium(scene, renderer, { quality, home, away }) {
       // banner along the front of the stand in nation colours
       const banner = new THREE.Mesh(new THREE.PlaneGeometry(SEG, 0.7), new THREE.MeshStandardMaterial({ color: nation.kit.shirt, emissive: nation.kit.shirt, emissiveIntensity: 0.25, side: THREE.DoubleSide }));
       banner.position.set(side * (STAND_X + 0.6), 0.55, 0); banner.rotation.y = side * Math.PI / 2; seg.add(banner);
+      // big flags waving in the stands
+      for (let f = 0; f < (quality === "low" ? 2 : 4); f++) {
+        const fl = new THREE.Mesh(flagGeo, flagMats[side < 0 ? 0 : 1]);
+        const r = 3 + ((f * 5 + i * 3) % 8);
+        fl.position.set(side * (STAND_X + 1.4 + r * 1.55), 2.6 + r * 0.72, -SEG / 2 + (f + 0.5) * SEG / 4);
+        fl.rotation.y = side * Math.PI / 2; seg.add(fl);
+      }
       group.add(seg); segments.push({ seg, side });
     }
   }
@@ -110,6 +122,12 @@ export function buildStadium(scene, renderer, { quality, home, away }) {
   const towers = [];
   const towerMat = new THREE.MeshStandardMaterial({ color: "#1b2236", metalness: 0.6, roughness: 0.5 });
   const panelMat = new THREE.MeshBasicMaterial({ color: "#fffbe8", toneMapped: false });
+  const beamGeo = new THREE.CylinderGeometry(1.2, 9, 38, 20, 1, true);
+  const beamMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+    vertexShader: "varying float vY; varying vec3 vN; varying vec3 vV; void main(){ vY = uv.y; vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
+    fragmentShader: "varying float vY; varying vec3 vN; varying vec3 vV; void main(){ float rim = pow(abs(dot(vN, vV)), 1.5); gl_FragColor = vec4(vec3(1.,.93,.78) * .07 * vY * rim, 1.); }",
+  });
   for (let i = 0; i < 4; i++) for (const side of [-1, 1]) {
     const t = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, 34, 8), towerMat); pole.position.y = 17; t.add(pole);
@@ -119,6 +137,7 @@ export function buildStadium(scene, renderer, { quality, home, away }) {
       p.position.set(side * -0.25, 34.2 + b * 1.4, -1.6 + a * 1.6); p.rotation.y = -side * Math.PI / 2; t.add(p);
     }
     const s = new THREE.Sprite(glowMat); s.scale.set(26, 26, 1); s.position.set(side * -1, 35, 0); t.add(s);
+    if (quality !== "low") { const beam = new THREE.Mesh(beamGeo, beamMat); beam.position.set(side * -12, 18, 0); beam.rotation.z = side * -0.62; t.add(beam); }
     t.position.set(side * 44, 0, 0);
     group.add(t); towers.push({ t, i, side });
   }
@@ -138,13 +157,24 @@ export function buildStadium(scene, renderer, { quality, home, away }) {
     g.visible = false; group.add(g); goalPool.push(g);
   }
 
-  // ---------- Tunnel at kick-off ----------
+  // ---------- Players' tunnel at kick-off: concrete mouth, LED lintel, side walls ----------
   const tunnel = new THREE.Group();
-  const tMat = new THREE.MeshStandardMaterial({ color: "#0d1430", roughness: 0.7, metalness: 0.2 });
-  const arch = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.5, 8, 24, Math.PI), new THREE.MeshStandardMaterial({ color: "#ffd400", emissive: "#ffd400", emissiveIntensity: 0.35 }));
-  arch.position.set(0, 0, -6); tunnel.add(arch);
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 16, 20, 1, true, -Math.PI / 2, Math.PI), tMat);
-  tube.rotation.x = Math.PI / 2; tube.rotation.y = Math.PI; tube.position.set(0, 0, -14); tube.material.side = THREE.DoubleSide; tunnel.add(tube);
+  const conc = new THREE.MeshStandardMaterial({ color: "#1a2135", roughness: 0.85, metalness: 0.1 });
+  const W = 7, H = 3.6, D = 14;
+  for (const sx of [-1, 1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.8, H + 0.8, D), conc); w.position.set(sx * (W / 2 + 0.4), (H + 0.8) / 2, -D / 2 - 2); tunnel.add(w); }
+  const roofT = new THREE.Mesh(new THREE.BoxGeometry(W + 1.6, 0.8, D), conc); roofT.position.set(0, H + 0.4, -D / 2 - 2); tunnel.add(roofT);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ color: "#010308" })); back.position.set(0, H / 2, -D - 2); tunnel.add(back);
+  const lintelTex = ledTexture(["SHABIKI", "STADIUM RUSH"], [{ bg: "#06102a", fg: "#ffd400" }, { bg: "#ffd400", fg: "#06102a" }]);
+  lintelTex.repeat.set(0.5, 1);
+  const lintel = new THREE.Mesh(new THREE.PlaneGeometry(W + 1.6, 0.8), new THREE.MeshBasicMaterial({ map: lintelTex, toneMapped: false }));
+  lintel.position.set(0, H + 0.4, -1.99); lintel.rotation.y = Math.PI; tunnel.add(lintel);
+  const lintelF = lintel.clone(); lintelF.rotation.y = 0; lintelF.position.z = -1.98; tunnel.add(lintelF);
+  const strip = new THREE.MeshBasicMaterial({ color: "#ffd400", toneMapped: false });
+  for (const sx of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.08, H, 0.08), strip); st.position.set(sx * W / 2, H / 2, -1.95); tunnel.add(st); }
+  // light spilling out of the tunnel onto the grass
+  const spill = new THREE.Mesh(new THREE.PlaneGeometry(W, 9), new THREE.MeshBasicMaterial({ map: glowTexture("rgba(255,230,170,.55)"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  spill.rotation.x = -Math.PI / 2; spill.position.set(0, 0.02, 1.5); tunnel.add(spill);
+  // fake volumetric beams under each floodlight
   group.add(tunnel);
 
   return {

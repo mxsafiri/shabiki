@@ -251,7 +251,7 @@ function frame(now) {
   }
   const alpha = app.mode === "play" ? app.acc / DT : 1;
   const menu = app.mode === "menu" || !s;
-  world.render(menu ? null : s, app.prev, alpha, dt, { menu, ready: app.mode === "countdown" && s && s.tick === 0 });
+  world.render(menu ? null : s, app.prev, alpha, dt, { menu, menuZ: 15, ready: app.mode === "countdown" && s && s.tick === 0, showcase: app.mode === "results" && !$("#results").hidden });
 }
 // Test hook (only with ?debug in the URL): lets automated tests fast-forward a run
 if (new URLSearchParams(location.search).has("debug")) {

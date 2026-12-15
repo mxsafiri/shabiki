@@ -187,7 +187,8 @@ export function createWorld(canvas, { home, away, quality }) {
       if (opts.celebrate) poseCelebrate(player, time); else poseReady(player, time);
     } else {
       player.root.rotation.y = (s.lane * LANE_W - s.x) * 0.12;
-      if (opts.ready) poseReady(player, time);
+      if (opts.showcase) { player.root.rotation.y = 0; poseCelebrate(player, time); }
+      else if (opts.ready) poseReady(player, time);
       else if (celebrate > 0 && s.y <= 0 && s.slide <= 0) { celebrate -= frameDt; poseCelebrate(player, time); if (s.done) celebrate = 1; }
       else if (s.done) poseCelebrate(player, time);
       else if (s.stumble > 0) poseStumble(player, 1 - s.stumble / 54, player.phase);
@@ -201,7 +202,7 @@ export function createWorld(canvas, { home, away, quality }) {
     if (shieldMesh.visible) { shieldMesh.position.set(x, y + 0.95, z); shieldMesh.material.opacity = 0.12 + 0.06 * Math.sin(time * 8) + (s.shield < 120 ? 0.1 * Math.sin(time * 30) : 0); }
 
     // ----- Ball: kept close, touched every stride, popped up on jumps, flicked over the head on skills -----
-    if (s && !opts.menu && !opts.ready) {
+    if (s && !opts.menu && !opts.ready && !opts.showcase) {
       const touch = (Math.sin(player.phase) + 1) / 2;        // 0..1 through a stride
       let bz = z + 0.45 + touch * 0.42, bx = x + 0.08, by = 0.11;
       if (s.y > 0.001) { by = y + 0.35; bz = z + 0.35; }
@@ -315,10 +316,12 @@ export function createWorld(canvas, { home, away, quality }) {
 
     // ----- Camera: low chase cam with lag, FOV kick on boost, shake on hits -----
     const f = 1 - Math.pow(0.002, frameDt);
-    if (opts.menu) {
-      const t = time * 0.25;
-      camera.position.set(x + Math.sin(t) * 4.2, 1.7, z + 3.6 + Math.cos(t) * 1.2);
-      camera.lookAt(x, 1.15, z);
+    if (opts.menu || opts.showcase) {
+      // Orbit in front of the player. On tall phone screens frame them in the top half, above the menu.
+      const t = time * 0.25, tall = camera.aspect < 0.9;
+      const dist = tall ? 5.4 : 4.2;
+      camera.position.set(x + Math.sin(t) * dist, tall ? 1.9 : 1.7, z + 3.6 + Math.cos(t) * 1.2 + (tall ? 1.2 : 0));
+      camera.lookAt(x + (tall ? 0 : -1.4), tall ? -1.1 : 1.15, z);
       camera.fov = cam.baseFov; camera.updateProjectionMatrix();
     } else {
       cam.intro = Math.max(0, cam.intro - frameDt * 0.9);
