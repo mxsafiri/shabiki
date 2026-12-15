@@ -139,6 +139,9 @@
   const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = rand(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const today = () => new Date().toDateString();
 
+  // Feedback kit (fx.js): on in the phone game mode only; desktop stays as it was
+  const NOFX = { tap() {}, coins() {}, sound() {}, buzz() {}, levelUp() {}, countUp(el, a, b, f) { el.textContent = f(b); } };
+  const fx = () => (document.documentElement.classList.contains("game-mode") && window.MashabikiFX) || NOFX;
   function toast(html) {
     const el = document.createElement("div");
     el.className = "toast"; el.innerHTML = html;
@@ -147,6 +150,8 @@
   }
 
   function confetti(n = 80) {
+    n = Math.min(n, 120);                       // budget: phones stay smooth
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const box = $("#confetti");
     const colors = ["#3ddc97", "#ffd23f", "#ff7a2f", "#ffd6ec", "#2f8cff", "#a24bff"];
     for (let i = 0; i < n; i++) {
@@ -161,8 +166,17 @@
     }
   }
 
+  // Coins fly to the counter; crossing a level gets its own moment
+  function pointsFeedback(before) {
+    const gained = state.points - before; if (gained <= 0) return;
+    fx().coins(gained);
+    const lv = levelOf(state.points);
+    if (lv > levelOf(before)) setTimeout(() => fx().levelUp(LEVELS[lv][1]), 700);
+  }
   function addPoints(n, why) {
+    const before = state.points;
     state.points += n; save();
+    pointsFeedback(before);
     renderHud(true);
     renderLeaderboard();
     if (why) toast(`<b>+${n} pts</b> · ${esc(why)}`);
@@ -170,7 +184,8 @@
 
   // Points come back from the server after an action: show the change, bump the HUD
   function setPoints(total, why) {
-    const n = total - state.points; state.points = total; save();
+    const before = state.points, n = total - state.points; state.points = total; save();
+    pointsFeedback(before);
     renderHud(true); renderLeaderboard();
     if (why && n > 0) toast(`<b>+${n} pts</b> · ${esc(why)}`);
   }
@@ -428,7 +443,9 @@
 
   // ---------- HUD ----------
   function renderHud(bump) {
-    $("#hud-points").textContent = fmt(state.points);
+    const hp = $("#hud-points"), prev = hp.dataset.v === undefined ? state.points : +hp.dataset.v;
+    hp.dataset.v = state.points;
+    if (bump) fx().countUp(hp, prev, state.points, fmt); else hp.textContent = fmt(state.points);
     if (bump) {
       const el = $(".pill-points"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
     }
@@ -599,6 +616,7 @@
     const rip = () => {
       if (ripped) return; ripped = true;
       sealed.classList.add("rip");
+      fx().sound("tear"); fx().buzz(40);
       setTimeout(() => revealCards(pulled), 550);
     };
     sealed.addEventListener("click", rip);
@@ -617,6 +635,8 @@
       <a href="/p/${pc}" class="btn btn-ghost">Postcard from ${esc(artById[pc].special ? "the hosts" : artById[pc].nation)} ✉</a>
       <a href="#collection" class="btn btn-ghost" data-close>View my binder</a>
       <a href="#spend" class="btn btn-primary" data-close>Collect Fan Credit</a>`;
+    const sting = { rare: [30], epic: [30, 40, 40], legendary: [30, 40, 60, 40, 90] }[best];
+    if (sting) setTimeout(() => { fx().sound(best); fx().buzz(sting); }, cards.length * 250);
     if (best === "legendary") {
       const f = document.createElement("div"); f.className = "legend-flash"; document.body.appendChild(f);
       setTimeout(() => f.remove(), 1000);
@@ -864,6 +884,7 @@
         state.clears = (state.clears || 0) + 1;
         addPoints(50, `Unlocked at ${o.partner}`);
         save(); confetti(90);
+        setTimeout(() => { fx().sound("stamp"); fx().buzz(45); }, 250);
       }
       stage.innerHTML = `<span class="eyebrow">${esc(o.partner)}</span>
         <div class="ch-score">${score}/3</div>
@@ -1407,6 +1428,8 @@
     sendChat(text); input.value = "";
   });
   $(".emoji-btn").addEventListener("click", e => sendChat(e.currentTarget.dataset.emoji));
+  // A message sent anywhere (matchday chat, club rooms, replies) pops
+  document.addEventListener("submit", e => { if (e.target.closest(".chat-form")) { fx().sound("pop"); fx().buzz(8); } }, true);
   function sendChat(text) {
     pushChat("you", text, true);
     if (state.chatPts < 10) { state.chatPts++; addPoints(5, "Hyped the chat"); }
@@ -1717,7 +1740,7 @@
   // ---------- Screens: some sections open on their own, the rest stay in the scroll ----------
   // Play, How it works and Waitlist stay on the home scroll. These open as their own screen:
   const SCREENS = { spend: "Offers", packs: "Packs", collection: "My binder", watch: "Player Watch", clubs: "Fan clubs", leaderboard: "Ranks", profile: "Profile", partners: "Partners" };
-  let homeY = 0;
+  let homeY = 0, curScreen = null;
   function showScreen(id, sub) {
     const game = GAME(), grp = game && GROUPS[id];
     if (game) {                                   // the title video only runs while the title screen shows
@@ -1733,11 +1756,14 @@
         s.classList.toggle("view-on", i >= 0); s.style.order = i >= 0 ? i : "";
       });
       $("#view-title").textContent = grp ? grp.t : SCREENS[id];
+      if (game && grp && id !== curScreen) fx().sound("whoosh");
+      curScreen = id;
       setActive(id);
       if (sub) { const el = document.getElementById(sub); if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 30); }
       else window.scrollTo({ top: 0, behavior: "instant" });
     } else {
       const was = document.body.classList.contains("view-mode");
+      curScreen = null;
       document.body.classList.remove("view-mode");
       $$("#top > .view-on").forEach(s => s.classList.remove("view-on"));
       if (was) window.scrollTo({ top: homeY, behavior: "instant" });
@@ -1813,8 +1839,19 @@
   function refreshAll() {
     renderHud(); renderPacks(); renderCollection(); renderTrades(); renderPool(); renderRewards(); renderLeaderboard(); renderSpotRace(); renderPartners(); renderTabbar(); renderProfile();
   }
+  // Every tap on a button or link answers with a click and a short buzz (phones)
+  document.addEventListener("click", e => { if (e.target.closest("button, a[href], [role=button], label.me-row")) fx().tap(); }, true);
+  // Me → App settings
+  if (window.MashabikiFX) {
+    const F = window.MashabikiFX;
+    $("#set-sound").checked = F.settings.sound; $("#set-buzz").checked = F.settings.buzz;
+    $("#set-sound").addEventListener("change", e => { F.set("sound", e.target.checked); if (e.target.checked) F.sound("chime"); });
+    $("#set-buzz").addEventListener("change", e => { F.set("buzz", e.target.checked); if (e.target.checked) F.buzz(30); });
+  } else $("#me-settings").querySelectorAll("label.me-row").forEach(r => r.remove());
+  $("#me-install").addEventListener("click", () => window.MashabikiApp && window.MashabikiApp.install());
+  $("#me-share").addEventListener("click", () => $("#tb-share").click());
   if (window.MashabikiRadio) {
-    const R = window.MashabikiRadio; R.mount($("#radio-slot"));
+    const R = window.MashabikiRadio; R.mount($("#radio-slot")); R.mount($("#radio-slot-me"));
     let last = R.on + R.station.id;             // name the station when it changes (the phone header shows no label)
     R.onChange(r => { const k = r.on + r.station.id; if (k !== last && r.on) toast("📻 Mashabiki Radio · " + esc(r.station.name)); last = k; });
   }

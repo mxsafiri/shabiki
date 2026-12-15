@@ -1767,3 +1767,52 @@ html.game-mode .nav-hud { margin-left: auto; }
 .radio-chip b { white-space: nowrap; }
 html.game-mode .nav .radio-chip b { display: none; }
 html.game-mode .nav .radio-chip .rc-main { padding: 0 11px; }
+
+/* ---------- Feedback kit (fx.js) ---------- */
+.fx-coin {
+  position: fixed; z-index: 200; width: 22px; height: 22px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff7a8, var(--yellow) 50%, #c79a00); border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.fx-levelup {
+  position: fixed; inset: 0; z-index: 210; display: grid; place-content: center; justify-items: center; gap: 6px; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,212,0,.35), rgba(15,26,20,.82) 60%); color: #fff; text-align: center;
+  animation: lvIn .45s cubic-bezier(.2,1.5,.4,1) both;
+}
+.fx-levelup small { font: 800 13px/1 var(--font-display); letter-spacing: .2em; text-transform: uppercase; color: var(--yellow); }
+.fx-levelup b { font: 900 clamp(36px, 12vw, 64px)/1 var(--font-display); text-transform: uppercase; text-shadow: 0 5px 0 var(--ink); }
+.fx-lv-ring { width: 120px; height: 120px; border-radius: 50%; margin-bottom: 10px;
+  background: conic-gradient(var(--yellow) 0turn, var(--yellow) var(--p, 1turn), rgba(255,255,255,.15) 0); animation: lvRing .9s ease-out both;
+  -webkit-mask: radial-gradient(circle, transparent 46px, #000 47px); mask: radial-gradient(circle, transparent 46px, #000 47px); }
+.fx-levelup.out { animation: lvOut .45s ease both; }
+@property --p { syntax: "<angle>"; inherits: false; initial-value: 1turn; }
+@keyframes lvRing { from { --p: 0turn; } to { --p: 1turn; } }
+@keyframes lvIn { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes lvOut { to { opacity: 0; transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .fx-levelup, .fx-levelup.out, .fx-lv-ring { animation: none; } }
+
+/* Screens slide in like a game menu (phones) */
+html.game-mode body.view-mode #top > section.view-on { animation: gmIn .22s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes gmIn { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html.game-mode body.view-mode #top > section.view-on { animation: none; } }
+
+/* Me → App settings (phones only) */
+.me-settings { display: none; }
+html.game-mode .me-settings {
+  display: grid; gap: 10px; margin-top: 22px; padding: 16px; background: #fff; border: 2px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink);
+}
+.me-settings .pf-h { margin: 0 0 2px; }
+.me-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+.me-row > span:first-child { display: grid; gap: 2px; }
+.me-row b { font-weight: 800; } .me-row small { color: var(--muted); font-size: 12px; }
+.me-row input[type=checkbox] {
+  appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 52px; height: 30px; border-radius: 999px; border: 2px solid var(--ink);
+  background: #d9dedb; position: relative; cursor: pointer; transition: background .2s;
+}
+.me-row input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); transition: transform .22s cubic-bezier(.3,1.5,.5,1); }
+.me-row input[type=checkbox]:checked { background: var(--mint); }
+.me-row input[type=checkbox]:checked::after { transform: translateX(22px); }
+.me-row input[type=checkbox]:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.me-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.me-actions .btn { font-size: 13px; padding-left: 8px; padding-right: 8px; }
+#radio-slot-me { color: var(--ink); }

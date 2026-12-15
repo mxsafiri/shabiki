@@ -108,7 +108,7 @@
 .radio-chip .rc-main:focus-visible,.radio-chip .rc-next:focus-visible{outline:2px solid #ffd400;outline-offset:-4px}
 .radio-chip .rc-next{display:none;padding:0 11px 0 9px;border-left:2px solid currentColor;font-size:16px}
 .radio-chip.on{background:#ffd400;color:#0f1a14;border-color:#ffd400}.radio-chip.on .rc-next{display:inline-flex;border-color:rgba(15,26,20,.35)}
-.rc-eq{display:inline-flex;align-items:flex-end;gap:2px;height:13px}.rc-eq i{width:3px;height:4px;background:currentColor;border-radius:1px}
+.rc-eq{display:inline-flex;align-items:flex-end;gap:2px;height:13px}.rc-eq i{width:3px;height:7px;background:currentColor;border-radius:1px}.rc-eq i:nth-child(2){height:12px}.rc-eq i:nth-child(3){height:5px}
 .radio-chip.on .rc-eq i{animation:rcEq .9s ease-in-out infinite}.radio-chip.on .rc-eq i:nth-child(2){animation-delay:-.3s}.radio-chip.on .rc-eq i:nth-child(3){animation-delay:-.6s}
 @keyframes rcEq{0%,100%{height:3px}50%{height:13px}}@media (prefers-reduced-motion:reduce){.radio-chip.on .rc-eq i{animation:none;height:9px}}`;
   api.mount = function (host, opts) {
@@ -122,6 +122,7 @@
     api.onChange(r => {
       el.classList.toggle("on", r.on);
       el.querySelector(".rc-main").setAttribute("aria-pressed", String(r.on));
+      el.querySelector(".rc-main").setAttribute("aria-label", r.on ? "Mashabiki Radio on: " + r.station.name : "Mashabiki Radio");
       el.querySelector("b").textContent = r.on ? r.station.name : "Radio";
       el.title = r.on ? "Mashabiki Radio: " + r.station.name + " (tap to turn off)" : "Mashabiki Radio: original music while you play";
     });

@@ -349,6 +349,17 @@
         <h2>One fan. <span class="hl">One ID.</span></h2>
       </div>
       <div id="profile-body"></div>
+      <!-- Phone settings: what the "More" sheet held, plus the feedback switches -->
+      <div class="me-settings" id="me-settings">
+        <h4 class="pf-h">App</h4>
+        <label class="me-row"><span><b>Sound effects</b><small>Taps, coins and pack rips</small></span><input type="checkbox" id="set-sound" /></label>
+        <label class="me-row"><span><b>Vibration</b><small>Android phones</small></span><input type="checkbox" id="set-buzz" /></label>
+        <div class="me-row"><span><b>Mashabiki Radio</b><small>Original music while you play</small></span><span id="radio-slot-me"></span></div>
+        <div class="me-actions">
+          <button type="button" class="btn btn-ghost" id="me-install">⬇️ Add to home screen</button>
+          <button type="button" class="btn btn-ghost" id="me-share">📣 Share Mashabiki</button>
+        </div>
+      </div>
     </section>
 
     <section id="partners" class="section section-cream">
@@ -526,6 +537,7 @@
   <script src="artifacts.js"></script>
   <script src="/vendor/qrcode.js"></script>
   <script src="/radio.js"></script>
+  <script src="/fx.js"></script>
   <script src="app.js"></script>
   <script src="ui-select.js"></script>
   <script src="/pwa.js" defer></script>
