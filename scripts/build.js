@@ -11,7 +11,7 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out);
 const files = fs.readdirSync(root, { withFileTypes: true }).filter(e => e.isFile() && SITE.test(e.name)).map(e => e.name);
 for (const f of files) fs.copyFileSync(path.join(root, f), path.join(out, f));
-fs.cpSync(path.join(root, "assets"), path.join(out, "assets"), { recursive: true });
+fs.cpSync(path.join(root, "assets"), path.join(out, "assets"), { recursive: true, filter: (src) => !src.includes(path.join("assets", "rush", "source")) });
 if (!files.includes("index.html")) throw new Error("index.html is missing");
 // Stadium Rush: bundle the game (Three.js + game code) into one minified module
 const game = path.join(out, "games", "stadium-rush");
