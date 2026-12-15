@@ -44,6 +44,16 @@ function kitFor(code, handle = "") {
   return { shirt: k[0], shorts: k[1] === "#ffffff" && k[0] === "#ffffff" ? "#0b1530" : k[1], socks: k[0], trim: k[2], number: handle ? (num % 22) + 2 : 10, colors: k };
 }
 
+// Defenders in a battle wear the rival nation's flag colours; if both shirts would look alike,
+// the rival switches to its second flag colour (like an away kit)
+function rivalKit(rival, mine) {
+  const r = kitFor(rival), me = kitFor(mine);
+  const near = (a, b) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 90; };
+  if (!near(r.shirt, me.shirt)) return { ...r, number: 4 };
+  const alt = r.colors.find((c) => !near(c, me.shirt)) || "#0b1530";
+  return { ...r, shirt: alt, socks: alt, number: 4 };
+}
+
 // ---------- Menu ----------
 function renderNations() {
   $("#nation-grid").innerHTML = NATIONS.map((n) => `
@@ -286,6 +296,7 @@ function beginBattle(m, startPerf) {
   S.others.clear();
   startPlay({
     seed: m.seed, live: true, kit: kitFor(S.run.side, S.me.fan.handle), crowd: [na.kit, nb.kit], onEnd: onBattleEnd,
+    defenderKit: rivalKit(S.run.side === m.a ? m.b : m.a, S.run.side),
     opponents: () => opponentList(),
   });
   countdown(startPerf, () => game.go(startPerf));

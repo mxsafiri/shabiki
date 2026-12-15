@@ -82,7 +82,7 @@ export function createItems(scene, stadium) {
   function takePerson(kind) {
     let p = people.find((o) => !o.busy && o.kind === kind);
     if (!p) {
-      const kit = kind === "keeper" ? KEEPER_KIT : { ...DEF_KIT, number: 2 + people.length * 3 };
+      const kit = kind === "keeper" ? KEEPER_KIT : { ...defKit, number: 2 + people.length * 3 };
       const f = createFootballer(kit); const sh = blobShadow(1.3); f.root.add(sh);
       p = { kind, f, busy: false }; group.add(f.root); people.push(p);
     }
@@ -113,6 +113,14 @@ export function createItems(scene, stadium) {
     active.delete(rec.it.id);
   }
 
+  // Defenders wear the rival nation's colours in battles, Mashabiki navy and gold otherwise
+  let defKit = DEF_KIT;
+  function setDefenderKit(kit) {
+    const k = kit || DEF_KIT;
+    if (k === defKit) return;
+    defKit = k;
+    for (const p of people.filter((o) => o.kind === "def")) { group.remove(p.f.root); people.splice(people.indexOf(p), 1); }
+  }
   function reset() { for (const rec of [...active.values()]) release(rec); collected.clear(); knocked.clear(); lo = 0; }
 
   /** sim: the running sim; t: seconds since start (render clock) */
@@ -189,5 +197,5 @@ export function createItems(scene, stadium) {
   }
 
   const goalPos = (id) => { const rec = active.get(id); return rec && rec.goal ? rec.goal.position : null; };
-  return { update, onEvent, reset, goalPos, group };
+  return { update, onEvent, reset, setDefenderKit, goalPos, group };
 }

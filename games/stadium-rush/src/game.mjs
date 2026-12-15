@@ -80,7 +80,7 @@ export function createGame(canvas, { quality, audio, hud }) {
     inputs = []; queue = []; prev = { d: 0, x: 0, y: 0 }; phase = 0; shake = 0; fovKick = 0;
     tut = o.tutorial ? { i: 0, waiting: false } : null;
     makePlayer(o.kit);
-    items.reset(); ball.reset();
+    items.reset(); items.setDefenderKit(o.defenderKit || null); ball.reset();
     for (const g of ghosts.values()) scene.remove(g.f.root);
     ghosts.clear();
     stadium.setCrowdColors(o.crowd ? o.crowd[0] : o.kit.colors, o.crowd ? o.crowd[1] : o.kit.colors);
