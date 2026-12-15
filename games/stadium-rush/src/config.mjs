@@ -11,5 +11,5 @@ export function pickQuality() {
 export const QUALITY = [
   { tier: 0, name: "Lite", pixelRatio: 1, shadows: false, shadowSize: 512, crowdRows: 7, beams: false, particles: 300, antialias: false },
   { tier: 1, name: "Balanced", pixelRatio: 1.5, shadows: true, shadowSize: 1024, crowdRows: 10, beams: false, particles: 600, antialias: true },
-  { tier: 2, name: "High", pixelRatio: 2, shadows: true, shadowSize: 2048, crowdRows: 14, beams: true, particles: 900, antialias: true },
+  { tier: 2, name: "High", pixelRatio: 2, shadows: true, shadowSize: 2048, crowdRows: 14, beams: false, particles: 900, antialias: true },
 ];

@@ -22,14 +22,27 @@ export function createStadium(renderer, quality) {
   const uniforms = { uTime: { value: 0 }, uCheer: { value: 0 } };
 
   // ---------- Pitch ----------
-  const grass = canvasTex(256, 512, (x, w, h) => {
-    for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? "#1f7a37" : "#23883d"; x.fillRect(0, (i * h) / 8, w, h / 8); }
-    // fine noise for texture
-    const img = x.getImageData(0, 0, w, h);
-    for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 14; img.data[i] += n; img.data[i + 1] += n * 1.3; img.data[i + 2] += n * 0.6; }
-    x.putImageData(img, 0, 0);
-  }, { repeat: [6, 12], aniso: renderer.capabilities.getMaxAnisotropy() });
-  const pitchMat = new THREE.MeshStandardMaterial({ map: grass, roughness: 0.92, metalness: 0 });
+  // Real grass detail (Poly Haven scan, recoloured) with mowing stripes and a sheen added in the shader
+  const loader = new THREE.TextureLoader();
+  const tile = (url, srgb) => {
+    const t = loader.load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(24, 192);
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  const pitchMat = new THREE.MeshStandardMaterial({
+    map: tile("/assets/rush/tex/pitch_grass.jpg", true), normalMap: tile("/assets/rush/tex/pitch_normal.jpg"),
+    roughnessMap: tile("/assets/rush/tex/pitch_rough.jpg"), roughness: 1, metalness: 0, normalScale: new THREE.Vector2(0.55, 0.55),
+  });
+  pitchMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWorldP;")
+      .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWorldP = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWorldP;")
+      .replace("#include <map_fragment>", `#include <map_fragment>
+        float band = mod(floor(vWorldP.z / 5.5), 2.0);                       // mowing stripes, 5.5 m wide
+        float edge = smoothstep(0.0, 0.25, abs(fract(vWorldP.z / 5.5) - 0.5) * 2.0);
+        diffuseColor.rgb *= mix(0.84, 1.08, band) * mix(0.97, 1.0, edge);
+        float wear = smoothstep(2.6, 0.0, abs(vWorldP.x)) * 0.06;           // lightly worn running channel
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.05, 0.85), wear);`);
+  };
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(60, 480), pitchMat);
   pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true;
   const pitchGroup = new THREE.Group(); pitchGroup.add(pitch); group.add(pitchGroup);
@@ -71,7 +84,7 @@ export function createStadium(renderer, quality) {
     const merged = mergeGeos([b, h, arm]);
     return merged;
   })();
-  const fanMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const fanMat = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: false });
   fanMat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = uniforms.uTime; sh.uniforms.uCheer = uniforms.uCheer;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTime; uniform float uCheer;")
@@ -80,7 +93,13 @@ export function createStadium(renderer, quality) {
         float speed = 5.0 + 6.0 * uCheer;
         float hop = max(0.0, sin(uTime * speed + ph)) * (0.12 + 0.28 * uCheer);
         transformed.y += hop;
-        if (position.y > 0.8 && position.x > 0.15) { transformed.y += (0.35 + 0.25 * sin(uTime * 9.0 + ph)) * uCheer; }`);
+        if (position.y > 0.8 && position.x > 0.15) { transformed.y += (0.35 + 0.25 * sin(uTime * 9.0 + ph)) * uCheer; }`)
+      .replace("#include <color_vertex>", `#include <color_vertex>
+        // Two-tone fans: skin on head and arms, shirt colour on the body; stands are lit by spill, so dimmer
+        float hh = fract(sin((instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 0.63) * 12.9898) * 43758.5453);
+        vec3 skin = mix(vec3(0.16, 0.09, 0.05), vec3(0.42, 0.26, 0.16), hh);
+        if (position.y > 0.9 || position.x > 0.2) vColor.rgb = skin;
+        vColor.rgb *= 0.55 + 0.25 * fract(hh * 7.13);`);
   };
   const perRow = Math.floor(SEG / 0.62);
   const count = 2 * ROWS * perRow * SEGS;
@@ -121,7 +140,7 @@ export function createStadium(renderer, quality) {
     msgs.forEach((m, k) => { x.fillStyle = k % 2 ? "#ffd400" : "#ffffff"; x.fillText(m, px, h / 2 + 2); px += x.measureText(m).width + 46; x.fillStyle = "#19c25a"; x.fillRect(px - 30, h / 2 - 5, 10, 10); });
   }, { repeat: [1, 1] });
   boardTex.wrapS = THREE.RepeatWrapping;
-  const boardMat = new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false });
+  const boardMat = new THREE.MeshBasicMaterial({ map: boardTex, color: 0xc8c8c8 });
   const boardGeo = new THREE.BoxGeometry(0.15, 0.9, SEG - 0.2);
   // UVs so the texture runs along the length on the inner face
   for (const side of [-1, 1]) for (let k = 0; k < SEGS; k++) {
@@ -147,7 +166,7 @@ export function createStadium(renderer, quality) {
 
   // Light beams (cheap additive cones) and haze for atmosphere
   if (quality.beams) {
-    const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0.045, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0.016, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     for (let k = 0; k < SEGS; k += 4) for (const side of [-1, 1]) {
       const beam = new THREE.Mesh(new THREE.ConeGeometry(9, 30, 16, 1, true), beamMat);
       beam.position.set(side * 10, 13, -k * SEG - 6); beam.rotation.z = side * -0.55; moving.add(beam);

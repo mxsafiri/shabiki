@@ -9,6 +9,8 @@ import { createFootballer, blobShadow } from "./render/footballer.mjs";
 import { createBall } from "./render/ball.mjs";
 import { createItems } from "./render/items.mjs";
 import { createFx } from "./render/fx.mjs";
+import { createPost } from "./render/post.mjs";
+import { stadiumEnvironment } from "./render/envmap.mjs";
 
 const NAVY = 0x0b1530;
 
@@ -23,9 +25,12 @@ export function createGame(canvas, { quality, audio, hud }) {
   scene.background = new THREE.Color(NAVY);
   scene.fog = new THREE.Fog(0x101b3a, 60, 175);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 400);
+  scene.environment = stadiumEnvironment(renderer);      // floodlight reflections and soft fill
+  scene.environmentIntensity = 0.7;
+  const post = createPost(renderer, scene, camera, quality);
 
   // Lights: cool sky fill, warm floodlight key that follows the runner for crisp shadows
-  scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x1d3a1a, 0.85));
+  scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x1d3a1a, 0.45));
   const key = new THREE.DirectionalLight(0xfff1d6, 2.1);
   key.castShadow = quality.shadows;
   key.shadow.mapSize.set(quality.shadowSize, quality.shadowSize);
@@ -53,6 +58,7 @@ export function createGame(canvas, { quality, audio, hud }) {
   function resize() {
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h;
+    if (post) post.setSize(w, h);
     // Narrow (portrait) screens: wider view so all three lanes stay visible
     camera.fov = w / h < 0.8 ? 74 : 62; camera.updateProjectionMatrix();
     fx.setScale(h);
@@ -286,7 +292,8 @@ export function createGame(canvas, { quality, audio, hud }) {
     camera.position.set(cx + (Math.random() - 0.5) * sh, cy + (Math.random() - 0.5) * sh, cz);
     camera.lookAt(lx, ly, lz);
 
-    renderer.render(scene, camera);
+    if (post) post.render(dt, { speed: running && !ended ? Math.max(0, (s.v - 13) / 9) + (s.boost > 0 ? 0.6 : 0) : 0, hit: Math.min(1, shake * 2) });
+    else renderer.render(scene, camera);
 
     // HUD
     if (sim && running) hud.update({
