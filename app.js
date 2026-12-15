@@ -224,6 +224,16 @@
     return (qrCache[aid] = `<a class="qr-link" href="/p/${aid}" aria-label="Postcard: the places behind this artifact" title="Open the postcard">${svg}</a>`);
   }
 
+  // Stadium Rush trailer: plays (muted, looping) only while on screen, to save phone data and battery
+  (function promoVideo() {
+    const v = document.getElementById("rush-promo"); if (!v) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
+    }, { threshold: .35 }).observe(v);
+  })();
+
   // ---------- Card rendering ----------
   // ---------- Claim order ----------
   // Every design + rarity has its own mint counter. Claim a card and you get the

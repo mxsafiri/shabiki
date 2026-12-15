@@ -30,6 +30,8 @@ const audio = createAudio();
 const hud = createHud();
 const canvas = $("#stage");
 const game = createGame(canvas, { quality, audio, hud });
+// Promo capture hook (scripts/record-promo): only with ?promo in the URL
+if (/[?&]promo\b/.test(location.search)) window.__rush = game;
 const S = { me: null, nation: localStorage.getItem("rush_nation") || "tz", mode: null, run: null, match: null, poll: 0, live: 0, others: new Map(), offset: 0 };
 const input = createInput(canvas, { onAction: (a) => { audio.init(); game.action(a); }, onPause: () => togglePause() });
 $("#btn-skill").addEventListener("pointerdown", (e) => { e.preventDefault(); audio.init(); game.action("K"); });
