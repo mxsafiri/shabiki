@@ -149,3 +149,32 @@ npm test
 `npm test` signs up test phones (`+25571998…`, `+25571999…`) and deletes everything they created afterwards, then rewinds each claim counter to just after the highest number a remaining card holds, so tests don't use up real claim numbers. Still, prefer a Neon dev branch for testing.
 
 Locally, `WHATSAPP_PROVIDER=dev` and `SMS_PROVIDER=dev` print the code in the terminal, and `OTP_DEV_ECHO=1` also returns it in the response, so no message is needed. All three are refused in production.
+
+## Stadium Rush (3D game)
+
+`/games/stadium-rush/` is a Three.js football runner with **National Battles**: fans pick a country and race
+fans of another country, up to 4 v 4, in a live 90-second match. It reuses Shabiki accounts, the database and
+Fan Credit. Linked from the Play section.
+
+| Part | Where |
+|---|---|
+| Game rules (deterministic: same seed + same inputs = same score anywhere) | `games/stadium-rush/js/sim/` |
+| 3D, controls, sound, HUD, menus | `games/stadium-rush/` (`js/render`, `js/input.js`, `js/audio.js`, `js/main.js`) |
+| Leaderboards and nation pages | `games/stadium-rush/leaderboard.html`, `nation.html` |
+| API (profile country, ranked runs, leaderboards, nation page, match tickets) | `api/game.js` + `api/_lib/games.js` |
+| Match server (matchmaking, rooms, live state) | `realtime/` (Node + WebSockets, runs outside Vercel) |
+| Tables | `game_*` in `db/schema.sql`, countries and FC policies in `db/seed.sql` |
+
+**Scores are never trusted from the browser.** A ranked practice run gets its seed from the server, the browser
+sends only its inputs, and the server replays them to get the score. In battles the match server runs every
+player's game itself from their inputs. Fan Credit from the game goes to `pending_fc` (collected as usual) under
+`game_reward_policies`: once per policy per fan per day, capped by `GAME_FC_DAILY_CAP` (default 30), with an
+audit entry for each award. Guests can play (practice and battles) but nothing is saved and they earn no FC.
+
+**Running locally:** `npm run dev` (site + API on :3000) and `npm run realtime` (match server on :3101).
+Open several browser profiles to play a battle against yourself.
+
+**Deploying the match server:** Vercel functions can't hold WebSocket connections, so `realtime/` runs on its
+own host. `fly.toml` deploys it to Fly.io in Johannesburg with `realtime/Dockerfile`. It needs the same
+`AUTH_SECRET` and `DATABASE_URL` as Vercel plus `ALLOWED_ORIGINS` (your site's address). Then set
+`REALTIME_URL=wss://<app>.fly.dev` in Vercel. Until `REALTIME_URL` is set, National Battles show "opens soon".

@@ -1,0 +1,25 @@
+# Stadium Rush match server on Fly.io (Johannesburg, nearest region to East Africa).
+# Setup: fly launch --no-deploy --copy-config; fly secrets set AUTH_SECRET=... DATABASE_URL=... ALLOWED_ORIGINS=https://shabiki-lilac.vercel.app
+# Then: fly deploy. Put wss://<app>.fly.dev in Vercel as REALTIME_URL.
+app = "shabiki-rush"
+primary_region = "jnb"
+
+[build]
+  dockerfile = "realtime/Dockerfile"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"     # matches hold state in memory: keep one machine running
+  min_machines_running = 1
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  path = "/health"
+  timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

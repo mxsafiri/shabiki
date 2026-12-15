@@ -128,4 +128,4 @@ async function audit(actorId, action, detail = {}) {
   await q("insert into audit_log (actor_id, action, detail) values ($1, $2, $3)", [actorId, action, detail]);
 }
 
-module.exports = { db, q, tx, closeDb, driver, httpError, readJson, send, route, clientIp, isProd, hmac, sha256, randomCode, CODE_ALPHABET, createSession, currentUser, requireUser, endSession, audit };
+module.exports = { db, q, tx, closeDb, driver, httpError, readJson, send, route, clientIp, isProd, secret, hmac, sha256, randomCode, CODE_ALPHABET, createSession, currentUser, requireUser, endSession, audit };

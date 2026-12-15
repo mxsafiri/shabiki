@@ -41,6 +41,8 @@
       <div class="menu-foot">
         <button class="link" id="how-btn">How to play</button>
         <span class="dot">·</span>
+        <a class="link" href="/games/stadium-rush/leaderboard.html">Leaderboards</a>
+        <span class="dot">·</span>
         <span>Best <b id="pb">0</b></span>
         <span class="dot">·</span>
         <button class="link" id="mute-btn" aria-pressed="false">Sound on</button>
@@ -63,6 +65,32 @@
     </div>
   </section>
 
+  <!-- National Battle: queue -->
+  <section class="screen sheet" id="queue" hidden>
+    <div class="panel battle-panel">
+      <span class="kicker">National Battle</span>
+      <div class="q-me"><span class="flagbig" id="q-flag"></span><div><h2 id="q-title">Finding a rival nation</h2><p class="fine" id="q-sub">Matching you with fans from another country</p></div></div>
+      <div class="q-radar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="q-counts" id="q-counts"></div>
+      <p class="fine" id="q-note">Teams are always equal size, up to 4 v 4. Every player is a real fan.</p>
+      <div class="row-btns"><button class="btn btn-glass" id="q-cancel">Cancel</button><button class="btn btn-glass" id="q-practice">Practice instead</button></div>
+    </div>
+  </section>
+
+  <!-- National Battle: lobby -->
+  <section class="screen sheet" id="lobby" hidden>
+    <div class="panel battle-panel lobby">
+      <span class="kicker">National Battle · 90 sec</span>
+      <div class="versus">
+        <div class="side" id="lob-a"></div>
+        <div class="vs">VS</div>
+        <div class="side" id="lob-b"></div>
+      </div>
+      <div class="kick"><span>Kick-off in</span> <b id="lob-count">8</b></div>
+      <button class="btn btn-gold" id="lob-ready">I'm ready</button>
+    </div>
+  </section>
+
   <!-- HUD -->
   <div class="hud" id="hud" hidden>
     <div class="hud-top">
@@ -77,6 +105,7 @@
     <div class="progress" aria-hidden="true"><div class="track"><i class="pb-mark" id="pb-mark"></i><i class="me-mark" id="me-mark"></i><span id="rival-marks"></span></div></div>
     <div class="callouts" id="callouts" aria-live="polite"></div>
     <div class="hint-toast" id="hint" hidden></div>
+    <div class="net-toast" id="net-toast" hidden></div>
     <div class="hud-bottom">
       <div class="scorecard">
         <span class="lbl">Score</span>
@@ -116,9 +145,14 @@
         <div><b id="res-combo">0</b><span>best combo</span></div>
         <div><b id="res-goals">0</b><span>goals</span></div>
       </div>
+      <div class="res-battle" id="res-battle" hidden>
+        <div class="res-teams" id="res-teams"></div>
+        <ol class="res-rank" id="res-rank"></ol>
+      </div>
       <div class="res-fc" id="res-fc"></div>
       <div class="res-actions">
         <button class="btn btn-gold" id="again-btn">Play again</button>
+        <a class="btn btn-glass" id="lb-btn" href="/games/stadium-rush/leaderboard.html">Leaderboard</a>
         <a class="btn btn-glass" href="/#play">Back to Shabiki</a>
       </div>
     </div>
