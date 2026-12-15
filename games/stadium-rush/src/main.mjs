@@ -87,7 +87,16 @@ function menuBackdrop() {
   game.prepare({ seed: "menu", kit: kitFor(S.nation, S.me && S.me.fan ? S.me.fan.handle : ""), crowdNations: [S.nation, S.nation] });
 }
 
+// "Add to home screen": pwa.js tells us when this phone can install the app
+function wireInstall() {
+  const b = $("#btn-install"); if (!b) return;
+  const hook = () => window.MashabikiApp && window.MashabikiApp.onChange((st) => { b.hidden = !st.canInstall; });
+  if (window.MashabikiApp) hook(); else window.addEventListener("load", hook);
+  b.addEventListener("click", () => window.MashabikiApp && window.MashabikiApp.install());
+}
+
 async function boot() {
+  wireInstall();
   renderNations();
   // Realistic players load alongside the account; give up waiting after 9 s and use built-in figures meanwhile
   const chars = Promise.race([loadCharacters(quality), new Promise((r) => setTimeout(r, 9000))]);

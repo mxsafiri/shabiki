@@ -7,6 +7,7 @@ import { buildCourse, buildTutorial, TUTORIAL_STEPS, LANE_W, KIND } from "./shar
 import { createStadium } from "./render/stadium.mjs";
 import { blobShadow } from "./render/footballer.mjs";
 import { makeFootballer } from "./render/characters.mjs";
+import { buzz, keepAwake } from "./device.mjs";
 import { createBall } from "./render/ball.mjs";
 import { createItems } from "./render/items.mjs";
 import { createFx } from "./render/fx.mjs";
@@ -75,6 +76,7 @@ export function createGame(canvas, { quality, audio, hud }) {
 
   /** prepare({ seed, kit, tutorial, opponents }) – build the course and line up in the tunnel */
   function prepare(o) {
+    keepAwake(false);
     opts = o; ended = false; running = false; paused = false; celebrateT = 0;
     const course = o.tutorial ? buildTutorial() : buildCourse(o.seed);
     sim = createSim(course);
@@ -90,6 +92,7 @@ export function createGame(canvas, { quality, audio, hud }) {
 
   /** go(startAtMs) – begin the run; battles pass the shared server start time */
   function go(startAt = performance.now()) {
+    keepAwake(true);
     frame0Time = startAt; running = true; lastNow = performance.now();
     audio.whistle(); audio.crowdLevel(0.32);
   }
@@ -138,15 +141,15 @@ export function createGame(canvas, { quality, audio, hud }) {
       }
       case "pickup":
         fx.spawn(px, 1, pz - 0.5, { n: 26, color: e.kind === "mult" ? 0x19c25a : e.kind === "boost" ? 0xffd400 : 0x12c6ef, speed: 3, up: 3, life: 0.7, size: 0.12 });
-        audio.pickup(); hud.flash(e.kind); hud.float(e.kind === "mult" ? "DOUBLE POINTS" : e.kind === "boost" ? "SPEED BOOST" : "SHIELD", e.kind, 0.5);
+        audio.pickup(); buzz(18); hud.flash(e.kind); hud.float(e.kind === "mult" ? "DOUBLE POINTS" : e.kind === "boost" ? "SPEED BOOST" : "SHIELD", e.kind, 0.5);
         if (e.kind === "boost") fovKick = 1;
         break;
       case "hit":
-        shake = 0.45; audio.hit(); hud.hit();
+        shake = 0.45; audio.hit(); buzz([45, 30, 25]); hud.hit();
         fx.spawn(px, 0.2, pz - 0.6, { n: 22, color: [0x3d8a3a, 0x6dbb4a, 0xe8e0c8], speed: 3, up: 3, life: 0.6, size: 0.1, gravity: -12 });
         stadium.cheer(0.4);
         break;
-      case "block": audio.block(); hud.float("SHIELD SAVED YOU", "shield", 0.5); fx.spawn(px, 1, pz, { n: 30, color: 0x12c6ef, speed: 4, up: 2, life: 0.5, size: 0.14 }); break;
+      case "block": audio.block(); buzz(30); hud.float("SHIELD SAVED YOU", "shield", 0.5); fx.spawn(px, 1, pz, { n: 30, color: 0x12c6ef, speed: 4, up: 2, life: 0.5, size: 0.14 }); break;
       case "clean": hud.float(e.kind === "bar" ? "+15 SLIDE" : "+15 CLEAN", "white", 0.55); break;
       case "dodge": hud.float("+10 DODGE", "white", 0.55); break;
       case "skillBeat": hud.float("+40 NUTMEG!", "gold", 0.55); audio.combo(); stadium.cheer(1.2); fx.spawn(px, 0.6, pz - 1, { n: 24, color: [0xffd400, 0xffffff], speed: 3, up: 3, life: 0.6 }); break;
@@ -162,7 +165,7 @@ export function createGame(canvas, { quality, audio, hud }) {
         const tx = (e.type === "goal" ? e.lane : e.keeper) * LANE_W * 1.1;
         if (gp) ball.shoot({ x: px, z: pz - 0.5 }, { x: tx, y: e.type === "goal" ? 1.6 : 1.1, z: gp.z + (e.type === "goal" ? -0.6 : 1.2) }, 0.55);
         if (e.type === "goal") {
-          audio.goal(); stadium.cheer(3); hud.goal();
+          audio.goal(); buzz([25, 40, 25, 40, 60]); stadium.cheer(3); hud.goal();
           setTimeout(() => gp && fx.spawn(tx, 2, gp.z, { n: 80, color: opts.kit.colors.map((c) => new THREE.Color(c).getHex()), speed: 6, up: 6, life: 1.6, size: 0.16, gravity: -5 }), 550);
         } else { audio.save(); hud.float("SAVED!", "red", 0.5); }
         break;
@@ -175,7 +178,7 @@ export function createGame(canvas, { quality, audio, hud }) {
 
   function finish() {
     if (ended) return;
-    ended = true; celebrateT = 0;
+    ended = true; celebrateT = 0; keepAwake(false);
     audio.whistle(true); audio.crowd("roar"); stadium.cheer(4);
     const summary = sim.summary();
     setTimeout(() => opts.onEnd && opts.onEnd({ summary, inputs: inputs.slice(), seed: opts.seed, tutorial: !!opts.tutorial }), 1600);

@@ -1,0 +1,24 @@
+{
+  "name": "Mashabiki · Super fan",
+  "short_name": "Mashabiki",
+  "description": "Prove you're a super fan: rip packs, collect and trade, play Stadium Rush for your nation and unlock real offers.",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#006b45",
+  "theme_color": "#006b45",
+  "lang": "en",
+  "categories": ["sports", "games", "entertainment"],
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Play Stadium Rush", "short_name": "Stadium Rush", "url": "/games/stadium-rush/?source=app", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Rip a pack", "short_name": "Packs", "url": "/?source=app#packs", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

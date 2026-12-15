@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Offline · Mashabiki</title>
+  <meta name="theme-color" content="#006b45" />
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body { display: grid; place-items: center; background: #006b45; color: #fff; font: 500 16px/1.5 Inter, system-ui, sans-serif; text-align: center; padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom); box-sizing: border-box; }
+    img { width: 84px; height: 84px; border-radius: 22px; }
+    h1 { font: 900 26px/1.15 system-ui, sans-serif; margin: 18px 0 6px; letter-spacing: -.01em; }
+    p { margin: 0 auto 22px; max-width: 30ch; opacity: .85; }
+    button { font: 800 16px system-ui, sans-serif; padding: 14px 26px; border-radius: 999px; border: 3px solid #0b1530; background: #ffd400; color: #0b1530; box-shadow: 0 4px 0 #0b1530; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/assets/icons/icon-192.png" alt="" />
+    <h1>You're offline</h1>
+    <p>Mashabiki needs a connection for packs, scores and battles. Check your data or Wi-Fi and try again.</p>
+    <button onclick="location.reload()">Try again</button>
+  </main>
+</body>
+</html>

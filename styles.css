@@ -1657,3 +1657,16 @@ body.view-mode .view-bar {
 .rush-sub { font: 500 14px/1.4 var(--font-body); color: #dfe7ff; max-width: 460px; }
 .rush-cta { flex: none; background: var(--yellow); color: #0b1530; font: 900 15px var(--font-body); padding: 14px 18px; border-radius: 14px; }
 @media (max-width: 560px) { .rush-feature { flex-direction: column; align-items: stretch; } .rush-cta { text-align: center; } }
+
+/* ============ Phone app feel (installed to the home screen, and in the mobile browser) ============ */
+html { -webkit-text-size-adjust: 100%; }
+a, button, .btn, [role="button"], .tb-tile, .tabbar a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.tabbar, .tb-tile, .btn, .nav { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button.tb-tile { font: inherit; cursor: pointer; }
+.is-app .tb-install { display: none; }
+@media (max-width: 1100px) { body { --pwa-bottom: 96px; } }
+/* Installed app: the status bar sits over the page, so give it a brand-green band and push the nav below it */
+.is-app body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top); background: #006b45; z-index: 60; }
+.is-app .nav { padding-top: calc(12px + env(safe-area-inset-top)); top: 0; }
+.is-app { overscroll-behavior-y: none; }
+.is-app body { overscroll-behavior-y: none; }

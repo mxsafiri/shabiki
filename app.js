@@ -1634,6 +1634,15 @@
   $("#tb-more").addEventListener("click", () => toggleSheet(!sheet.classList.contains("open")));
   sheet.addEventListener("click", e => { if (e.target.closest("[data-sheet-close], .tb-tile")) toggleSheet(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") toggleSheet(false); });
+  // Install to the home screen (pwa.js) and share the site with the phone's own share sheet
+  $("#tb-install").addEventListener("click", () => window.MashabikiApp && window.MashabikiApp.install());
+  $("#tb-share").addEventListener("click", async () => {
+    const data = { title: "Mashabiki", text: "Prove you're a super fan: rip packs, play Stadium Rush for your nation and unlock real offers.", url: location.origin + "/" };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else { await navigator.clipboard.writeText(data.url); toast("Link copied. Send it to your crew!"); }
+    } catch (e) { /* closed the share sheet */ }
+  });
 
   // ---------- Screens: some sections open on their own, the rest stay in the scroll ----------
   // Play, How it works and Waitlist stay on the home scroll. These open as their own screen:

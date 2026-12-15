@@ -6,6 +6,13 @@
   <title>Stadium Rush · Mashabiki</title>
   <meta name="description" content="Stadium Rush: a 3D football runner where fans race for their nation. Run the pitch, beat the fans, represent your nation." />
   <meta name="claude:search" content="Stadium Rush, a 3D football endless-runner game inside the Mashabiki fan site: dribble through a floodlit stadium, dodge defenders and tackles, score past keepers, and race four-a-side national team battles against fans of another country." />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Mashabiki" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0b1530" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -102,6 +109,9 @@
         <button class="btn btn-ghost" id="btn-tutorial">How to play</button>
         <button class="btn btn-ghost" id="btn-boards">Leaderboards</button>
       </div>
+      <button class="install-chip" id="btn-install" hidden>
+        <img src="/assets/icons/icon-192.png" alt="" /><span><b>Add Stadium Rush to your home screen</b><small>Full screen, faster loading, one tap to play</small></span>
+      </button>
       <p class="fine" id="menu-fine"></p>
       <ul class="controls-hint">
         <li><span class="kb">A</span><span class="kb">D</span> or swipe ← → move</li>
@@ -199,5 +209,6 @@
   <div class="boot" id="boot"><div class="boot-ball"></div><p>Loading the stadium…</p></div>
 
   <script type="module" src="game.js"></script>
+  <script src="/pwa.js" defer></script>
 </body>
 </html>
