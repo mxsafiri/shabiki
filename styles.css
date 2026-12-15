@@ -508,6 +508,17 @@ mark, .hl {
 .left { font-size: 12px; color: var(--muted); }
 
 /* ---------- Games ---------- */
+/* Stadium Rush entry card (the game lives at /games/stadium-rush/) */
+.rush-card { position: relative; display: grid; gap: 6px; padding: 22px 24px; margin-bottom: 22px; border-radius: var(--radius); color: var(--white); overflow: hidden;
+  background: radial-gradient(ellipse at 85% 0%, rgba(255, 244, 214, .35), transparent 45%), linear-gradient(160deg, #0b1a40 0%, #06102a 55%, #0b3d24 100%); box-shadow: var(--shadow-soft); }
+.rush-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: repeating-linear-gradient(90deg, #237a30 0 40px, #2b8a38 40px 80px); opacity: .55; transform: perspective(300px) rotateX(55deg); transform-origin: bottom; }
+.rush-card > * { position: relative; z-index: 1; }
+.rush-tag { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--yellow); }
+.rush-title { font-family: var(--font-display); font-size: clamp(30px, 5vw, 44px); line-height: 1; }
+.rush-title i { font-style: normal; color: var(--yellow); }
+.rush-sub { font-weight: 600; opacity: .85; }
+.rush-go { justify-self: start; margin-top: 8px; }
+.rush-card:hover .rush-go { transform: translateY(-1px); }
 .game-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
 .game-panel {
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(20px, 4vw, 40px);
