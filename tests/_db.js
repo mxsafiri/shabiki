@@ -20,6 +20,7 @@ async function cleanupUsers(users, ...first) {
     `delete from audit_log where actor_id in (${users})`,
     `delete from trades where from_user in (${users}) or to_user in (${users})`,
     `delete from cards where owner_id in (${users}) or first_claimer_id in (${users})`,
+    `delete from ticket_wins where user_id in (${users})`,
     `delete from pack_purchases where user_id in (${users})`,
     `delete from fans where user_id in (${users})`,
     `delete from users where id in (${users})`,

@@ -89,3 +89,21 @@ test("paid packs are refused when payments are off", async () => {
   finally { delete process.env.PAYMENTS; }
   assert.equal((await call("/api/packs/open", { method: "POST", cookie, body: { pack: "gold" } })).status, 400);
 });
+
+test("match tickets: none while the pool is 'soon', never more than the pool holds", async () => {
+  const { rollTicket } = require("../api/_lib/cards");
+  const cookie = await signUp(6, "test_tix");
+  assert.equal((await call("/api/packs/open", { method: "POST", cookie, body: { pack: "free" } })).status, 200);
+  const { rows: [p] } = await q("select p.id, p.user_id from pack_purchases p join fans f on f.user_id = p.user_id where f.handle = 'test_tix'");
+  const { rows: [was] } = await q("select status, remaining from ticket_pools where id = 'match-1000'");
+  try {
+    await q("update ticket_pools set status = 'soon' where id = 'match-1000'");
+    assert.equal(await rollTicket(p.user_id, "free", p.id, 10000), null, "a pool that isn't live pays nothing");
+    await q("update ticket_pools set status = 'live', remaining = 1 where id = 'match-1000'");
+    const t = await rollTicket(p.user_id, "free", p.id, 10000);
+    assert.match(t.code, /^TIX-[0-9A-F]{4}-[0-9A-F]{4}$/);
+    assert.equal(await rollTicket(p.user_id, "free", p.id, 10000), null, "an empty pool pays nothing");
+    const g = await call("/api/packs/open");
+    assert.equal(g.json.pool.remaining, 0); assert.equal(g.json.pool.total, 1000);
+  } finally { await q("update ticket_pools set status = $1, remaining = $2 where id = 'match-1000'", [was.status, was.remaining]); }
+});

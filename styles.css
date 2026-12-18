@@ -1868,3 +1868,31 @@ html.game-mode #packs .section-head .sub { margin-top: 6px; }
 html.game-mode #packs .section-head .demo-note { display: block; font-size: 12px; line-height: 1.35; }
 html.game-mode { scroll-padding-top: 124px; }
 @media (max-width: 359px) { html.game-mode .odds { grid-template-columns: 1fr; } html.game-mode .pack { grid-template-columns: 92px 1fr; } html.game-mode .pack-art { width: 92px; } }
+
+/* ---- Match ticket pool strip + win ---- */
+.tix-strip {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; padding: 10px 14px;
+  background: var(--ink); color: #fff; border-radius: 14px; box-shadow: 0 4px 0 rgba(15,26,20,.25);
+  font-size: 13px; line-height: 1.2;
+}
+.tix-strip[hidden] { display: none; }
+.tix-ico { font-size: 20px; }
+.tix-strip b { font: 800 14px/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; color: var(--yellow); }
+.tix-strip span:not(.tix-ico) { opacity: .8; }
+.tix-strip em { margin-left: auto; font: 800 11px/1 var(--font-display); font-style: normal; text-transform: uppercase; letter-spacing: .05em;
+  background: var(--yellow); color: var(--ink); border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
+html.game-mode .tix-strip { display: grid; grid-template-columns: auto 1fr auto; column-gap: 9px; row-gap: 3px; margin-bottom: 18px; padding: 10px 12px; }
+html.game-mode .tix-strip[hidden] { display: none; }
+html.game-mode .tix-ico { grid-row: span 2; }
+html.game-mode .tix-strip em { grid-column: 3; grid-row: 1 / span 2; align-self: center; margin: 0; }
+html.game-mode .tix-strip span:not(.tix-ico) { grid-column: 2; font-size: 12px; }
+.tix-win {
+  flex-basis: 100%; width: 100%; max-width: 360px; margin: 0 auto 8px; text-align: center; padding: 14px 16px;
+  background: linear-gradient(135deg, #ffe45c, #ffd400 50%, #f3b600); color: var(--ink); border: 2px solid var(--ink);
+  border-radius: 14px; box-shadow: 0 5px 0 var(--ink); display: grid; gap: 4px;
+  -webkit-mask: radial-gradient(circle 9px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 9px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+.tix-win span { font: 800 13px/1 var(--font-display); text-transform: uppercase; letter-spacing: .05em; }
+.tix-win b { font: 900 26px/1 "Archivo", sans-serif; font-stretch: 75%; letter-spacing: .04em; }
+.tix-win small { font-size: 12px; opacity: .8; }

@@ -547,6 +547,17 @@
   // Signed out, the free pack button leads to sign-in
   function freeAvailable() { return !state.account || state.freeAvailable; }
 
+  // Sponsor ticket pool: any pack can hold a match ticket. The server rolls it and counts what's left.
+  let ticketPool = null;
+  function renderTickets() {
+    const el = $("#tix-strip"); if (!el || !ticketPool) return;
+    const live = ticketPool.status === "live";
+    el.hidden = ticketPool.status === "ended";
+    el.innerHTML = `<span class="tix-ico" aria-hidden="true">🎟</span><b>${fmt(ticketPool.total)} match tickets</b><span>Any pack could hold one</span>`
+      + `<em>${live ? `${fmt(ticketPool.remaining)} left` : "Coming soon"}</em>`;
+  }
+  api("packs/open").then(r => { ticketPool = r.pool; renderTickets(); }).catch(() => {});
+
   function renderPacks() {
     $("#packs-grid").innerHTML = PACKS.map(pk => {
       const odds = RARITIES.map((r, i) => pk.odds[i] ? `<li><span><i style="background:${RARITY_COLOR[r]}"></i>${RARITY[r].label}</span><b>${pk.odds[i]}%</b></li>` : "").join("");
@@ -578,7 +589,7 @@
   }
 
   // The server rolls the pack, hands out claim numbers and saves the cards; we only animate the result
-  let opening = false;
+  let opening = false, revealTicket = null;
   async function openPack(id) {
     const pk = PACKS.find(p => p.id === id);
     if (!pk || opening) return;
@@ -593,6 +604,8 @@
     state.cards.push(...pulled);
     state.pendingCredit = r.pendingFc; state.credit = r.creditFc;
     revealPoints = r.points;
+    revealTicket = r.ticket || null;
+    if (revealTicket && ticketPool) { ticketPool.remaining = Math.max(0, ticketPool.remaining - 1); renderTickets(); }
 
     // Modal animation
     const modal = $("#pack-modal");
@@ -631,6 +644,11 @@
       `<div class="reveal rv-${c.rarity}" style="animation-delay:${i * .25}s"><span class="rv-glow" aria-hidden="true"></span>${cardHTML(c)}<div class="reveal-label"><span class="r-tag ${c.rarity}">${RARITY[c.rarity].label}</span><span class="rv-no">№${String(c.serial).padStart(3, "0")}</span><b>${tierOf(c.serial).label}</b></div></div>`).join("");
     bindCardInteractions($("#pack-stage"));
     const pc = cards[cards.length - 1].aid;
+    if (revealTicket) {
+      $("#pack-modal-title").textContent = "🎟 You won a match ticket!";
+      $("#pack-stage").insertAdjacentHTML("afterbegin", `<div class="tix-win"><span>🎟 ${esc(revealTicket.title)}</span><b>${esc(revealTicket.code)}</b><small>Screenshot it. We'll message you.</small></div>`);
+      setTimeout(() => { fx().sound("legendary"); fx().buzz([30, 40, 60, 40, 90]); confetti(120); }, 300);
+    }
     $("#pack-actions").innerHTML = `
       <a href="/p/${pc}" class="btn btn-ghost">Postcard from ${esc(artById[pc].special ? "the hosts" : artById[pc].nation)} ✉</a>
       <a href="#collection" class="btn btn-ghost" data-close>View my binder</a>

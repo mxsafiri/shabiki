@@ -25,3 +25,7 @@ insert into clubs (id, name, kind, city) values
   ('ng', 'Nigeria', 'nation', null), ('sn', 'Senegal', 'nation', null), ('ma', 'Morocco', 'nation', null),
   ('eg', 'Egypt', 'nation', null), ('gh', 'Ghana', 'nation', null), ('ci', 'Ivory Coast', 'nation', null)
 on conflict (id) do nothing;
+
+-- 1,000 match tickets. Stays 'soon' until the sponsor and licence are in; then: update ticket_pools set status = 'live' where id = 'match-1000'
+insert into ticket_pools (id, title, total, remaining) values ('match-1000', 'Match tickets', 1000, 1000)
+on conflict (id) do update set title = excluded.title;

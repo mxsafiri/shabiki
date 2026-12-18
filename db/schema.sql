@@ -329,3 +329,24 @@ create table if not exists rush_rewards (
   unique (user_id, policy, day, n),
   unique (run_id, policy)
 );
+
+-- Sponsor ticket pools (e.g. 1,000 match tickets). Any pack can hold one; the server rolls it.
+-- A pool awards nothing until its status is 'live' (sponsor signed, gaming licence in place).
+create table if not exists ticket_pools (
+  id         text primary key,
+  title      text not null,
+  total      integer not null check (total > 0),
+  remaining  integer not null check (remaining >= 0),
+  status     text not null default 'soon' check (status in ('soon', 'live', 'ended')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists ticket_wins (
+  code         text primary key,                -- TIX-XXXX-XXXX
+  pool_id      text not null references ticket_pools(id),
+  user_id      uuid not null references users(id),
+  purchase_id  uuid not null unique references pack_purchases(id),
+  status       text not null default 'unused' check (status in ('unused', 'used', 'void')),
+  won_at       timestamptz not null default now()
+);
+create index if not exists ticket_wins_user_idx on ticket_wins (user_id);

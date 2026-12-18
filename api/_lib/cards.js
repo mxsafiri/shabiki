@@ -13,6 +13,10 @@ const PACKS = {
   legend:  { price: 5000, cards: 5, odds: [30, 40, 22, 8], guarantee: "epic" },
 };
 
+// Chance a pack holds a match ticket, in basis points (100 = 1%)
+const TICKET_BP = { free: 20, starter: 50, pro: 150, legend: 400 };
+const TICKET_POOL = "match-1000";
+
 function rollRarity(odds) {
   let n = crypto.randomInt(0, 10000) / 100;
   for (let i = 0; i < odds.length; i++) if ((n -= odds[i]) < 0) return RARITIES[i];
@@ -59,8 +63,9 @@ async function openPack(userId, packId) {
   const fan = await q("select 1 from fans where user_id = $1", [userId]);
   if (!fan.rows[0]) throw httpError(409, "Create your fan profile first");
   const pay = payment(pack);
+  let purchase;
   try {
-    await q(`insert into pack_purchases (user_id, pack_type, amount_tzs, status, provider, provider_ref, paid_at) values ($1, $2, $3, $4, $5, $6, now())`,
+    purchase = await q(`insert into pack_purchases (user_id, pack_type, amount_tzs, status, provider, provider_ref, paid_at) values ($1, $2, $3, $4, $5, $6, now()) returning id`,
       [userId, packId, pack.price, pay ? pay.status : "paid", pay ? pay.provider : "free", pay ? null : freeRef(userId)]);
   } catch (e) {
     if (e.code === "23505") throw httpError(409, "Your free pack is used. Come back tomorrow.");
@@ -73,7 +78,28 @@ async function openPack(userId, packId) {
   for (const r of rarities) ids.push(await pullCard(userId, r, designs, pack.price ? "pack" : "free_pack"));
   const f = await q("update fans set points = points + $2, pending_fc = pending_fc + $3 where user_id = $1 returning points, pending_fc, credit_fc",
     [userId, PTS_PER_CARD * ids.length, pack.price * FC_PER_TZS]);
-  return { cards: await cardsFor(userId, ids), points: f.rows[0].points, pendingFc: f.rows[0].pending_fc, creditFc: f.rows[0].credit_fc };
+  const ticket = await rollTicket(userId, packId, purchase.rows[0].id);
+  return { ticket, cards: await cardsFor(userId, ids), points: f.rows[0].points, pendingFc: f.rows[0].pending_fc, creditFc: f.rows[0].credit_fc };
+}
+
+// Before the ticket tables are migrated, packs work as before with no tickets
+const noTable = e => { if (e.code === "42P01") return { rows: [] }; throw e; };
+
+// One UPDATE takes a ticket from the pool, so it can never hand out more than it holds
+async function rollTicket(userId, packId, purchaseId, bp = TICKET_BP[packId] || 0) {
+  if (crypto.randomInt(0, 10000) >= bp) return null;
+  const { rows } = await q("update ticket_pools set remaining = remaining - 1 where id = $1 and status = 'live' and remaining > 0 returning title",
+    [TICKET_POOL]).catch(noTable);
+  if (!rows[0]) return null;
+  const part = () => crypto.randomBytes(3).toString("hex").toUpperCase().slice(0, 4);
+  const code = `TIX-${part()}-${part()}`;
+  await q("insert into ticket_wins (code, pool_id, user_id, purchase_id) values ($1, $2, $3, $4)", [code, TICKET_POOL, userId, purchaseId]);
+  return { code, title: rows[0].title };
+}
+
+async function ticketPool() {
+  const { rows } = await q("select title, total, remaining, status from ticket_pools where id = $1", [TICKET_POOL]).catch(noTable);
+  return rows[0] || null;
 }
 
 async function cardsFor(userId, ids) {
@@ -91,4 +117,4 @@ async function freeAvailable(userId) {
   return !rows[0];
 }
 
-module.exports = { PACKS, openPack, cardsFor, freeAvailable };
+module.exports = { PACKS, TICKET_BP, TICKET_POOL, openPack, rollTicket, ticketPool, cardsFor, freeAvailable };
