@@ -1830,3 +1830,41 @@ html.game-mode .me-settings {
 /* On the phone title screen the install card drops in from the top, so it never covers the buttons */
 html.game-mode body:not(.view-mode) .pwa-banner { bottom: auto; top: calc(66px + env(safe-area-inset-top)); transform: translateY(calc(-100% - 140px)); }
 html.game-mode body:not(.view-mode) .pwa-banner.on { transform: none; }
+
+/* ---- Game mode: Rip a Pack, compact and still ----
+   Each pack is one row: foil on the left, name, price, odds and the button on the right,
+   so every pack and its button fit in view together. Nothing on this screen moves by itself. */
+html.game-mode .tb-rip-btn { animation: none; transform: rotate(-3deg); }
+html.game-mode .hero.settled .tbtn-play { animation: none; }
+html.game-mode .pack, html.game-mode .pack:hover { transform: none; transition: none; }
+html.game-mode .pack:hover .foil { background-position: 0 0, 0 0, 0 0; }
+html.game-mode #packs { padding-top: 18px; padding-bottom: 24px; }
+html.game-mode #packs .section-head { margin-bottom: 14px; }
+html.game-mode #packs .section-head h2 { font-size: 26px; }
+html.game-mode #packs .section-head .sub { font-size: 13px; }
+html.game-mode .packs { grid-template-columns: 1fr; gap: 16px; }
+html.game-mode .pack {
+  display: grid; grid-template-columns: 104px 1fr; column-gap: 12px; row-gap: 7px; align-items: center;
+  grid-template-areas: "art row" "art bar" "art odds" "btn btn";
+  padding: 12px; box-shadow: 0 4px 0 var(--ink);
+}
+html.game-mode .pack-art { grid-area: art; width: 104px; aspect-ratio: 4 / 5.4; align-self: start; }
+html.game-mode .pack-art .foil { padding: 10px 6px 9px; }
+html.game-mode .pack-art .pack-series, html.game-mode .pack-art .pack-emblem, html.game-mode .pack-art .pack-count { display: none; }
+html.game-mode .pack-window { width: 70%; transform: rotate(-4deg); }
+html.game-mode .pack-art .pack-name { font-size: 20px; margin-top: 4px; }
+html.game-mode .foil::after { inset: 5px 0; }
+html.game-mode .pack-fc { position: absolute; top: 12px; right: 12px; margin: 0; font-size: 10px; padding: 4px 7px; }
+html.game-mode .pack-row { grid-area: row; flex-direction: column; align-items: flex-start; gap: 3px; padding-bottom: 6px; }
+html.game-mode .pack-row h3 { font-size: 15px; }
+html.game-mode .pack-price { font-size: 22px; }
+html.game-mode .odds-bar { grid-area: bar; }
+html.game-mode .odds { grid-area: odds; grid-template-columns: 1fr 1fr; column-gap: 8px; row-gap: 2px; font-size: 11px; }
+html.game-mode .pack .btn { grid-area: btn; margin: 2px 0 0; width: 100%; justify-content: center; padding: 13px 14px; font-size: 14px; }
+html.game-mode .pack-badge { top: -11px; left: 12px; font-size: 11px; transform: rotate(-2deg); z-index: 2; }
+html.game-mode #packs .section-head .eyebrow { display: none; }
+html.game-mode #packs .section-head h2 { font-size: 22px; line-height: 1.05; }
+html.game-mode #packs .section-head .sub { margin-top: 6px; }
+html.game-mode #packs .section-head .demo-note { display: block; font-size: 12px; line-height: 1.35; }
+html.game-mode { scroll-padding-top: 124px; }
+@media (max-width: 359px) { html.game-mode .odds { grid-template-columns: 1fr; } html.game-mode .pack { grid-template-columns: 92px 1fr; } html.game-mode .pack-art { width: 92px; } }

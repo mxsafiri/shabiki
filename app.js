@@ -1760,7 +1760,11 @@
       curScreen = id;
       setActive(id);
       if (sub) { const el = document.getElementById(sub); if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 30); }
-      else window.scrollTo({ top: 0, behavior: "instant" });
+      else {
+        // The browser's own jump to the #hash lands after this and would hide the heading under the bar
+        window.scrollTo({ top: 0, behavior: "instant" });
+        setTimeout(() => window.scrollTo({ top: 0, behavior: "instant" }), 60);
+      }
     } else {
       const was = document.body.classList.contains("view-mode");
       curScreen = null;
