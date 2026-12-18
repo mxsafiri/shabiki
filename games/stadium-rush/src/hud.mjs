@@ -2,9 +2,9 @@
 const $ = (s) => document.querySelector(s);
 
 const PROMPTS = {
-  jump: ["Jump the cones", "Swipe up · Space"],
-  slide: ["Slide under the bar", "Swipe down · ↓ or Shift"],
-  left: ["Change lane", "Swipe left · A or ←"],
+  jump: ["Jump the cones", "Stick or swipe up · Space"],
+  slide: ["Slide under the bar", "Stick or swipe down · ↓ or Shift"],
+  left: ["Change lane", "Stick or swipe left · A or ←"],
   skill: ["Skill move past him", "Tap SKILL · E"],
   shoot: ["Shoot!", "Tap SHOOT · E, when the keeper leaves your lane"],
 };

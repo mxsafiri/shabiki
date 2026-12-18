@@ -39,7 +39,25 @@ const game = createGame(canvas, { quality, audio, hud });
 // Promo capture hook (scripts/record-promo): only with ?promo in the URL
 if (/[?&]promo\b/.test(location.search)) window.__rush = game;
 const S = { me: null, nation: localStorage.getItem("rush_nation") || "tz", mode: null, run: null, match: null, poll: 0, live: 0, others: new Map(), offset: 0 };
-const input = createInput(canvas, { onAction: (a) => { audio.init(); game.action(a); }, onPause: () => togglePause() });
+const input = createInput(canvas, { onAction: (a) => { audio.init(); game.action(a); }, onPause: () => togglePause(), joy: $("#joy") });
+
+// Touch controls: joystick (default) or swipe only. Swipes on the pitch work either way.
+const CTL_KEY = "rush_controls";
+let ctl = (() => { try { return localStorage.getItem(CTL_KEY) || "joystick"; } catch { return "joystick"; } })();
+function applyControls() {
+  document.documentElement.classList.toggle("ctl-joy", ctl === "joystick");
+  const label = ctl === "joystick" ? "Joystick" : "Swipe";
+  $("#btn-controls").innerHTML = `Controls: <b>${label}</b>`;
+  $("#p-controls").textContent = `Controls: ${label}`;
+}
+function toggleControls() {
+  ctl = ctl === "joystick" ? "swipe" : "joystick";
+  try { localStorage.setItem(CTL_KEY, ctl); } catch {}
+  applyControls();
+}
+applyControls();
+$("#btn-controls").addEventListener("click", toggleControls);
+$("#p-controls").addEventListener("click", toggleControls);
 $("#btn-skill").addEventListener("pointerdown", (e) => { e.preventDefault(); audio.init(); game.action("K"); });
 
 let toastT = 0;

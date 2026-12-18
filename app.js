@@ -144,9 +144,11 @@
   const fx = () => (document.documentElement.classList.contains("game-mode") && window.MashabikiFX) || NOFX;
   function toast(html) {
     const el = document.createElement("div");
-    el.className = "toast"; el.innerHTML = html;
-    $("#toasts").appendChild(el);
-    setTimeout(() => el.remove(), 3100);
+    el.className = "toast"; el.innerHTML = `<span>${html}</span>`;
+    const box = $("#toasts");
+    box.appendChild(el);
+    while (box.children.length > 2) box.firstElementChild.remove();   // never a wall of pop-ups
+    setTimeout(() => el.remove(), 3500);
   }
 
   function confetti(n = 80) {
@@ -661,7 +663,7 @@
       confetti(140);
     } else if (best === "epic") confetti(60);
     const early = cards.filter(c => tierOf(c.serial).mult >= 4).sort((x, y) => x.serial - y.serial)[0];
-    if (early) setTimeout(() => toast(`<b>You're claimer №${early.serial}</b> of ${esc(artById[early.aid].title)}. ${tierOf(early.serial).label} status, printed on the card forever.`), 900);
+    if (early && !revealTicket) setTimeout(() => toast(`<b>You're claimer №${early.serial}</b> of ${esc(artById[early.aid].title)}. ${tierOf(early.serial).label} status, printed on the card forever.`), 900);
     setPoints(revealPoints, `Opened ${cards.length} artifact${cards.length > 1 ? "s" : ""}`);
     refreshAll();
   }
