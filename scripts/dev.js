@@ -22,8 +22,9 @@ http.createServer(async (req, res) => {
     if (!file) { res.statusCode = 404; return res.end(JSON.stringify({ error: "Not found" })); }
     return require(file)(req, res);
   }
-  if (url.pathname === "/games/stadium-rush/game.js") {   // bundle the game on request
-    try { const js = await require("./bundle-game").bundle({ minify: false }); res.setHeader("Content-Type", "text/javascript"); return res.end(js); }
+  const gm = url.pathname.match(/^\/games\/([a-z-]+)\/game\.js$/);
+  if (gm && require("./bundle-game").GAMES.includes(gm[1])) {   // bundle the game on request
+    try { const js = await require("./bundle-game").bundle({ minify: false, name: gm[1] }); res.setHeader("Content-Type", "text/javascript"); return res.end(js); }
     catch (e) { res.statusCode = 500; return res.end(String(e.message)); }
   }
   if (/^\/p\/[a-z0-9-]+\/?$/i.test(url.pathname)) url.pathname = "/postcards/";

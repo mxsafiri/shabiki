@@ -1918,3 +1918,19 @@ html.game-mode .tix-strip span:not(.tix-ico) { grid-column: 2; font-size: 12px; 
 @keyframes toastUp { to { transform: translateY(-130%); opacity: 0; } }
 html.game-mode .toasts { top: calc(env(safe-area-inset-top, 0px) + 74px); }
 @media (prefers-reduced-motion: reduce) { .toast { animation: toastUp .3s 3.1s forwards; } }
+
+/* ---- Spot Kick card: the penalty spot, goal and net drawn in CSS ---- */
+.sk-feature {
+  background:
+    linear-gradient(90deg, rgba(8,20,14,.92) 0%, rgba(8,20,14,.7) 55%, rgba(8,20,14,.15) 100%),
+    repeating-linear-gradient(90deg, #1b7a3c 0 40px, #1f8a44 40px 80px) !important;
+  position: relative; overflow: hidden; min-height: 150px;
+}
+.sk-feature::after {
+  content: ""; position: absolute; right: 22px; top: 18px; width: 200px; height: 74px;
+  border: 5px solid #fff; border-bottom: 0; border-radius: 4px 4px 0 0; opacity: .9;
+  background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(255,255,255,.35) 9px 10px), repeating-linear-gradient(90deg, transparent 0 9px, rgba(255,255,255,.35) 9px 10px);
+  pointer-events: none;
+}
+.sk-feature .rush-copy, .sk-feature .rush-cta { position: relative; z-index: 1; }
+@media (max-width: 560px) { .sk-feature::after { width: 140px; height: 52px; right: 14px; top: 14px; opacity: .45; } }

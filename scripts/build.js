@@ -14,11 +14,14 @@ for (const f of files) fs.copyFileSync(path.join(root, f), path.join(out, f));
 fs.cpSync(path.join(root, "assets"), path.join(out, "assets"), { recursive: true, filter: (src) => !src.includes(path.join("assets", "rush", "source")) });
 for (const dir of ["postcards", "vendor"]) fs.cpSync(path.join(root, dir), path.join(out, dir), { recursive: true });
 if (!files.includes("index.html")) throw new Error("index.html is missing");
-// Stadium Rush: bundle the game (Three.js + game code) into one minified module
-const game = path.join(out, "games", "stadium-rush");
-fs.mkdirSync(game, { recursive: true });
-for (const f of ["index.html", "game.css"]) fs.copyFileSync(path.join(root, "games", "stadium-rush", f), path.join(game, f));
-require("./bundle-game").bundleTo(path.join(game, "game.js"));
+// Games: bundle each (Three.js + game code) into one minified module
+const { GAMES, bundleTo } = require("./bundle-game");
+for (const name of GAMES) {
+  const game = path.join(out, "games", name);
+  fs.mkdirSync(game, { recursive: true });
+  for (const f of ["index.html", "game.css"]) fs.copyFileSync(path.join(root, "games", name, f), path.join(game, f));
+  bundleTo(path.join(game, "game.js"), name);
+}
 // Service worker: stamp a build id so phones pick up each release
 const build = (process.env.VERCEL_GIT_COMMIT_SHA || Date.now().toString(36)).slice(0, 12);
 const swPath = path.join(out, "sw.js");

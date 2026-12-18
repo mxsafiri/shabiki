@@ -1,0 +1,54 @@
+/* Spot Kick: builds on Stadium Rush's game.css (loaded first) */
+.sk-top { position: absolute; top: calc(10px + var(--safe-t)); left: 10px; right: 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.sk-board {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 10px; row-gap: 6px;
+  background: rgba(11,21,48,.86); border: 1px solid var(--line); border-radius: 16px; padding: 8px 14px 9px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.sk-side { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.sk-side.b { justify-content: flex-start; }
+.sk-side b { font: 800 12px var(--font-body); letter-spacing: .08em; }
+.sk-side output { font: 900 26px/1 var(--font-display); color: var(--yellow); min-width: 20px; text-align: center; }
+.sk-dash { font: 900 18px var(--font-display); opacity: .5; }
+.sk-dots { display: flex; gap: 4px; justify-content: flex-end; }
+.sk-dots.b { justify-content: flex-start; }
+.sk-dots i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.45); }
+.sk-dots i.g { background: var(--green); border-color: var(--green); }
+.sk-dots i.m { background: var(--red); border-color: var(--red); }
+.sk-dots i.now { border-color: var(--yellow); box-shadow: 0 0 0 2px rgba(255,212,0,.35); }
+
+.sk-banner {
+  position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); text-align: center; white-space: nowrap;
+  font: 900 clamp(40px, 12vw, 88px)/1 var(--font-display); text-transform: uppercase; letter-spacing: -.01em;
+  color: #fff; text-shadow: 0 6px 0 rgba(0,0,0,.35), 0 0 40px rgba(0,0,0,.5);
+  animation: skPop .5s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+.sk-banner small { display: block; font: 800 13px var(--font-body); letter-spacing: .16em; margin-top: 10px; color: var(--yellow); text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.sk-banner.goal { color: var(--yellow); }
+.sk-banner.save { color: var(--cyan); }
+.sk-banner.miss { color: #ffb3b8; }
+@keyframes skPop { from { transform: translate(-50%, -50%) scale(.4); opacity: 0; } }
+
+.sk-hint {
+  position: absolute; left: 50%; bottom: calc(26px + var(--safe-b)); transform: translateX(-50%); margin: 0; width: max-content; max-width: 90vw;
+  background: rgba(11,21,48,.82); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; text-align: center;
+  font: 800 13px var(--font-body); letter-spacing: .04em;
+}
+.sk-hint:empty { display: none; }
+.sk-hint b { color: var(--yellow); }
+
+.sk-keep { position: absolute; left: 14px; right: 14px; bottom: calc(16px + var(--safe-b)); display: flex; justify-content: space-between; gap: 14px; pointer-events: none !important; }
+.sk-keep button[data-side="0"] { width: 58px; }
+.hud.keeping .sk-hint { bottom: auto; top: calc(96px + var(--safe-t)); }
+.sk-keep button {
+  pointer-events: auto; width: 74px; height: 58px; border-radius: 16px; border: 2px solid rgba(255,255,255,.6);
+  background: rgba(11,21,48,.72); color: #fff; font: 900 20px var(--font-display); touch-action: manipulation;
+}
+.sk-keep button:active, .sk-keep button.on { background: var(--yellow); color: var(--navy); border-color: var(--yellow); }
+
+.sk-how { grid-template-columns: 1fr; margin-top: 16px; }
+.sk-how b { color: #fff; }
+.sk-result h2 { font-size: 30px; }
+.sk-final { display: flex; justify-content: center; align-items: center; gap: 14px; font: 900 40px var(--font-display); }
+.sk-final .flag svg { width: 44px; height: auto; }
+@media (max-width: 380px) { .sk-side b { display: none; } }

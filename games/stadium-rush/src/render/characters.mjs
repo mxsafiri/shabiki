@@ -169,6 +169,7 @@ function createReal(kind, kit) {
       case "slide": scrub("slide", win(WIN.slide, modeT / 0.75), 0.06); break;
       case "skill": scrub("skill", win(WIN.skill, t / 0.55), 0.06); break;
       case "stumble": play("stumble", { once: true, timeScale: 1.3, fade: 0.08 }); break;
+      case "kick": scrub("kick", Math.min(1.49, t), 0.1); break;                 // t: seconds into the clip
       case "celebrate": play("celebrate", { fade: 0.3 }); break;
       case "idle": play(kind === "keeper" ? "keeper_idle" : "idle", { fade: 0.3 }); break;
       case "standDefend": play(kind === "keeper" ? "keeper_idle" : "defend", { fade: 0.2 }); break;

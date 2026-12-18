@@ -17,7 +17,7 @@ function canvasTex(w, h, draw, { repeat = null, aniso = 8 } = {}) {
   return t;
 }
 
-export function createStadium(renderer, quality) {
+export function createStadium(renderer, quality, { lanes = true } = {}) {
   const group = new THREE.Group();
   const moving = new THREE.Group();          // the repeating block
   group.add(moving);
@@ -52,9 +52,9 @@ export function createStadium(renderer, quality) {
   // Chalk: touchlines of the running area and faint lane guides
   const chalk = new THREE.MeshBasicMaterial({ color: 0xf4f7f2, transparent: true, opacity: 0.85 });
   const lineGeo = new THREE.PlaneGeometry(0.12, 480);
-  for (const x of [-LANE_W * 1.62, LANE_W * 1.62]) { const l = new THREE.Mesh(lineGeo, chalk); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.012, 0); pitchGroup.add(l); }
+  if (lanes) for (const x of [-LANE_W * 1.62, LANE_W * 1.62]) { const l = new THREE.Mesh(lineGeo, chalk); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.012, 0); pitchGroup.add(l); }
   const guide = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.13 });
-  for (const x of [-LANE_W / 2, LANE_W / 2]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 480), guide); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.011, 0); pitchGroup.add(l); }
+  if (lanes) for (const x of [-LANE_W / 2, LANE_W / 2]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 480), guide); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.011, 0); pitchGroup.add(l); }
 
   // ---------- Stands (one SEG-long module, repeated) ----------
   const concrete = new THREE.MeshStandardMaterial({ color: 0x1d2640, roughness: 0.85 });

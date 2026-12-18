@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Spot Kick · Mashabiki</title>
+  <meta name="description" content="Spot Kick: a 3D penalty shootout for your nation. Swipe to shoot, tap to save." />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b1530" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600..900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/games/stadium-rush/game.css" />
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <symbol id="emblem" viewBox="0 0 200 300">
+        <path d="M100 6 C176 70 176 230 100 294 C24 230 24 70 100 6Z" fill="#006b45" stroke="#fff" stroke-width="6"/>
+        <g clip-path="url(#em-clip)">
+          <rect x="0" y="0" width="100" height="80" fill="#e4232b"/><rect x="100" y="0" width="100" height="80" fill="#1a1a1a"/>
+          <rect x="0" y="80" width="100" height="62" fill="#1a1a1a"/><rect x="100" y="80" width="100" height="62" fill="#e4232b"/>
+          <rect x="0" y="142" width="100" height="62" fill="#19c25a"/><rect x="100" y="142" width="100" height="62" fill="#ffd400"/>
+          <rect x="0" y="204" width="100" height="44" fill="#ffd400"/><rect x="100" y="204" width="100" height="44" fill="#19c25a"/>
+          <rect x="0" y="248" width="200" height="52" fill="#12c6ef"/>
+          <g fill="none" stroke="#006b45" stroke-width="5">
+            <path d="M0 80 H200 M0 142 H200 M0 204 H200 M0 248 H200"/>
+            <polyline points="30,92 40,102 50,92 60,102 70,92 80,102 90,92"/><polyline points="110,92 120,102 130,92 140,102 150,92 160,102 170,92"/>
+            <polyline points="30,192 40,182 50,192 60,182 70,192 80,182 90,192"/><polyline points="110,192 120,182 130,192 140,182 150,192 160,182 170,192"/>
+            <path d="M78 262 L100 288 L122 262 Z M58 256 L72 274 M142 256 L128 274"/>
+          </g>
+          <rect x="94" y="0" width="12" height="300" fill="#fff"/>
+          <g fill="#006b45"><circle cx="100" cy="40" r="3.4"/><circle cx="100" cy="58" r="3.4"/><circle cx="100" cy="226" r="3.4"/><circle cx="100" cy="240" r="3.4"/></g>
+        </g>
+        <g transform="rotate(-8 100 146)">
+          <rect x="64" y="94" width="72" height="104" rx="9" fill="#fff" stroke="#006b45" stroke-width="5"/>
+          <rect x="72" y="102" width="56" height="88" rx="5" fill="none" stroke="#006b45" stroke-width="2" stroke-dasharray="3 3"/>
+          <text x="100" y="168" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="50" fill="#006b45">M</text>
+          <path d="M100 108 l3 6 6 1 -4.5 4 1 6 -5.5-3 -5.5 3 1-6 -4.5-4 6-1z" fill="#ffd400" stroke="#006b45" stroke-width="1.2"/>
+        </g>
+      </symbol>
+  </defs></svg>
+  <canvas id="stage" aria-label="Penalty shootout"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hud" hidden>
+    <header class="sk-top">
+      <a class="hud-mark" href="/" aria-label="Mashabiki home"><svg><use href="#emblem"/></svg></a>
+      <div class="sk-board" id="sk-board">
+        <div class="sk-side"><span class="flag" id="sk-flag-a"></span><b id="sk-name-a">TAN</b><output id="sk-score-a">0</output></div>
+        <span class="sk-dash">–</span>
+        <div class="sk-side b"><output id="sk-score-b">0</output><b id="sk-name-b">KEN</b><span class="flag" id="sk-flag-b"></span></div>
+        <div class="sk-dots" id="sk-dots-a"></div><div></div><div class="sk-dots b" id="sk-dots-b"></div>
+      </div>
+      <button class="hud-btn" id="btn-pause" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1"/><rect x="12" y="3" width="4" height="14" rx="1"/></svg></button>
+    </header>
+    <div class="sk-banner" id="sk-banner" hidden></div>
+    <p class="sk-hint" id="sk-hint"></p>
+    <div class="sk-keep" id="sk-keep" hidden>
+      <button data-side="-1" aria-label="Dive left">◀</button><button data-side="0" aria-label="Stay in the middle">●</button><button data-side="1" aria-label="Dive right">▶</button>
+    </div>
+  </div>
+
+  <!-- ============ MENU ============ -->
+  <main id="menu" class="screen">
+    <div class="menu-wrap">
+      <div class="menu-top"><a class="back-link" href="/#play">← Mashabiki</a><span id="radio-slot"></span></div>
+      <div class="title-block">
+        <p class="eyebrow">Mashabiki Superfan Games</p>
+        <h1 class="logo-type">SPOT<br/><span>KICK</span></h1>
+        <p class="tagline">Five kicks. One nation. No mercy.</p>
+      </div>
+      <section class="panel">
+        <div class="panel-head"><h2>Your nation</h2><span class="who" id="sk-record"></span></div>
+        <div class="nation-grid" id="nation-grid" role="radiogroup" aria-label="Choose your nation"></div>
+      </section>
+      <div class="menu-actions row">
+        <button class="btn btn-primary btn-xl" id="btn-play"><span class="btn-k">Solo · vs computer</span>Penalty shootout</button>
+      </div>
+      <ul class="controls-hint sk-how">
+        <li><b>Shoot:</b> swipe up toward the spot you want. Faster swipe, harder shot, less control.</li>
+        <li><b>Save:</b> tap left, middle or right before the shooter strikes.</li>
+      </ul>
+      <p class="fine">Multiplayer shootouts against fans of another nation are coming next.</p>
+    </div>
+  </main>
+
+  <!-- ============ PAUSE ============ -->
+  <section id="pause" class="screen dim" hidden>
+    <div class="dialog">
+      <h2>Paused</h2>
+      <button class="btn btn-primary" id="p-resume">Resume</button>
+      <button class="btn btn-ghost" id="p-sound">Sound: on</button>
+      <span id="radio-slot-pause" class="pause-radio"></span>
+      <button class="btn btn-ghost" id="p-quit">Quit to menu</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="result" class="screen dim" hidden>
+    <div class="dialog sk-result">
+      <p class="eyebrow" id="r-eyebrow">Full time</p>
+      <h2 id="r-title">You win!</h2>
+      <div class="sk-final" id="r-final"></div>
+      <p class="fine" id="r-note"></p>
+      <button class="btn btn-primary" id="r-again">Play again</button>
+      <button class="btn btn-ghost" id="r-menu">Change nation</button>
+      <a class="btn btn-ghost" href="/#play">Back to Mashabiki</a>
+    </div>
+  </section>
+
+  <div class="boot" id="boot"><div class="boot-ball"></div><p>Loading the stadium…</p></div>
+
+  <script src="/radio.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
