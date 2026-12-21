@@ -62,3 +62,6 @@
 .q-unknown { width: 64px; height: 42px; border-radius: 4px; border: 1.5px dashed rgba(255,255,255,.3); display: grid; place-items: center; font: 900 20px var(--font-display); color: var(--muted); }
 .searching .sk-q-side.b { animation: pulse 1.4s infinite; }
 .sk-vs .vs { padding-top: 0; }
+.sk-pts { font: 800 15px var(--font-body); color: var(--muted); margin: 6px 0 0; }
+.sk-pts b { color: var(--yellow); font: 900 22px var(--font-display); }
+#boards .menu-wrap { max-width: 560px; }

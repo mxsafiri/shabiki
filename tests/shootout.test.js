@@ -111,6 +111,11 @@ test("a full shootout ends early when it can't be caught, and the winner is reco
   }
   assert.equal(v.status, "done"); assert.equal(v.winner, 0); assert.equal(v.reason, "shootout");
   assert.equal(v.kicks.length, 6, "3–0 after three each is over");
+  // Points: winner 30 + 5 a goal, loser 10; asking again doesn't award twice
+  assert.equal((await call(`/api/rush/pk-match?id=${id}`, { cookie: a })).json.myPoints, 45);
+  assert.equal((await call(`/api/rush/pk-match?id=${id}`, { cookie: b })).json.myPoints, 10);
+  const { rows } = await q("select count(*)::int n, sum(points)::int p from pk_points where match_id = $1", [id]);
+  assert.deepEqual(rows[0], { n: 2, p: 55 });
 });
 
 test("leaving hands the win to the other fan", async () => {
@@ -119,6 +124,20 @@ test("leaving hands the win to the other fan", async () => {
   assert.equal(v.status, "done"); assert.equal(v.winner, 1); assert.equal(v.reason, "forfeit");
   const bv = (await call(`/api/rush/pk-match?id=${id}`, { cookie: b })).json;
   assert.equal(bv.winner, 1); assert.equal(bv.me, 1);
+  assert.equal(bv.myPoints, 30, "the fan left behind gets a win");
+  assert.equal(v.myPoints, 0, "the fan who left gets nothing");
+});
+
+test("leaderboards: fans by points, nations by points per fan", async () => {
+  const fans = (await call("/api/rush/pk-board?kind=players&period=day")).json.rows;
+  const gus = fans.find((r) => r.handle === "zzk_gus"), jon = fans.find((r) => r.handle === "zzk_jon");
+  assert.equal(gus.points, 45); assert.equal(gus.wins, 1); assert.equal(gus.nation, "ma");
+  assert.equal(jon.points, 30);
+  assert.ok(fans.findIndex((r) => r.handle === "zzk_gus") < fans.findIndex((r) => r.handle === "zzk_jon"));
+  const nations = (await call("/api/rush/pk-board?kind=nations&period=week")).json.rows;
+  const ma = nations.find((r) => r.nation === "ma");
+  assert.ok(ma && ma.per_fan >= 45);
+  assert.equal((await call("/api/rush/pk-board?kind=players&period=nonsense")).json.period, "week");
 });
 
 test("a match where neither fan plays stops with no result", async () => {
@@ -131,4 +150,5 @@ test("a match where neither fan plays stops with no result", async () => {
   }
   v = (await call(`/api/rush/pk-match?id=${id}`, { cookie: b })).json;
   assert.equal(v.status, "done"); assert.equal(v.reason, "idle"); assert.equal(v.winner, null); assert.equal(v.kicks.length, 6);
+  assert.equal((await q("select count(*)::int n from pk_points where match_id = $1", [id])).rows[0].n, 0, "no points for an abandoned match");
 });

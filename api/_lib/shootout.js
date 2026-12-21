@@ -13,6 +13,7 @@ const PK = {
   staleSec: 8,          // queue rows older than this are gone
   abandonSec: 30,       // a player silent this long forfeits
   noOpponentSec: 40,    // after this, offer the computer instead
+  points: { win: 30, loss: 10, goal: 5 },   // live shootouts only; a fan who leaves gets nothing
   idleKicks: 6,         // this many kicks in a row with neither fan choosing ends the match with no result
 };
 
@@ -116,6 +117,21 @@ async function advance(c, matchId, userId) {
     [matchId, JSON.stringify(kicks), PK.animSec, after.over() ? "done" : "live", after.over() ? after.winner() : null, after.over() ? "shootout" : null]);
 }
 
+// Points for a finished match, written once (the primary key makes repeats a no-op)
+async function award(m, R) {
+  if (m.status !== "done" || m.winner == null || !["shootout", "forfeit"].includes(m.reason)) return;
+  const so = shootoutOf(R, m.kicks), P = PK.points;
+  const rows = [0, 1].map((t) => {
+    const won = m.winner === t, goals = so.goals(t);
+    const pts = m.reason === "forfeit" && !won ? 0 : (won ? P.win : P.loss) + P.goal * goals;
+    return [m.id, t ? m.user_b : m.user_a, t ? m.nation_b : m.nation_a, pts, won, goals];
+  });
+  for (const r of rows) {
+    await q(`insert into pk_points (match_id, user_id, nation, points, won, goals) values ($1, $2, $3, $4, $5, $6)
+             on conflict do nothing`, r);
+  }
+}
+
 async function view(matchId, userId) {
   if (!UUID.test(String(matchId))) throw httpError(400, "Bad match id");
   await tx((c) => advance(c, matchId, userId));
@@ -125,6 +141,11 @@ async function view(matchId, userId) {
   const me = teamOf(m, userId);
   const so = shootoutOf(R, m.kicks);
   const next = m.status === "live" ? so.next() : null;
+  let myPoints = null;
+  if (m.status === "done") {
+    await award(m, R);
+    if (me >= 0) myPoints = (await q("select points from pk_points where match_id = $1 and user_id = $2", [m.id, userId])).rows[0]?.points ?? 0;
+  }
   const toOpen = Math.max(0, Number(m.to_open));
   return {
     id: m.id, status: m.status, winner: m.winner, reason: m.reason, me,
@@ -135,7 +156,7 @@ async function view(matchId, userId) {
     closesInMs: Math.max(0, Math.round((Number(m.to_open) + PK.chooseSec) * 1000)),
     mine: me < 0 || next == null ? null : next === me ? (m.pend_shot ? "in" : null) : m.pend_side != null ? "in" : null,
     theirs: me < 0 || next == null ? null : next === me ? (m.pend_side != null ? "in" : null) : m.pend_shot ? "in" : null,
-    chooseSec: PK.chooseSec,
+    chooseSec: PK.chooseSec, myPoints,
   };
 }
 
@@ -174,4 +195,29 @@ async function forfeit(userId, matchId) {
   return view(matchId, userId);
 }
 
-module.exports = { PK, queuePoll, leaveQueue, view, choose, forfeit };
+// Leaderboards: fans by points, and nations by points per fan (so a nation can't top it on numbers alone)
+const TZ = "Africa/Dar_es_Salaam";
+const WHEN = {
+  day: `(created_at at time zone '${TZ}')::date = (now() at time zone '${TZ}')::date`,
+  week: `date_trunc('week', created_at at time zone '${TZ}') = date_trunc('week', now() at time zone '${TZ}')`,
+  all: "true",
+};
+async function board(kind, period, userId) {
+  const where = WHEN[period] || WHEN.week;
+  if (kind === "nations") {
+    const { rows } = await q(
+      `select nation, sum(points)::int points, count(distinct user_id)::int fans, count(*)::int played,
+              count(*) filter (where won)::int wins, round(sum(points)::numeric / count(distinct user_id))::int per_fan
+       from pk_points where ${where} group by nation order by per_fan desc, points desc`);
+    return { kind: "nations", period, rows };
+  }
+  const { rows } = await q(
+    `select f.handle, p.user_id = $1 as me, (array_agg(p.nation order by p.created_at desc))[1] nation,
+            sum(p.points)::int points, count(*)::int played, count(*) filter (where p.won)::int wins
+     from pk_points p join fans f on f.user_id = p.user_id
+     where ${where.replace(/created_at/g, "p.created_at")} group by f.handle, p.user_id order by points desc, wins desc limit 50`,
+    [userId || null]);
+  return { kind: "players", period, rows };
+}
+
+module.exports = { PK, queuePoll, leaveQueue, view, choose, forfeit, board };

@@ -81,15 +81,35 @@
       </section>
       <div class="menu-actions row">
         <button class="btn btn-primary btn-xl" id="btn-online"><span class="btn-k">Online · vs a fan</span>Live shootout</button>
-        <button class="btn btn-ghost btn-xl" id="btn-play"><span class="btn-k">Solo · vs computer</span>Practice shootout</button>
+        <button class="btn btn-ghost btn-xl" id="btn-play"><span class="btn-k">Solo · vs computer · no points</span>Practice shootout</button>
+        <button class="btn btn-ghost" id="btn-boards">🏆 Leaderboard</button>
       </div>
       <ul class="controls-hint sk-how">
         <li><b>Shoot:</b> swipe up toward the spot you want. Faster swipe, harder shot, less control.</li>
         <li><b>Save:</b> tap left, middle or right before the shooter strikes.</li>
       </ul>
-      <p class="fine">Online: you and another fan take turns. Your aim and your dive stay secret until the kick.</p>
+      <p class="fine">Live: win 30 points, lose 10, plus 5 for every goal you score.</p>
     </div>
   </main>
+
+  <!-- ============ LEADERBOARD ============ -->
+  <section id="boards" class="screen" hidden>
+    <div class="menu-wrap">
+      <button class="back-link" id="b-back">← Menu</button>
+      <h2 class="section-title">Spot Kick League</h2>
+      <div class="tabs" role="tablist" id="b-kind">
+        <button class="tab on" data-kind="players">Fans</button>
+        <button class="tab" data-kind="nations">Nations</button>
+      </div>
+      <div class="tabs small" role="tablist" id="b-period">
+        <button class="tab" data-period="day">Today</button>
+        <button class="tab on" data-period="week">This week</button>
+        <button class="tab" data-period="all">All time</button>
+      </div>
+      <ol class="board" id="board"></ol>
+      <p class="fine" id="b-note"></p>
+    </div>
+  </section>
 
   <!-- ============ QUEUE ============ -->
   <section id="queue" class="screen" hidden>
@@ -125,9 +145,11 @@
       <p class="eyebrow" id="r-eyebrow">Full time</p>
       <h2 id="r-title">You win!</h2>
       <div class="sk-final" id="r-final"></div>
+      <p class="sk-pts" id="r-points" hidden></p>
       <p class="fine" id="r-note"></p>
       <button class="btn btn-primary" id="r-again">Play again</button>
       <button class="btn btn-ghost" id="r-menu">Change nation</button>
+      <button class="btn btn-ghost" id="r-boards">🏆 Leaderboard</button>
       <a class="btn btn-ghost" href="/#play">Back to Mashabiki</a>
     </div>
   </section>

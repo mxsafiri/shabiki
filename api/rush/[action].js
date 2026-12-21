@@ -15,6 +15,7 @@
 //   GET  /api/rush/pk-match?id=            → shootout state (also moves a due kick along)
 //   POST /api/rush/pk-choose { matchId, n, shot | side } → your aim (shooter) or dive (keeper) for kick n
 //   POST /api/rush/pk-forfeit { matchId }  → leave a live shootout
+//   GET  /api/rush/pk-board?kind=players|nations&period=day|week|all → Spot Kick points tables
 const { route, send, readJson, requireUser, currentUser, httpError } = require("../_lib/core");
 const R = require("../_lib/rush");
 const PK = require("../_lib/shootout");
@@ -52,6 +53,11 @@ const GET = {
     return { kind, period, rows: kind === "players" ? await R.playerBoard(period) : await R.nationBoard(period) };
   },
   async nation(req) { return R.nationPage(String(param(req, "code") || "")); },
+  async "pk-board"(req) {
+    const u = await currentUser(req);
+    const period = ["day", "week", "all"].includes(param(req, "period")) ? param(req, "period") : "week";
+    return PK.board(param(req, "kind") === "nations" ? "nations" : "players", period, u && u.id);
+  },
   async "pk-match"(req) { const u = await requireUser(req); return PK.view(String(param(req, "id") || ""), u.id); },
 };
 

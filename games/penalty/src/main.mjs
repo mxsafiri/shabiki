@@ -62,7 +62,7 @@ const S = {
 if (window.__sk) window.__sk.S = S;
 
 // ---------- Screens ----------
-function show(id) { for (const s of ["menu", "pause", "result", "queue"]) $("#" + s).hidden = s !== id; }
+function show(id) { for (const s of ["menu", "pause", "result", "queue", "boards"]) $("#" + s).hidden = s !== id; }
 function renderNations() {
   $("#nation-grid").innerHTML = NATIONS.map((n) => `
     <button class="nation" role="radio" aria-checked="${n.code === S.nation}" data-code="${n.code}" title="${esc(n.name)}">
@@ -217,6 +217,7 @@ function finish() {
   $("#r-final").innerHTML = `<span class="flag">${flag(me.code, 44, 30)}</span>${S.so.goals(0)} – ${S.so.goals(1)}<span class="flag">${flag(op.code, 44, 30)}</span>`;
   $("#r-note").textContent = won ? (r.streak > 1 ? `${r.streak} wins in a row. Best streak: ${r.best}.` : "Your nation thanks you.") : "Shake it off. Run it back.";
   $("#r-again").textContent = "Play again";
+  $("#r-points").hidden = false; $("#r-points").innerHTML = "Practice game · <b>no points</b>. Play live to climb the league.";
   if (won) { audio.goal(); buzz([40, 60, 40, 90]); } else audio.whistle(true);
   show("result"); renderNations();
 }
@@ -447,6 +448,39 @@ function finishOnline() {
   $("#r-final").innerHTML = `<span class="flag">${flag(me.code, 44, 30)}</span>${S.so.goals(0)} – ${S.so.goals(1)}<span class="flag">${flag(op.code, 44, 30)}</span>`;
   $("#r-note").textContent = v.reason === "idle" ? "Nobody took a kick for a while, so the match was stopped." : v.reason === "forfeit" ? (won ? `@${them.handle} left the match. The win is yours.` : "You left the match.") : won ? `${me.name} take the bragging rights.` : "Shake it off. Run it back.";
   $("#r-again").textContent = "Play another fan";
+  $("#r-points").hidden = v.myPoints == null;
+  $("#r-points").innerHTML = v.myPoints ? `<b>+${v.myPoints}</b> points` : "No points this time";
   if (won) { audio.goal(); buzz([40, 60, 40, 90]); } else audio.whistle(true);
   show("result");
 }
+
+// ---------- Leaderboard ----------
+const B = { kind: "players", period: "week" };
+const fmt = (n) => Number(n || 0).toLocaleString("en");
+async function openBoards() {
+  show("boards");
+  for (const t of document.querySelectorAll("#b-kind .tab")) t.classList.toggle("on", t.dataset.kind === B.kind);
+  for (const t of document.querySelectorAll("#b-period .tab")) t.classList.toggle("on", t.dataset.period === B.period);
+  const list = $("#board"); list.innerHTML = `<li class="empty">Loading…</li>`;
+  try {
+    const r = await api(`pk-board?kind=${B.kind}&period=${B.period}`);
+    if (B.kind === "nations") {
+      list.innerHTML = r.rows.length ? r.rows.map((n, i) => `
+        <li class="${n.nation === S.nation ? "me" : ""}"><span class="pos">${i + 1}</span><span class="flag">${flag(n.nation, 32, 21)}</span>
+          <span class="nm"><b>${esc(nationBy(n.nation)?.name || n.nation)}</b><span>${fmt(n.fans)} fan${n.fans === 1 ? "" : "s"} · ${fmt(n.points)} pts · ${fmt(n.wins)}W</span></span>
+          <span class="pts">${fmt(n.per_fan)}<small>per fan</small></span></li>`).join("") : `<li class="empty">No live shootouts yet. Be the first.</li>`;
+      $("#b-note").textContent = "Nations rank by points per fan, so a big nation can't win on numbers alone.";
+    } else {
+      list.innerHTML = r.rows.length ? r.rows.map((p, i) => `
+        <li class="${p.me ? "me" : ""}"><span class="pos">${i + 1}</span><span class="flag">${flag(p.nation, 32, 21)}</span>
+          <span class="nm"><b>@${esc(p.handle)}</b><span>${fmt(p.wins)}W ${fmt(p.played - p.wins)}L</span></span>
+          <span class="pts">${fmt(p.points)}<small>pts</small></span></li>`).join("") : `<li class="empty">No live shootouts yet. Be the first.</li>`;
+      $("#b-note").textContent = "Only live shootouts count: win 30, lose 10, +5 a goal.";
+    }
+  } catch (e) { list.innerHTML = `<li class="empty">Couldn't load the table (${esc(e.message)})</li>`; }
+}
+$("#b-kind").addEventListener("click", (e) => { const t = e.target.closest("[data-kind]"); if (t) { B.kind = t.dataset.kind; openBoards(); } });
+$("#b-period").addEventListener("click", (e) => { const t = e.target.closest("[data-period]"); if (t) { B.period = t.dataset.period; openBoards(); } });
+$("#b-back").addEventListener("click", () => show("menu"));
+$("#btn-boards").addEventListener("click", openBoards);
+$("#r-boards").addEventListener("click", () => { $("#hud").hidden = true; openBoards(); });

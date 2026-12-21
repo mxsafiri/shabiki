@@ -383,3 +383,17 @@ create table if not exists pk_queue (
   seen_at    timestamptz not null default now(),
   match_id   uuid references pk_matches(id) on delete set null
 );
+
+-- Spot Kick points: written once per fan when a live shootout ends (never for practice games,
+-- which the phone decides). Win 30, loss 10, +5 per goal; leaving the match earns nothing.
+create table if not exists pk_points (
+  match_id   uuid not null references pk_matches(id) on delete cascade,
+  user_id    uuid not null references users(id) on delete cascade,
+  nation     text not null,
+  points     int not null,
+  won        boolean not null,
+  goals      int not null,
+  created_at timestamptz not null default now(),
+  primary key (match_id, user_id)
+);
+create index if not exists pk_points_created on pk_points (created_at);
