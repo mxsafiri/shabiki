@@ -80,20 +80,38 @@
         <div class="nation-grid" id="nation-grid" role="radiogroup" aria-label="Choose your nation"></div>
       </section>
       <div class="menu-actions row">
-        <button class="btn btn-primary btn-xl" id="btn-play"><span class="btn-k">Solo · vs computer</span>Penalty shootout</button>
+        <button class="btn btn-primary btn-xl" id="btn-online"><span class="btn-k">Online · vs a fan</span>Live shootout</button>
+        <button class="btn btn-ghost btn-xl" id="btn-play"><span class="btn-k">Solo · vs computer</span>Practice shootout</button>
       </div>
       <ul class="controls-hint sk-how">
         <li><b>Shoot:</b> swipe up toward the spot you want. Faster swipe, harder shot, less control.</li>
         <li><b>Save:</b> tap left, middle or right before the shooter strikes.</li>
       </ul>
-      <p class="fine">Multiplayer shootouts against fans of another nation are coming next.</p>
+      <p class="fine">Online: you and another fan take turns. Your aim and your dive stay secret until the kick.</p>
     </div>
   </main>
+
+  <!-- ============ QUEUE ============ -->
+  <section id="queue" class="screen" hidden>
+    <div class="queue-wrap">
+      <p class="eyebrow" id="q-status">Finding a fan to face…</p>
+      <div class="sk-vs searching">
+        <div class="sk-q-side" id="q-me"></div>
+        <div class="vs">VS</div>
+        <div class="sk-q-side b" id="q-them"></div>
+      </div>
+      <p class="fine" id="q-signin" hidden><a class="btn btn-primary" href="/#profile">Sign in on Mashabiki</a></p>
+      <div class="menu-actions row">
+        <button class="btn btn-ghost" id="q-cancel">Cancel</button>
+        <button class="btn btn-primary" id="q-solo" hidden>Play the computer</button>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ PAUSE ============ -->
   <section id="pause" class="screen dim" hidden>
     <div class="dialog">
-      <h2>Paused</h2>
+      <h2 id="pause-title">Paused</h2>
       <button class="btn btn-primary" id="p-resume">Resume</button>
       <button class="btn btn-ghost" id="p-sound">Sound: on</button>
       <span id="radio-slot-pause" class="pause-radio"></span>

@@ -3,7 +3,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/rush/[action].js": {
-      "includeFiles": "games/stadium-rush/src/shared/**"
+      "includeFiles": "games/*/src/shared/**"
     }
   },
   "headers": [

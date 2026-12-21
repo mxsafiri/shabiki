@@ -1,6 +1,23 @@
-// Spot Kick rules: who scores, who saves, and when the shootout is over. No Three.js here, so it can be tested.
+// Spot Kick rules: who scores, who saves, and when the shootout is over. Shared by the browser and the
+// server (which decides online shootouts), so no Three.js here.
 export const GOAL_W = 7.32, GOAL_H = 2.44, BALL_R = 0.11;
 const HALF = GOAL_W / 2;
+
+/**
+ * Where an aimed shot really goes: a little scatter that grows with power, and a skied ball when it's hit
+ * far too hard. aim: { tx, ty } where the player aimed, power 0..1, curve -0.6..0.6
+ */
+export function applyScatter({ tx, ty, power, curve = 0 }, rand = Math.random) {
+  const p = Math.max(0.3, Math.min(1, Number(power) || 0.3));
+  const err = 0.12 + Math.max(0, p - 0.78) * 1.6;
+  const g = () => (rand() + rand() + rand() - 1.5) * err;
+  const c = Math.max(-0.6, Math.min(0.6, Number(curve) || 0));
+  return {
+    tx: Math.max(-8, Math.min(8, (Number(tx) || 0) + g())),
+    ty: Math.max(0.12, Math.min(6, (Number(ty) || 0) + g() + (p > 0.92 ? (p - 0.92) * 6 : 0))),
+    power: p, curve: c,
+  };
+}
 
 /**
  * Where the shot ends up and what the keeper does with it.

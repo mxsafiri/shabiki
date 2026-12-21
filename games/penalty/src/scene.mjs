@@ -7,7 +7,7 @@ import { blobShadow } from "../../stadium-rush/src/render/footballer.mjs";
 import { createBall } from "../../stadium-rush/src/render/ball.mjs";
 import { createPost } from "../../stadium-rush/src/render/post.mjs";
 import { stadiumEnvironment } from "../../stadium-rush/src/render/envmap.mjs";
-import { GOAL_W, GOAL_H, BALL_R } from "./rules.mjs";
+import { GOAL_W, GOAL_H, BALL_R } from "./shared/rules.mjs";
 
 export const GOAL_Z = -6.4;                 // goal line (the stand's advertising boards are at z = -7.6)
 export const SPOT_Z = GOAL_Z + 11;          // penalty spot, 11 m out
@@ -89,7 +89,7 @@ function buildChalk() {
   return g;
 }
 
-export function createScene(canvas, { quality }) {
+export function createScene(canvas, { quality, maxDt = 0.05 }) {   // maxDt: longest frame step (raised only for slow test machines)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality.antialias, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.pixelRatio));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -293,7 +293,7 @@ export function createScene(canvas, { quality }) {
   let last = performance.now(), raf = 0, paused = false;
   function loop() {
     raf = requestAnimationFrame(loop);
-    const now = performance.now(), dt = paused ? 0 : Math.min(0.05, (now - last) / 1000); last = now;
+    const now = performance.now(), dt = paused ? 0 : Math.min(maxDt, (now - last) / 1000); last = now;
     update(dt, now / 1000); cameraUpdate(dt);
     if (post) post.render(dt, { speed: 0, hit: 0 }); else renderer.render(scene, camera);
   }

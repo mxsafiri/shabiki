@@ -1,5 +1,6 @@
 // Spot Kick: a penalty shootout for your nation. Menu → shootout (you shoot, then you keep, five each,
-// then sudden death) → result. Solo against the computer; the rules live in rules.mjs.
+// then sudden death) → result. Solo against the computer, or online one-on-one against another fan
+// (the server keeps both choices secret and decides every kick). The rules live in shared/rules.mjs.
 import { NATIONS, nationBy } from "../../stadium-rush/src/shared/nations.mjs";
 import { flagSvg } from "../../stadium-rush/src/flags.mjs";
 import { pickQuality } from "../../stadium-rush/src/config.mjs";
@@ -7,7 +8,7 @@ import { createAudio } from "../../stadium-rush/src/audio.mjs";
 import { buzz } from "../../stadium-rush/src/device.mjs";
 import { loadCharacters } from "../../stadium-rush/src/render/characters.mjs";
 import { createScene } from "./scene.mjs";
-import { createShootout, resolveShot, aiShot, aiKeeper } from "./rules.mjs";
+import { createShootout, resolveShot, aiShot, aiKeeper, applyScatter } from "./shared/rules.mjs";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -19,6 +20,14 @@ const wait = (ms) => new Promise((r) => {
   tick();
 });
 
+async function api(path, body) {
+  const r = await fetch("/api/rush/" + path, body === undefined ? { credentials: "same-origin" }
+    : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let data = {}; try { data = await r.json(); } catch { /* empty */ }
+  if (!r.ok) { const e = new Error(data.error || `Request failed (${r.status})`); e.status = r.status; throw e; }
+  return data;
+}
+
 const quality = pickQuality();
 const audio = createAudio();
 const radio = window.MashabikiRadio;
@@ -26,7 +35,7 @@ if (radio) {
   radio.mount($("#radio-slot")); radio.mount($("#radio-slot-pause"), { cls: "rc-wide" });
   radio.onChange((r) => audio.setAmbience(r.on ? 0.3 : 1));
 }
-const scene = createScene($("#stage"), { quality });
+const scene = createScene($("#stage"), { quality, maxDt: /[?&]realtime\b/.test(location.search) ? 0.4 : 0.05 });
 if (/[?&]debug\b/.test(location.search)) window.__sk = { scene, S: null };
 
 // ---------- Kits ----------
@@ -47,12 +56,13 @@ const S = {
   nation: localStorage.getItem("rush_nation") || "tz", opp: null, so: null, playing: false, paused: false,
   phase: null,               // aim | shooting | keep | keeping | between
   drag: null, keepSide: null, token: 0,
+  mode: "solo", nextLocal: null, on: null,  // online: { id, me, teams, shown, animating, turn, view, fails }
   record: JSON.parse(localStorage.getItem("sk_record") || '{"w":0,"l":0,"streak":0,"best":0}'),
 };
 if (window.__sk) window.__sk.S = S;
 
 // ---------- Screens ----------
-function show(id) { for (const s of ["menu", "pause", "result"]) $("#" + s).hidden = s !== id; }
+function show(id) { for (const s of ["menu", "pause", "result", "queue"]) $("#" + s).hidden = s !== id; }
 function renderNations() {
   $("#nation-grid").innerHTML = NATIONS.map((n) => `
     <button class="nation" role="radio" aria-checked="${n.code === S.nation}" data-code="${n.code}" title="${esc(n.name)}">
@@ -75,7 +85,7 @@ function renderBoard() {
   $("#sk-flag-a").innerHTML = flag(me.code); $("#sk-flag-b").innerHTML = flag(op.code);
   $("#sk-name-a").textContent = me.short; $("#sk-name-b").textContent = op.short;
   $("#sk-score-a").textContent = so.goals(0); $("#sk-score-b").textContent = so.goals(1);
-  const next = so.over() ? -1 : so.next();
+  const next = so.over() ? -1 : S.mode === "online" ? S.nextLocal : so.next();
   for (const t of [0, 1]) {
     const k = so.kicks[t], n = Math.max(5, so.kicks[0].length, so.kicks[1].length);
     const shown = n > 5 ? k.slice(-5) : k;                       // sudden death: last five
@@ -101,6 +111,7 @@ function pickOpponent() {
 }
 async function startMatch() {
   audio.init();
+  S.mode = "solo"; S.on = null;
   S.opp = pickOpponent(); S.so = createShootout(); S.playing = true; S.paused = false; S.token++;
   show(null); $("#hud").hidden = false;
   renderBoard();
@@ -135,7 +146,9 @@ function nextKick() {
 // You shoot: the computer keeper guesses a side
 function takeShot(shot) {
   if (S.phase !== "aim") return;
+  if (S.mode === "online") return sendShot(shot);
   S.phase = "shooting"; hint("");
+  shot = applyScatter(shot, Math.random);
   const side = aiKeeper(Math.random, shot, { round: S.so.round() });
   const outcome = resolveShot(shot, { side, reach: S.so.suddenDeath() ? 1.05 : 1 });
   audio.whistle();
@@ -159,11 +172,22 @@ function aiKick() {
 }
 function chooseSide(side) {
   if (S.phase !== "keep" && S.phase !== "keeping") return;
+  if (S.mode === "online") { if (S.phase !== "keep") return; S.phase = "sent"; sendSide(side); }
   S.keepSide = side; scene.setKeeperSide(side); buzz(12);
   for (const b of document.querySelectorAll("#sk-keep button")) b.classList.toggle("on", Number(b.dataset.side) === side);
 }
 
 async function done(team, outcome) {
+  react(team, outcome);
+  const token = S.token;
+  await wait(2100);
+  if (token !== S.token || !S.playing) return;
+  if (S.so.over()) return finish();
+  scene.resetKick();
+  nextKick();
+}
+// Banner, sound and board for a finished kick (team 0 is always you)
+function react(team, outcome, timeout) {
   const scored = outcome === "goal";
   S.so.record(team, scored);
   S.phase = "between"; hint("");
@@ -174,15 +198,11 @@ async function done(team, outcome) {
   scene.shake(scored || outcome === "post" ? 0.35 : 0.2);
   const word = { goal: "Goal!", save: "Saved!", post: "Post!", wide: "Wide!", over: "Over!" }[outcome];
   const cls = scored ? (mine ? "goal" : "miss") : outcome === "save" ? "save" : mine ? "miss" : "save";
-  const sub = mine ? (scored ? "Top bins" : outcome === "save" ? "Keeper guessed right" : "So close") : scored ? "They score" : "You keep your nation alive";
+  let sub = mine ? (scored ? "Top bins" : outcome === "save" ? "Keeper guessed right" : "So close") : scored ? "They score" : "You keep your nation alive";
+  if (timeout === "shot") sub = mine ? "Too slow: shoot within the time" : "They ran out of time";
+  if (timeout === "save" && scored) sub = mine ? "Their keeper froze" : "Too slow: pick a side in time";
   banner(word, cls, sub);
   renderBoard();
-  const token = S.token;
-  await wait(2100);
-  if (token !== S.token || !S.playing) return;
-  if (S.so.over()) return finish();
-  scene.resetKick();
-  nextKick();
 }
 
 function finish() {
@@ -196,11 +216,14 @@ function finish() {
   $("#r-title").textContent = won ? `${me.name} win!` : `${op.name} win`;
   $("#r-final").innerHTML = `<span class="flag">${flag(me.code, 44, 30)}</span>${S.so.goals(0)} – ${S.so.goals(1)}<span class="flag">${flag(op.code, 44, 30)}</span>`;
   $("#r-note").textContent = won ? (r.streak > 1 ? `${r.streak} wins in a row. Best streak: ${r.best}.` : "Your nation thanks you.") : "Shake it off. Run it back.";
+  $("#r-again").textContent = "Play again";
   if (won) { audio.goal(); buzz([40, 60, 40, 90]); } else audio.whistle(true);
   show("result"); renderNations();
 }
 
 function quit() {
+  if (S.mode === "online" && S.on && S.playing) api("pk-forfeit", { matchId: S.on.id }).catch(() => {});
+  if (S.on) S.on.stop = true;
   S.playing = false; S.phase = null; S.token++;
   $("#hud").hidden = true; scene.resetKick(); backdrop(); renderNations(); show("menu");
 }
@@ -234,12 +257,10 @@ const endDrag = (e) => {
   // Power from the swipe speed (screen heights per second), with a little scatter that grows with power
   const H = innerHeight, speed = (Math.hypot(e.clientX - d.x, up) / H) / (ms / 1000);
   const power = Math.max(0.3, Math.min(1, speed / 3.2));
-  const err = 0.12 + Math.max(0, power - 0.78) * 1.6;
-  const g = () => (Math.random() + Math.random() + Math.random() - 1.5) * err;
   // Sideways swipe at the end bends the ball
   const tail = d.pts.length > 2 ? d.pts[d.pts.length - 1].x - d.pts[0].x : 0;
   const curve = Math.max(-0.9, Math.min(0.9, tail / (innerWidth * 0.25))) * 0.6;
-  takeShot({ tx: p.x + g(), ty: Math.max(0.12, p.y + g() + (power > 0.92 ? (power - 0.92) * 6 : 0)), power, curve });
+  takeShot({ tx: p.x, ty: p.y, power, curve });                 // scatter is added by the rules (or the server, online)
 };
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", (e) => { if (S.drag && S.drag.id === e.pointerId) { S.drag = null; scene.showAim(null); } });
@@ -254,6 +275,11 @@ addEventListener("keydown", (e) => {
 
 // ---------- Pause ----------
 function togglePause(v = !S.paused) {
+  if (S.mode === "online") {                                      // an online shootout can't stop: this is just the menu
+    $("#pause").hidden = !v; $("#pause-title").textContent = "Live match"; $("#p-resume").textContent = "Back to the match";
+    $("#p-quit").textContent = "Leave (you forfeit)"; return;
+  }
+  $("#pause-title").textContent = "Paused"; $("#p-resume").textContent = "Resume"; $("#p-quit").textContent = "Quit to menu";
   S.paused = v; $("#pause").hidden = !v; scene.setPaused(v);
   $("#p-sound").textContent = `Sound: ${audio.muted ? "off" : "on"}`;
 }
@@ -262,7 +288,10 @@ $("#p-resume").addEventListener("click", () => togglePause(false));
 $("#p-sound").addEventListener("click", () => { audio.setMuted(!audio.muted); $("#p-sound").textContent = `Sound: ${audio.muted ? "off" : "on"}`; });
 $("#p-quit").addEventListener("click", () => { togglePause(false); quit(); });
 $("#btn-play").addEventListener("click", startMatch);
-$("#r-again").addEventListener("click", startMatch);
+$("#btn-online").addEventListener("click", joinQueue);
+$("#q-cancel").addEventListener("click", leaveQueue);
+$("#q-solo").addEventListener("click", () => { leaveQueue(); startMatch(); });
+$("#r-again").addEventListener("click", () => (S.mode === "online" ? joinQueue() : startMatch()));
 $("#r-menu").addEventListener("click", quit);
 
 // ---------- Boot ----------
@@ -273,3 +302,150 @@ $("#r-menu").addEventListener("click", quit);
   show("menu");
   setTimeout(() => $("#boot").classList.add("done"), 250);
 })();
+
+// ---------- Online: one-on-one against another fan ----------
+// The client only sends your aim or your dive. The server adds the scatter, decides the kick and sends
+// it back to both fans, who then watch the same kick play out.
+const Q = { on: false, timer: 0 };
+async function joinQueue() {
+  audio.init();
+  show("queue"); $(".sk-vs").classList.add("searching"); $("#q-solo").hidden = true; $("#q-signin").hidden = true; $("#q-cancel").hidden = false;
+  const me = nationBy(S.nation);
+  $("#q-me").innerHTML = `<span class="flag">${flag(me.code, 64, 42)}</span><b>${esc(me.short)}</b><small>You</small>`;
+  $("#q-them").innerHTML = `<span class="flag q-unknown">?</span><b>…</b><small>Finding a fan</small>`;
+  $("#q-status").textContent = "Finding a fan to face…";
+  let who; try { who = await api("me"); } catch { who = null; }
+  if (!who || !who.signedIn) {
+    $("#q-status").textContent = "Sign in to play fans online";
+    $("#q-them").innerHTML = `<span class="flag q-unknown">?</span><b>…</b><small>Sign in first</small>`; $(".sk-vs").classList.remove("searching");
+    $("#q-signin").hidden = false; return;
+  }
+  Q.on = true; queueTick();
+}
+async function queueTick() {
+  if (!Q.on) return;
+  let r; try { r = await api("pk-queue", { nation: S.nation }); } catch (e) { r = { state: "error", error: e.message }; }
+  if (!Q.on) return;
+  if (r.state === "matched") { Q.on = false; return startOnline(r.matchId); }
+  if (r.state === "no_opponent") { $("#q-status").textContent = "No fans free right now. Keep waiting, or play the computer."; $("#q-solo").hidden = false; }
+  else if (r.state === "error") $("#q-status").textContent = "Connection trouble. Retrying…";
+  Q.timer = setTimeout(queueTick, 1500);
+}
+function leaveQueue() {
+  Q.on = false; clearTimeout(Q.timer);
+  api("pk-leave", {}).catch(() => {});
+  show("menu");
+}
+addEventListener("pagehide", () => {
+  const body = Q.on ? ["pk-leave", "{}"] : S.mode === "online" && S.playing && S.on ? ["pk-forfeit", JSON.stringify({ matchId: S.on.id })] : null;
+  if (body) fetch("/api/rush/" + body[0], { method: "POST", keepalive: true, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body[1] });
+});
+
+async function startOnline(matchId) {
+  let v; try { v = await api("pk-match?id=" + matchId); } catch { return show("menu"); }
+  const me = v.me, them = 1 - me;
+  S.mode = "online"; S.playing = true; S.paused = false; S.token++;
+  S.on = { id: matchId, me, teams: v.teams, shown: 0, animating: false, turn: -1, view: v, fails: 0, stop: false };
+  S.nation = v.teams[me].nation; S.opp = v.teams[them].nation; S.so = createShootout();
+  const vsName = v.teams[them].handle;
+  $("#q-them").innerHTML = `<span class="flag">${flag(S.opp, 64, 42)}</span><b>${esc(nationBy(S.opp).short)}</b><small>@${esc(vsName)}</small>`;
+  $("#q-status").textContent = "Match found!"; $("#q-cancel").hidden = true; $(".sk-vs").classList.remove("searching");
+  await wait(1100);
+  show(null); $("#hud").hidden = false;
+  S.nextLocal = v.shooter == null ? null : v.shooter === me ? 0 : 1;
+  renderBoard();
+  banner(`You v @${vsName}`, "", `${nationBy(S.nation).short} v ${nationBy(S.opp).short} · live`, 1600);
+  audio.crowdLevel(0.3); audio.whistle(true);
+  pollOnline();
+}
+
+const local = (team) => (team === S.on.me ? 0 : 1);
+async function pollOnline() {
+  const on = S.on; if (!on || on.stop) return;
+  try { on.view = await api("pk-match?id=" + on.id); on.fails = 0; }
+  catch (e) {
+    if (e.status === 404 || e.status === 403) { quit(); $("#sk-record").textContent = "That match was closed."; return; }
+    if (++on.fails === 4) hint("<b>Connection lost.</b> Reconnecting…");
+  }
+  if (on.stop) return;
+  stepOnline();
+  setTimeout(pollOnline, 700);
+}
+function stepOnline() {
+  const on = S.on, v = on.view;
+  if (on.animating) return;
+  // Fell behind (slow phone, or the tab was in the background): count older kicks straight away, show only the latest
+  while (v.kicks.length - on.shown > 1) { S.so.record(local(v.kicks[on.shown].team), v.kicks[on.shown].outcome === "goal"); on.shown++; renderBoard(); }
+  if (v.kicks.length > on.shown) return playKick(v.kicks[on.shown]);
+  if (v.status === "done") return finishOnline();
+  if (v.shooter == null) return;
+  S.nextLocal = local(v.shooter);
+  if (on.turn !== v.n) {                                         // set up the next kick
+    on.turn = v.n; S.keepSide = null; scene.resetKick();
+    const team = local(v.shooter), n = S.so.kicks[team].length;
+    const sCode = team === 0 ? S.nation : S.opp, kCode = team === 0 ? S.opp : S.nation;
+    scene.setTeams({ shooterKit: kitFor(sCode, [10, 9, 7, 11, 8][n % 5]), keeperKit: keeperKit(kCode, [nationBy(S.nation).kit[0], nationBy(S.opp).kit[0]]), crowd: [nationBy(S.nation).kit, nationBy(S.opp).kit, [S.nation, S.opp]] });
+    for (const b of document.querySelectorAll("#sk-keep button")) b.classList.remove("on");
+    S.phase = "wait"; $("#sk-keep").hidden = true; $("#hud").classList.toggle("keeping", team === 1);
+    renderBoard();
+  }
+  const shooting = v.shooter === on.me, them = "@" + esc(v.teams[1 - on.me].handle);
+  const secs = Math.ceil(v.closesInMs / 1000);
+  if (v.opensInMs > 0) { hint(shooting ? "<b>Your kick</b> is next…" : `<b>${them}</b> steps up…`); return; }
+  if (v.mine === "in" || S.phase === "sent") { hint(`Locked in. Waiting for <b>${them}</b>… ${secs}`); return; }
+  if (S.phase === "wait") {
+    S.phase = shooting ? "aim" : "keep";
+    $("#sk-keep").hidden = shooting;
+    if (!shooting) buzz(15);
+  }
+  hint(shooting ? `<b>${S.so.suddenDeath() ? "Sudden death." : "Your kick."}</b> Swipe up to shoot · ${secs}`
+    : `<b>Save it!</b> Pick a side · ${secs}`);
+}
+async function sendShot(shot) {
+  S.phase = "sent"; hint("Locked in…"); buzz(15);
+  try { S.on.view = await api("pk-choose", { matchId: S.on.id, n: S.on.turn, shot }); }
+  catch (e) { if (e.status !== 409) { S.phase = "aim"; hint("<b>Didn't send.</b> Swipe again"); } }
+}
+async function sendSide(side) {
+  hint("Locked in…");
+  try { S.on.view = await api("pk-choose", { matchId: S.on.id, n: S.on.turn, side }); }
+  catch (e) { if (e.status !== 409) { S.phase = "keep"; hint("<b>Didn't send.</b> Tap a side again"); } }
+}
+function playKick(k) {
+  const on = S.on; on.animating = true;
+  const team = local(k.team), token = S.token;
+  if (on.turn !== on.shown) { on.turn = -1; stepOnlineSetup(k); }
+  S.phase = "shooting"; hint(""); $("#hud").classList.toggle("keeping", team === 1);
+  if (team === 1) scene.setKeeperSide(k.side);
+  audio.whistle();
+  scene.shoot(k.shot, k.outcome, k.side, {
+    react: 0.04,
+    onContact: () => { audio.kick(); if (team === 0) buzz(25); setTimeout(() => { $("#sk-keep").hidden = true; }, 150); },
+    onArrive: async (o) => {
+      react(team, o, k.timeout);
+      await wait(2300);
+      if (token !== S.token) return;
+      on.shown++; on.animating = false; scene.resetKick(); stepOnline();
+    },
+  });
+}
+// A kick arrived before this screen set it up (slow connection): put the right players out first
+function stepOnlineSetup(k) {
+  const team = local(k.team), n = S.so.kicks[team].length;
+  const sCode = team === 0 ? S.nation : S.opp, kCode = team === 0 ? S.opp : S.nation;
+  scene.resetKick();
+  scene.setTeams({ shooterKit: kitFor(sCode, [10, 9, 7, 11, 8][n % 5]), keeperKit: keeperKit(kCode, [nationBy(S.nation).kit[0], nationBy(S.opp).kit[0]]), crowd: [nationBy(S.nation).kit, nationBy(S.opp).kit, [S.nation, S.opp]] });
+}
+function finishOnline() {
+  const on = S.on, v = on.view; on.stop = true;
+  S.playing = false; S.phase = null; $("#hud").hidden = true; $("#pause").hidden = true;
+  const won = v.winner === on.me, them = v.teams[1 - on.me];
+  const me = nationBy(S.nation), op = nationBy(S.opp);
+  $("#r-eyebrow").textContent = v.reason === "forfeit" ? "Match over" : v.reason === "idle" ? "No result" : S.so.kicks[0].length > 5 ? "After sudden death" : "Shootout over";
+  $("#r-title").textContent = v.reason === "idle" ? "Match abandoned" : won ? `You beat @${them.handle}!` : `@${them.handle} wins`;
+  $("#r-final").innerHTML = `<span class="flag">${flag(me.code, 44, 30)}</span>${S.so.goals(0)} – ${S.so.goals(1)}<span class="flag">${flag(op.code, 44, 30)}</span>`;
+  $("#r-note").textContent = v.reason === "idle" ? "Nobody took a kick for a while, so the match was stopped." : v.reason === "forfeit" ? (won ? `@${them.handle} left the match. The win is yours.` : "You left the match.") : won ? `${me.name} take the bragging rights.` : "Shake it off. Run it back.";
+  $("#r-again").textContent = "Play another fan";
+  if (won) { audio.goal(); buzz([40, 60, 40, 90]); } else audio.whistle(true);
+  show("result");
+}

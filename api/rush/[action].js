@@ -9,8 +9,15 @@
 //   POST /api/rush/live     { matchId, d, x, y, mode, score } → report your position, get everyone's
 //   GET  /api/rush/board?kind=players|nations&period=day|week|all
 //   GET  /api/rush/nation?code=tz          → nation page
+// Spot Kick online (one-on-one penalty shootouts, decided on the server):
+//   POST /api/rush/pk-queue  { nation }    → join or refresh the shootout queue (poll every ~1.5 s)
+//   POST /api/rush/pk-leave                → leave the queue
+//   GET  /api/rush/pk-match?id=            → shootout state (also moves a due kick along)
+//   POST /api/rush/pk-choose { matchId, n, shot | side } → your aim (shooter) or dive (keeper) for kick n
+//   POST /api/rush/pk-forfeit { matchId }  → leave a live shootout
 const { route, send, readJson, requireUser, currentUser, httpError } = require("../_lib/core");
 const R = require("../_lib/rush");
+const PK = require("../_lib/shootout");
 
 const actionOf = (req) => {
   if (req.query && req.query.action) return String(req.query.action);
@@ -45,6 +52,7 @@ const GET = {
     return { kind, period, rows: kind === "players" ? await R.playerBoard(period) : await R.nationBoard(period) };
   },
   async nation(req) { return R.nationPage(String(param(req, "code") || "")); },
+  async "pk-match"(req) { const u = await requireUser(req); return PK.view(String(param(req, "id") || ""), u.id); },
 };
 
 const POST = {
@@ -64,6 +72,10 @@ const POST = {
     return out;
   },
   async leave(req) { const u = await requireUser(req); await R.leaveQueue(u.id); return { ok: true }; },
+  async "pk-queue"(req) { const u = await requireUser(req); const { nation } = await readJson(req); return PK.queuePoll(u.id, nation); },
+  async "pk-leave"(req) { const u = await requireUser(req); await PK.leaveQueue(u.id); return { ok: true }; },
+  async "pk-choose"(req) { const u = await requireUser(req); const b = await readJson(req); return PK.choose(u.id, b.matchId, b); },
+  async "pk-forfeit"(req) { const u = await requireUser(req); const b = await readJson(req); return PK.forfeit(u.id, b.matchId); },
   async live(req) {
     const u = await requireUser(req); const b = await readJson(req);
     if (!/^[0-9a-f-]{36}$/.test(String(b.matchId))) throw httpError(400, "Bad match id");

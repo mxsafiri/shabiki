@@ -350,3 +350,36 @@ create table if not exists ticket_wins (
   won_at       timestamptz not null default now()
 );
 create index if not exists ticket_wins_user_idx on ticket_wins (user_id);
+
+-- Spot Kick online: one-on-one penalty shootouts between fans. The server holds both players' secret
+-- choices for the current kick, adds the shot scatter, decides the result and keeps every kick.
+create table if not exists pk_matches (
+  id          uuid primary key default gen_random_uuid(),
+  user_a      uuid not null references users(id) on delete cascade,   -- shoots first
+  user_b      uuid not null references users(id) on delete cascade,
+  nation_a    text not null,
+  nation_b    text not null,
+  handle_a    text not null,
+  handle_b    text not null,
+  kicks       jsonb not null default '[]',      -- [{ team, aim, shot, side, outcome, timeout }]
+  pend_shot   jsonb,                            -- the shooter's aim for the current kick (hidden from the keeper)
+  pend_side   smallint,                         -- the keeper's dive for the current kick (hidden from the shooter)
+  turn_at     timestamptz not null,             -- when choosing opens for the current kick
+  status      text not null default 'live' check (status in ('live', 'done')),
+  winner      smallint,                         -- 0 = a, 1 = b
+  reason      text,                             -- 'shootout' | 'forfeit'
+  a_seen      timestamptz not null default now(),
+  b_seen      timestamptz not null default now(),
+  created_at  timestamptz not null default now(),
+  finished_at timestamptz
+);
+create index if not exists pk_matches_users_idx on pk_matches (user_a, user_b);
+
+create table if not exists pk_queue (
+  user_id    uuid primary key references users(id) on delete cascade,
+  nation     text not null,
+  handle     text not null,
+  joined_at  timestamptz not null default now(),
+  seen_at    timestamptz not null default now(),
+  match_id   uuid references pk_matches(id) on delete set null
+);

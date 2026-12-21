@@ -1,7 +1,7 @@
 // Spot Kick rules. Run: npm test
 const test = require("node:test");
 const assert = require("node:assert");
-const load = () => import("../games/penalty/src/rules.mjs");
+const load = () => import("../games/penalty/src/shared/rules.mjs");
 
 test("shots: goal, save, post, wide and over", async () => {
   const { resolveShot } = await load();
