@@ -23,6 +23,12 @@ const UUID = /^[0-9a-f-]{36}$/;
 
 async function queuePoll(userId, nation) {
   const fan = await fanOf(userId); await checkNation(nation);
+  return queueTx(userId, nation, fan).catch((e) => {
+    if (e && e.code === "42P01") throw httpError(503, "Live shootouts are switching on. Try again soon.");   // tables not migrated yet
+    throw e;
+  });
+}
+async function queueTx(userId, nation, fan) {
   return tx(async (c) => {
     await c.query("select pg_advisory_xact_lock(724412)");      // one matchmaker at a time
     await c.query(`delete from pk_queue where match_id is null and seen_at < now() - make_interval(secs => $1)`, [PK.staleSec]);

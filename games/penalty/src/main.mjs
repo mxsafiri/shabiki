@@ -324,10 +324,11 @@ async function joinQueue() {
 }
 async function queueTick() {
   if (!Q.on) return;
-  let r; try { r = await api("pk-queue", { nation: S.nation }); } catch (e) { r = { state: "error", error: e.message }; }
+  let r; try { r = await api("pk-queue", { nation: S.nation }); } catch (e) { r = { state: "error", error: e.message, status: e.status }; }
   if (!Q.on) return;
   if (r.state === "matched") { Q.on = false; return startOnline(r.matchId); }
   if (r.state === "no_opponent") { $("#q-status").textContent = "No fans free right now. Keep waiting, or play the computer."; $("#q-solo").hidden = false; }
+  else if (r.state === "error" && r.status === 503) { $("#q-status").textContent = "Live shootouts are switching on. Try again soon."; $("#q-solo").hidden = false; }
   else if (r.state === "error") $("#q-status").textContent = "Connection trouble. Retrying…";
   Q.timer = setTimeout(queueTick, 1500);
 }
