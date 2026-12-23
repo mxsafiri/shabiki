@@ -9,6 +9,8 @@
 //   POST /api/rush/live     { matchId, d, x, y, mode, score } → report your position, get everyone's
 //   GET  /api/rush/board?kind=players|nations&period=day|week|all
 //   GET  /api/rush/nation?code=tz          → nation page
+//   POST /api/rush/partner-request { name, kind, phone } → a business asks for an invite
+//   GET  /api/rush/fans                    → the site's top fans by points (packs, weekly credit), and your rank
 // Spot Kick online (one-on-one penalty shootouts, decided on the server):
 //   POST /api/rush/pk-queue  { nation }    → join or refresh the shootout queue (poll every ~1.5 s)
 //   POST /api/rush/pk-leave                → leave the queue
@@ -16,7 +18,7 @@
 //   POST /api/rush/pk-choose { matchId, n, shot | side } → your aim (shooter) or dive (keeper) for kick n
 //   POST /api/rush/pk-forfeit { matchId }  → leave a live shootout
 //   GET  /api/rush/pk-board?kind=players|nations&period=day|week|all → Spot Kick points tables
-const { route, send, readJson, requireUser, currentUser, httpError } = require("../_lib/core");
+const { route, send, readJson, requireUser, currentUser, httpError, q, clientIp } = require("../_lib/core");
 const R = require("../_lib/rush");
 const PK = require("../_lib/shootout");
 
@@ -52,6 +54,18 @@ const GET = {
     const period = ["day", "week", "all"].includes(param(req, "period")) ? param(req, "period") : "week";
     return { kind, period, rows: kind === "players" ? await R.playerBoard(period) : await R.nationBoard(period) };
   },
+  async fans(req) {
+    const u = await currentUser(req);
+    const { rows } = await q(`select handle, team, points, user_id = $1 as me from fans order by points desc, created_at limit 10`, [u ? u.id : null]);
+    let me = null;
+    if (u) {
+      const r = await q(`select f.handle, f.team, f.points,
+                           (select count(*) from fans o where o.points > f.points or (o.points = f.points and o.created_at < f.created_at))::int + 1 as rank
+                         from fans f where f.user_id = $1`, [u.id]);
+      me = r.rows[0] || null;
+    }
+    return { rows, me };
+  },
   async nation(req) { return R.nationPage(String(param(req, "code") || "")); },
   async "pk-board"(req) {
     const u = await currentUser(req);
@@ -78,6 +92,22 @@ const POST = {
     return out;
   },
   async leave(req) { const u = await requireUser(req); await R.leaveQueue(u.id); return { ok: true }; },
+  async "partner-request"(req) {
+    const b = await readJson(req);
+    const name = String(b.name || "").trim().slice(0, 80), kind = String(b.kind || "").trim().slice(0, 40);
+    const phone = String(b.phone || "").replace(/[^0-9+]/g, "").slice(0, 16);
+    if (name.length < 2 || !kind || phone.replace(/\D/g, "").length < 9) throw httpError(400, "Add the business name, type and a phone number");
+    const ip = clientIp(req);
+    try {
+      const { rows: [n] } = await q("select count(*)::int c from partner_requests where ip = $1 and created_at > now() - interval '1 hour'", [ip]);
+      if (n.c >= 5) throw httpError(429, "Thanks, we have your request already");
+      await q("insert into partner_requests (name, type, phone, ip) values ($1, $2, $3, $4)", [name, kind, phone, ip]);
+    } catch (e) {
+      if (e.code !== "42703") throw e;                        // ip column not migrated yet: save without it
+      await q("insert into partner_requests (name, type, phone) values ($1, $2, $3)", [name, kind, phone]);
+    }
+    return { ok: true };
+  },
   async "pk-queue"(req) { const u = await requireUser(req); const { nation } = await readJson(req); return PK.queuePoll(u.id, nation); },
   async "pk-leave"(req) { const u = await requireUser(req); await PK.leaveQueue(u.id); return { ok: true }; },
   async "pk-choose"(req) { const u = await requireUser(req); const b = await readJson(req); return PK.choose(u.id, b.matchId, b); },

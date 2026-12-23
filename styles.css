@@ -1934,3 +1934,10 @@ html.game-mode .toasts { top: calc(env(safe-area-inset-top, 0px) + 74px); }
 }
 .sk-feature .rush-copy, .sk-feature .rush-cta { position: relative; z-index: 1; }
 @media (max-width: 560px) { .sk-feature::after { width: 140px; height: 52px; right: 14px; top: 14px; opacity: .45; } }
+
+/* ---------- Empty states (no made-up content) ---------- */
+.offers-empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px; text-align: center; padding: 34px 20px; border-radius: var(--radius); border: 2px dashed rgba(255,255,255,.35); }
+.offers-empty b { font: 800 20px var(--font-display); }
+.offers-empty span { opacity: .85; }
+.offers-empty .btn { margin-top: 8px; }
+.lb-row.lb-empty, .lb-row.lb-gap { justify-content: center; text-align: center; display: flex; border-style: dashed; background: transparent; color: var(--muted); }

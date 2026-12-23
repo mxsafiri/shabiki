@@ -37,31 +37,9 @@
   ];
 
   // Partner offers: businesses fund these perks and advertise to fans. Fan Credit is not cash.
-  const OFFERS = [
-    { id: "o0", icon: '<path d="M32 54V26"/><path d="M32 26c-4-8-14-10-20-6 8 0 14 2 20 6zM32 26c4-8 14-10 20-6-8 0-14 2-20 6zM32 26c-8-2-14 4-14 12 4-6 8-10 14-12zM32 26c8-2 14 4 14 12-4-6-8-10-14-12z"/><path d="M10 56c8-5 36-5 44 0"/>', partner: "Coral Bay Hotel", cat: "stay", kind: "Hotel · Zanzibar", title: "30% off a weekend stay", cost: 25000, bg: "#ffd400", featured: true },
-    { id: "o1", icon: '<path d="M8 20h48v8a6 6 0 0 0 0 12v8H8v-8a6 6 0 0 0 0-12z"/><path d="M40 20v28" stroke-dasharray="3 4"/><path d="M16 30h16M16 38h12"/>', partner: "Stadium Pass", cat: "sport", kind: "Matchday · Dar es Salaam", title: "Derby ticket + fan bus", cost: 10000, bg: "#19c25a" },
-    { id: "o2", icon: '<path d="M10 30h44a22 22 0 0 1-44 0z"/><path d="M20 52l-4 6M44 52l4 6"/><path d="M22 22c0-4 4-4 4-8M32 22c0-4 4-4 4-8M42 22c0-4 4-4 4-8"/>', partner: "Kilimanjaro Grill", cat: "food", kind: "Restaurant · Arusha", title: "Nyama choma for two", cost: 6000, bg: "#e4232b" },
-    { id: "o3", icon: '<path d="M22 10l-14 8 6 12 6-3v27h24V27l6 3 6-12-14-8c-2 5-6 8-10 8s-8-3-10-8z"/><path d="M28 30h8"/>', partner: "Kariakoo Kits", cat: "sport", kind: "Sports shop · Dar es Salaam", title: "25% off a home jersey", cost: 8000, bg: "#12c6ef" },
-    { id: "o4", icon: '<path d="M12 26h34v14a14 14 0 0 1-14 14h-6a14 14 0 0 1-14-14z"/><path d="M46 30h4a6 6 0 0 1 0 12h-5"/><path d="M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8"/>', partner: "Mama Zuri Café", cat: "food", kind: "Café · Mwanza", title: "Chai & mandazi on matchday", cost: 1000, bg: "#f28a1c" },
-    { id: "o6", icon: '<path d="M8 40h48l-6 12H14z"/><path d="M30 40V10l18 26H30"/><path d="M30 16L16 36h14"/>', partner: "Dhow Tours", cat: "leisure", kind: "Activity · Zanzibar", title: "Sunset dhow cruise for two", cost: 12000, bg: "#1f4fa8" },
-    { id: "o7", icon: '<circle cx="32" cy="32" r="22"/><path d="M32 22l9 6-3 11H26l-3-11z"/><path d="M32 10v12M41 28l12-4M38 39l7 10M26 39l-7 10M23 28l-12-4"/>', partner: "Mnazi Mmoja Turf", cat: "sport", kind: "5-a-side · Dar es Salaam", title: "1 hour pitch hire for your crew", cost: 5000, bg: "#0f9a45" },
-    { id: "o8", icon: '<path d="M8 32h48"/><path d="M14 22v20M20 18v28M44 18v28M50 22v20"/>', partner: "Arusha Fit Club", cat: "sport", kind: "Gym · Arusha", title: "1-week gym pass", cost: 3000, bg: "#5d6661" },
-    { id: "o5", icon: '<path d="M12 52V42M24 52V34M36 52V26M48 52V16"/><path d="M8 56h48"/>', partner: "Partner network", cat: "leisure", kind: "Mobile · Tanzania", title: "10GB data bundle", cost: 0, bg: "#a24bff", needs: "hosts", req: "Own KE · TZ · UG" },
-  ];
+  // Partner offers, once a partner has signed. Empty until then: nothing made up.
+  const OFFERS = [];
 
-  const FANS = [
-    { name: "Neema K.",   handle: "neema_fc",     pts: 4820, badge: "Collector",   color: "#ffd6ec" },
-    { name: "Baraka M.",  handle: "barakaboy",    pts: 4310, badge: "Quiz master", color: "#c9f5df" },
-    { name: "Asha J.",    handle: "asha.j",       pts: 3975, badge: "Trader",      color: "#ffe07a" },
-    { name: "Tumaini O.", handle: "tumaini",      pts: 3120, badge: "Club captain", color: "#cfe8ff" },
-    { name: "Juma S.",    handle: "juma_10",      pts: 2680, badge: "Collector",   color: "#ffd0b0" },
-    { name: "Rehema A.",  handle: "rehema",       pts: 2240, badge: "Quiz master", color: "#e2c6ff" },
-    { name: "Omari H.",   handle: "omari_ultra",  pts: 1790, badge: "Trader",      color: "#c9f5df" },
-    { name: "Grace L.",   handle: "gracel",       pts: 1350, badge: "Chatterbox",  color: "#ffd6ec" },
-    { name: "Hassan R.",  handle: "hassan_r",     pts: 980,  badge: "Collector",   color: "#ffe07a" },
-    { name: "Mary W.",    handle: "marywanjiru",  pts: 640,  badge: "Rookie",      color: "#cfe8ff" },
-    { name: "Peter N.",   handle: "pnyerere",     pts: 410,  badge: "Rookie",      color: "#ffd0b0" },
-  ];
 
   const QUIZ = [
     { q: "How many players does each team have on the pitch at kick-off?", a: ["9", "10", "11", "12"], c: 2 },
@@ -89,28 +67,7 @@
 
   const MEMORY_ICONS = ["⚽", "🏆", "🧤", "👟", "🥅", "🎽", "📣", "⭐"];
 
-  const THREADS = [
-    { title: "Kariakoo derby predictions: Yanga or Simba? 👀", club: "Young Africans SC", by: "neema_fc", replies: 342, votes: 1204, time: "2h" },
-    { title: "Rank the best kits of the season (be honest 😂)", club: "Simba SC", by: "juma_10", replies: 188, votes: 876, time: "5h" },
-    { title: "I pulled a LEGENDARY on my first 500 TZS pack!!", club: "General", by: "asha.j", replies: 97, votes: 655, time: "8h" },
-    { title: "Who makes the AFCON squad? Drop your XI 👇", club: "Taifa Stars", by: "tumaini", replies: 64, votes: 410, time: "1d" },
-    { title: "Away day convoy to Chamazi: who's in? 🚌", club: "Azam FC", by: "omari_ultra", replies: 51, votes: 288, time: "1d" },
-  ];
 
-  const CHAT_LINES = [
-    ["neema_fc", "Who's watching tonight? 🔥🔥"],
-    ["barakaboy", "Just pulled an Epic from a Pro pack 😤"],
-    ["asha.j", "Anyone trading a Super Eagles rare? I need 1 more for the set"],
-    ["juma_10", "That last-minute goal yesterday though 😭"],
-    ["rehema", "Quiz today was tough, got 4/5"],
-    ["tumaini", "Super fan of the week is MINE this time 👑"],
-    ["omari_ultra", "Simba nguvu moja 🦁🔴"],
-    ["grace_l", "How do I get the jersey discount?"],
-    ["hassan_r", "@grace_l every pack = credit. Redeem at Kariakoo Kits 👕"],
-    ["marywanjiru", "Yanga daima 💚💛"],
-    ["pnyerere", "Ref needs glasses 😂"],
-    ["neema_fc", "Beat the Coral Bay challenge 3/3, staycation unlocked 🏝️"],
-  ];
 
   const AVATAR_COLORS = ["#ffd6ec", "#c9f5df", "#ffe07a", "#cfe8ff", "#ffd0b0", "#e2c6ff"];
 
@@ -528,22 +485,6 @@
   }
 
 
-  function renderTicker() {
-    const items = [];
-    const verbs = [
-      (f, p, r) => `<b>@${f}</b> pulled <span class="r" style="background:${RARITY_COLOR[r]}">${RARITY[r].label.toUpperCase()}</span> ${p}`,
-      (f, p) => `<b>@${f}</b> traded for ${p}`,
-      (f) => `<b>@${f}</b> unlocked a derby ticket 🎟️`,
-      (f) => `<b>@${f}</b> scored 5/5 on the daily quiz 🧠`,
-      (f) => `<b>@${f}</b> completed the 2027 hosts set: Kenya, Tanzania, Uganda`,
-      (f) => `<b>@${f}</b> beat the challenge at ${pick(["Kilimanjaro Grill", "Coral Bay Hotel", "Kariakoo Kits", "Mama Zuri Café"])} 🔓`,
-    ];
-    for (let i = 0; i < 12; i++) {
-      const f = pick(FANS).handle, p = pick(ARTIFACTS).title, r = pick(["rare", "epic", "legendary"]);
-      items.push(`<span class="ticker-item">${pick(verbs)(f, p, r)}</span>`);
-    }
-    $("#ticker-track").innerHTML = items.join("") + items.join(""); // doubled for seamless loop
-  }
 
   // ---------- Packs ----------
   // Signed out, the free pack button leads to sign-in
@@ -604,7 +545,7 @@
     if (pk.price === 0) state.freeAvailable = false;
     const pulled = r.cards.map(fromServer).sort((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity));
     state.cards.push(...pulled);
-    state.pendingCredit = r.pendingFc; state.credit = r.creditFc;
+    state.pendingCredit = r.pendingFc; state.credit = r.creditFc; setTimeout(loadLeaderboard, 1500);
     revealPoints = r.points;
     revealTicket = r.ticket || null;
     if (revealTicket && ticketPool) { ticketPool.remaining = Math.max(0, ticketPool.remaining - 1); renderTickets(); }
@@ -696,11 +637,7 @@
       return;
     }
     if (!cards.length) { grid.innerHTML = `<div class="empty"><p>No ${filter} artifacts yet. Keep ripping!</p></div>`; return; }
-    grid.innerHTML = cards.map(c => `<div class="card-wrap">${cardHTML(c)}
-      <div class="card-actions">
-        <button class="btn btn-ghost" data-list="${c.uid}" ${c.listed ? "disabled" : ""}>${c.listed ? "Listed" : "Sell"}</button>
-        <button class="btn btn-ghost" data-chat="${c.uid}">Chat</button>
-      </div></div>`).join("");
+    grid.innerHTML = cards.map(c => `<div class="card-wrap">${cardHTML(c)}</div>`).join("");
     bindCardInteractions(grid);
   }
 
@@ -711,84 +648,6 @@
     renderCollection();
   });
 
-  $("#collection-grid").addEventListener("click", e => {
-    const ch = e.target.closest("[data-chat]");
-    if (ch) {
-      // Take the card to the fan chat to haggle
-      const card = state.cards.find(c => c.uid === ch.dataset.chat); if (!card) return;
-      const a = artById[card.aid];
-      document.getElementById("clubs").scrollIntoView();
-      const input = $("#chat-input");
-      input.value = `Anyone trading for my ${a.title} (${RARITY[card.rarity].label})? 👀`;
-      setTimeout(() => input.focus({ preventScroll: true }), 400);
-      return;
-    }
-    const b = e.target.closest("[data-list]"); if (!b) return;
-    const card = state.cards.find(c => c.uid === b.dataset.list); if (!card) return;
-    card.listed = true; save(); renderCollection();
-    toast("Listed on the trade floor. Offers incoming… ⇄");
-    setTimeout(() => {
-      // Someone makes an offer for exactly this card, usually a fair or slightly better swap
-      const upIdx = Math.min(3, RARITIES.indexOf(card.rarity) + (Math.random() < .35 ? 1 : 0));
-      offers.unshift(makeOffer(card.rarity, RARITIES[upIdx], card.uid));
-      renderTrades();
-      toast(`<b>New offer</b> for your ${esc(artById[card.aid].title)}!`);
-    }, 2500);
-  });
-
-  // ---------- Trades ----------
-  let offers = [];
-  function makeOffer(wantRarity, giveRarity, forUid) {
-    const fan = pick(FANS);
-    return { id: "o" + Math.random().toString(36).slice(2, 8), fan, want: wantRarity, give: makeCard(randomArtifact(), giveRarity, fan.handle), forUid };
-  }
-  function genOffers() {
-    offers = [];
-    for (let i = 0; i < 4; i++) {
-      const want = pick(["common", "common", "rare", "rare", "epic"]);
-      const wi = RARITIES.indexOf(want);
-      const give = RARITIES[Math.min(3, Math.max(0, wi + pick([0, 0, 1, -1])))];
-      offers.push(makeOffer(want, give));
-    }
-  }
-  function tradeableFor(o) {
-    if (o.forUid) return state.cards.find(c => c.uid === o.forUid);
-    // prefer a duplicate player, else any non-staked card of that rarity
-    const pool = state.cards.filter(c => c.rarity === o.want);
-    const counts = {}; state.cards.forEach(c => counts[c.aid] = (counts[c.aid] || 0) + 1);
-    return pool.sort((a, b) => counts[b.aid] - counts[a.aid])[0];
-  }
-  function renderTrades() {
-    $("#trades-list").innerHTML = offers.map(o => {
-      const mine = tradeableFor(o);
-      const giveA = artById[o.give.aid];
-      return `<div class="trade">
-        ${cardHTML(o.give, { noflip: true })}
-        <div class="trade-body">
-          <div class="trade-user">${avatar(o.fan.handle, o.fan.color)} @${esc(o.fan.handle)}</div>
-          <div class="trade-swap">
-            <span class="ts-give"><small>Gives</small><b>${esc(giveA.title)}</b><span class="r-tag ${o.give.rarity}">${RARITY[o.give.rarity].label} · №${String(o.give.serial).padStart(3, "0")}</span></span>
-            <span class="ts-arrow" aria-hidden="true">⇄</span>
-            <span class="ts-want"><small>Wants</small><b>${o.forUid ? "Your listed card" : "Any of yours"}</b><span class="r-tag ${o.want}">${RARITY[o.want].label}</span></span>
-          </div>
-          <button class="btn btn-small ${mine ? "btn-primary" : "btn-ghost"}" data-accept="${o.id}" ${mine ? "" : "disabled"}>${mine ? "Accept trade" : "Need " + (o.want === "epic" ? "an " : "a ") + RARITY[o.want].label}</button>
-        </div>
-      </div>`;
-    }).join("");
-  }
-  $("#trades-list").addEventListener("click", e => {
-    const b = e.target.closest("[data-accept]"); if (!b) return;
-    const o = offers.find(x => x.id === b.dataset.accept); if (!o) return;
-    const mine = tradeableFor(o); if (!mine) return;
-    state.cards = state.cards.filter(c => c.uid !== mine.uid);
-    state.cards.push(o.give);
-    offers = offers.filter(x => x !== o);
-    save();
-    addPoints(30, `Traded with @${o.fan.handle}`);
-    if (RARITIES.indexOf(o.give.rarity) > RARITIES.indexOf(mine.rarity)) confetti(50);
-    refreshAll();
-  });
-  $("#refresh-trades").addEventListener("click", () => { genOffers(); renderTrades(); });
 
   // ---------- Spend: Fan Credit + partner offers ----------
   const FC_PER_TZS = 1; // every TZS 500 = 500 FC, for every fan
@@ -830,6 +689,11 @@
     const list = [...OFFERS].sort((x, y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0) || (x.needs ? 1 : 0) - (y.needs ? 1 : 0) || x.cost - y.cost);
     const shown = showAllOffers ? list : list.slice(0, SHOW_N);
     $("#offers-more").textContent = showAllOffers ? "Show less" : `See all ${OFFERS.length} offers`;
+    $("#offers-more").hidden = OFFERS.length <= SHOW_N;
+    if (!OFFERS.length) {
+      $("#rewards-grid").innerHTML = `<div class="offers-empty"><b>Partner offers are coming</b><span>Keep collecting. Your credit is saved for them.</span><a class="btn btn-ghost" href="#partners">Own a business? Get listed</a></div>`;
+      return;
+    }
     $("#rewards-grid").innerHTML = shown.map(o => {
       const code = state.vouchers[o.id];
       const ok = o.needs ? hasHosts() : state.credit >= o.cost;
@@ -918,62 +782,16 @@
   document.addEventListener("click", e => { if (e.target.closest("#ch-modal [data-close]")) stopCh(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") stopCh(); });
 
-  // ---------- Partners: spotlight, directory, advertise ----------
-  const BUSINESSES = [
-    { id: "coral", name: "Coral Bay Hotel", kind: "Hotel", city: "Zanzibar", bg: "#ffd400", offer: "30% off a weekend stay", fans: 4210 },
-    { id: "kili", name: "Kilimanjaro Grill", kind: "Restaurant", city: "Arusha", bg: "#e4232b", offer: "Nyama choma for two", fans: 2380 },
-    { id: "turf", name: "Mnazi Mmoja Turf", kind: "5-a-side pitch", city: "Dar es Salaam", bg: "#0f9a45", offer: "1 hour pitch hire", fans: 1960 },
-    { id: "kits", name: "Kariakoo Kits", kind: "Sports shop", city: "Dar es Salaam", bg: "#12c6ef", offer: "25% off a home jersey", fans: 3120 },
-    { id: "dhow", name: "Dhow Tours", kind: "Activity", city: "Zanzibar", bg: "#1f4fa8", offer: "Sunset dhow cruise", fans: 1480 },
-    { id: "mama", name: "Mama Zuri Café", kind: "Café", city: "Mwanza", bg: "#f28a1c", offer: "Chai & mandazi on matchday", fans: 890 },
-    { id: "fit", name: "Arusha Fit Club", kind: "Gym", city: "Arusha", bg: "#5d6661", offer: "1-week gym pass", fans: 760 },
-    { id: "stadium", name: "Stadium Pass", kind: "Matchday", city: "Dar es Salaam", bg: "#19c25a", offer: "Derby ticket + fan bus", fans: 5340 },
-  ];
-  let bizCity = "all";
-  state.bizFollows = state.bizFollows || [];
-  function renderPartners() {
-    $("#biz-grid").innerHTML = BUSINESSES.filter(b => bizCity === "all" || b.city === bizCity).map(b => {
-      const on = state.bizFollows.includes(b.id);
-      const mono = b.name.split(" ").map(w => w[0]).join("").slice(0, 2);
-      return `<article class="biz" style="--bc:${b.bg}">
-        <div class="biz-top"><span class="biz-mono">${esc(mono)}</span><span class="biz-kind">${esc(b.kind)} · ${esc(b.city)}</span></div>
-        <h4>${esc(b.name)}</h4>
-        <p class="biz-offer">${esc(b.offer)}</p>
-        <div class="biz-foot"><span><b>${fmt(b.fans + (on ? 1 : 0))}</b> fans</span>
-          <button class="btn btn-small ${on ? "joined" : "btn-dark"}" data-follow-biz="${b.id}">${on ? "✓ Following" : "+ Follow"}</button></div>
-      </article>`;
-    }).join("");
-    const coral = $('.spot-actions [data-follow-biz="coral"]');
-    if (coral) coral.textContent = state.bizFollows.includes("coral") ? "✓ Following Coral Bay" : "+ Follow Coral Bay";
-  }
-  document.addEventListener("click", e => {
-    const b = e.target.closest("[data-follow-biz]"); if (!b) return;
-    const id = b.dataset.followBiz, biz = BUSINESSES.find(x => x.id === id);
-    if (state.bizFollows.includes(id)) state.bizFollows = state.bizFollows.filter(x => x !== id);
-    else { state.bizFollows.push(id); addPoints(5, `Following ${biz.name}`); }
-    save(); renderPartners();
-  });
-  $("#biz-cities").addEventListener("click", e => {
-    const b = e.target.closest("[data-city]"); if (!b) return;
-    bizCity = b.dataset.city; $$("#biz-cities .chip").forEach(x => x.classList.toggle("on", x === b)); renderPartners();
-  });
-  $("#biz-form").addEventListener("submit", e => {
+  // ---------- Partners: invite request ----------
+  $("#biz-form").addEventListener("submit", async e => {
     e.preventDefault();
-    const name = e.currentTarget.querySelector("input").value.trim();
-    // Demo: hand the request to the team console (admin.html) in this browser
+    const f = e.currentTarget, name = f.querySelector("input").value.trim(), btn = f.querySelector("button");
+    btn.disabled = true;
     try {
-      const f = e.currentTarget, reqs = JSON.parse(localStorage.getItem("mashabiki_requests_v1") || "[]");
-      reqs.push({ id: "w" + Date.now(), name, type: f.querySelector("select").value, phoneEnd: f.querySelector('input[type="tel"]').value.replace(/\D/g, "").slice(-3), at: "Today, " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) });
-      localStorage.setItem("mashabiki_requests_v1", JSON.stringify(reqs));
-    } catch {}
-    e.currentTarget.innerHTML = `<p class="biz-thanks">🏪 Asante! We'll review ${esc(name)} and send an invite if it's a fit. (Demo: nothing was sent.)</p>`;
+      await api("rush/partner-request", { name, kind: f.querySelector("select").value, phone: f.querySelector('input[type="tel"]').value });
+      f.innerHTML = `<p class="biz-thanks">🏪 Asante! We'll call you about ${esc(name)}.</p>`;
+    } catch (err) { btn.disabled = false; toast(esc(err.message)); }
   });
-  function renderSpotRace() {
-    const me = { handle: "you", pts: state.points, me: true };
-    const all = [...FANS, me].sort((a, b) => b.pts - a.pts).slice(0, 3);
-    const top = all[0].pts || 1;
-    $("#spot-race").innerHTML = all.map((f, i) => `<div class="race-row${f.me ? " me" : ""}"><span class="race-pos">${i + 1}</span><span class="race-name">${f.me ? "You" : "@" + esc(f.handle)}</span><i><em style="width:${Math.max(4, f.pts / top * 100)}%"></em></i><b>${fmt(f.pts)}</b></div>`).join("");
-  }
 
   // ---------- Games ----------
   let gameTimer = null;
@@ -1130,238 +948,8 @@
     }));
   }
 
-  // ---------- Clubs ----------
-  // ---------- Fan clubs: grid, rooms (chat, forum, fans) and fan-made clubs ----------
-  const LOUNGE = { id: "lounge", name: "Mashabiki Lounge", short: "LOUNGE", kind: "lounge", league: "Every fan, every club", city: "Everywhere", c1: "#111a15", c2: "#ffd400", members: 48210 };
-  const allClubs = () => [...(state.myClubs || []), ...TEAMS];
-  const clubById = id => id === "lounge" ? LOUNGE : allClubs().find(t => t.id === id);
-  const clubKind = t => t.mine ? "Your club" : t.kind === "fan" ? "Fan club" : t.kind === "club" ? "Club" : t.host ? "Host nation" : "Nation";
-  function renderClubs() {
-    const start = `<button type="button" class="club club-new" id="start-club">
-        <span class="cn-plus">+</span><b>Start a club</b><small>Your crew, your colours. Be the founder.</small></button>`;
-    $("#clubs-grid").innerHTML = start + allClubs().map(t => {
-      const joined = state.clubs.includes(t.id);
-      const faces = shuffle(FANS).slice(0, 4).map(f => avatar(f.handle, f.color)).join("");
-      return `<article class="club${t.mine ? " mine" : ""}" style="--c1:${t.c1};--c2:${t.c2}" data-room="${t.id}">
-        <div class="club-banner"><span class="club-crest">${crest(t)}</span><span class="club-kind">${clubKind(t)}</span></div>
-        <div class="club-body">
-          <h4>${esc(t.name)}</h4>
-          <span class="meta">${esc(t.kind === "nation" ? t.short : t.league)}</span>
-          <div class="club-stats"><b>${fmt(t.members + (joined && !t.mine ? 1 : 0))}</b><small>fans</small><div class="club-faces">${t.mine ? avatar("you", "#3ddc97") : faces}</div></div>
-          ${joined ? `<button class="btn btn-small btn-primary" data-room="${t.id}">Open club →</button>`
-                   : `<button class="btn btn-small btn-dark" data-club="${t.id}">Join club</button>`}
-        </div>
-      </article>`;
-    }).join("");
-  }
-  function joinClub(id) {
-    if (state.clubs.includes(id)) return;
-    state.clubs.push(id); save();
-    addPoints(10, `Joined ${clubById(id).name}`);
-    pushChat("mashabiki_bot", `Karibu! @you just joined ${clubById(id).name} 🎉`);
-  }
-  $("#clubs-grid").addEventListener("click", e => {
-    if (e.target.closest("#start-club")) return openCreateClub();
-    const j = e.target.closest("[data-club]");
-    if (j) { joinClub(j.dataset.club); renderClubs(); return openRoom(j.dataset.club, "chat"); }
-    const r = e.target.closest("[data-room]");
-    if (r) openRoom(r.dataset.room, "chat");
-  });
-
-  // Room content. Seeds are made up per club; the fan's own posts are saved.
-  const ROOM_CHAT = t => [
-    ["neema_fc", `${t.short} mpaka mwisho! 💪`],
-    ["juma_10", "Who's going to the next game? 🎟️"],
-    ["asha.j", `Anyone got a ${t.name} card to trade? Need it for my set`],
-    ["omari_ultra", `Watch party in ${t.city || "town"} this weekend?`],
-    ["rehema", "Predictions: 2-1 to us 😤"],
-    ["tumaini", "Karibu to all the new members 👋"],
-    ["barakaboy", "That last game had me shouting at the TV 😂"],
-    ["grace_l", "Who's doing the quiz streak this week?"],
-  ];
-  const ROOM_THREADS = t => [
-    { title: `Best ${t.short} moment of all time? 🏆`, by: "tumaini", votes: 214, time: "3h",
-      body: "Mine was the last-minute winner. Stadium went crazy.", replies: [["juma_10", "That night was unreal 😭"], ["asha.j", "Still have the video on my phone"]] },
-    { title: `Matchday meet-up spots${t.city && t.city !== "Everywhere" ? " in " + t.city : ""}`, by: "omari_ultra", votes: 131, time: "9h",
-      body: "Drop the best place to watch with other fans. Good screen, cold drinks.", replies: [["rehema", "Mama Zuri Café has a big screen 📺"]] },
-    { title: "Rate our season so far /10", by: "neema_fc", votes: 88, time: "1d",
-      body: "Be honest. I'm saying 7.", replies: [["barakaboy", "6. The defence needs work"], ["grace_l", "8! Too harsh guys"]] },
-  ];
-  const teamForThread = th => th.club === "General" ? "lounge" : (TEAMS.find(x => x.name === th.club || x.short === th.club.toUpperCase()) || {}).id;
-  function roomThreads(id) {
-    const t = clubById(id);
-    const global = THREADS.map((th, i) => ({ ...th, key: "g" + i, body: "", replies: [] })).filter(th => teamForThread(th) === id);
-    const seeds = ROOM_THREADS(t).map((th, k) => ({ ...th, key: id + "-s" + k }));
-    const mine = ((state.userThreads || {})[id] || []);
-    return [...mine, ...global, ...seeds].map(th => ({ ...th, replies: [...th.replies, ...((state.replies || {})[th.key] || [])] }));
-  }
-
-  let roomTimer = null, room = { id: null, tab: "chat", thread: null };
-  const stopRoom = () => clearInterval(roomTimer);
-  function openRoom(id, tab = "chat", threadKey = null) {
-    room = { id, tab, thread: threadKey };
-    renderRoom();
-    const m = $("#club-modal"); if (!m.classList.contains("open")) openModal(m);
-  }
-  function renderRoom() {
-    stopRoom();
-    const t = clubById(room.id); if (!t) return;
-    const joined = room.id === "lounge" || state.clubs.includes(room.id);
-    const online = t.mine ? 1 : Math.round(t.members * .017) + rand(0, 20);
-    const role = t.mine ? "Founder 👑" : joined ? "Member" : "Visitor";
-    $("#room").innerHTML = `
-      <div class="room-head" style="--c1:${t.c1};--c2:${t.c2}">
-        <span class="club-crest">${t.id === "lounge" ? '<span class="crest club" style="background:#111a15;color:#ffd400">M</span>' : crest(t)}</span>
-        <div class="room-title">
-          <span class="club-kind">${t.id === "lounge" ? "Open to all" : clubKind(t)}</span>
-          <h3>${esc(t.name)}</h3>
-          <span class="room-meta">${(n => fmt(n) + (n === 1 ? " fan" : " fans"))(t.members + (joined && !t.mine && t.id !== "lounge" ? 1 : 0))} · <i class="dot"></i>${fmt(online)} online · You: <b>${role}</b></span>
-        </div>
-        ${joined ? "" : `<button class="btn btn-primary" data-room-join>Join club</button>`}
-      </div>
-      <div class="room-tabs" role="tablist">
-        ${[["chat", "💬 Chat"], ["forum", "🧵 Forum"], ["fans", "🏅 Fans"]].map(([k, l]) => `<button class="chip ${room.tab === k ? "on" : ""}" data-room-tab="${k}">${l}</button>`).join("")}
-      </div>
-      <div class="room-panel" id="room-panel"></div>
-      ${t.mine ? `<div class="room-foot"><button class="btn btn-small btn-ghost" data-room-invite>Copy invite link</button></div>`
-        : joined && t.id !== "lounge" ? `<div class="room-foot"><button class="link-btn" data-room-leave>Leave club</button></div>` : ""}`;
-    ({ chat: roomChat, forum: roomForum, fans: roomFans })[room.tab](t, joined);
-  }
-  function roomMsg(handle, text, me) {
-    const log = $("#room-log"); if (!log) return;
-    const el = document.createElement("div");
-    el.className = "msg" + (me ? " me" : "");
-    el.innerHTML = avatar(me ? "you" : handle, me ? "#3ddc97" : undefined);
-    const bubble = document.createElement("div"); bubble.className = "bubble-msg";
-    const who = document.createElement("span"); who.className = "who"; who.textContent = me ? "You" : "@" + handle;
-    bubble.append(who, document.createTextNode(text)); el.appendChild(bubble);
-    log.appendChild(el); log.scrollTop = log.scrollHeight;
-  }
-  function roomChat(t, joined) {
-    const lines = ROOM_CHAT(t), saved = ((state.roomChat || {})[t.id] || []);
-    $("#room-panel").innerHTML = `<div class="chat room-chat">
-        <div class="chat-log" id="room-log" aria-live="polite"></div>
-        ${joined ? `<form class="chat-form" id="room-form">
-          <input type="text" id="room-input" placeholder="Message ${esc(t.short)} fans…" maxlength="140" autocomplete="off" />
-          <button type="button" class="emoji-btn" data-room-emoji="🔥" aria-label="Send fire">🔥</button>
-          <button type="submit" class="btn btn-primary btn-small">Send</button></form>`
-        : `<div class="room-locked">Join the club to chat. <button class="btn btn-small btn-primary" data-room-join>Join club</button></div>`}
-      </div>`;
-    if (t.mine && !saved.length) roomMsg("mashabiki_bot", `Your club is live 🎉 Share the invite link so your crew can join.`);
-    else lines.slice(0, 4).forEach(([h, x]) => roomMsg(h, x));
-    saved.forEach(([h, x]) => roomMsg(h, x, h === "you"));
-    let k = 4;
-    if (!t.mine) roomTimer = setInterval(() => { if (!document.hidden) { const [h, x] = lines[k++ % lines.length]; roomMsg(h, x); } }, 3800);
-    const send = text => {
-      text = text.trim(); if (!text) return;
-      state.roomChat = state.roomChat || {}; const arr = state.roomChat[t.id] = state.roomChat[t.id] || [];
-      arr.push(["you", text]); roomMsg("you", text, true);
-      if (state.chatPts < 10) { state.chatPts++; addPoints(5, "Hyped the chat"); }
-      if (!t.mine) setTimeout(() => { const r = [pick(FANS).handle, pick(["Facts 💯", "😂😂", "Karibu!", "Let's goooo 🔥", `${t.short} all day 💪`])]; arr.push(r); roomMsg(r[0], r[1]); save(); }, 1400);
-      while (arr.length > 30) arr.shift();
-      save();
-    };
-    const f = $("#room-form");
-    if (f) {
-      f.addEventListener("submit", e => { e.preventDefault(); send($("#room-input").value); $("#room-input").value = ""; });
-      $("[data-room-emoji]").addEventListener("click", () => send("🔥"));
-    }
-  }
-  function roomForum(t, joined) {
-    const list = roomThreads(t.id);
-    const th = room.thread && list.find(x => x.key === room.thread);
-    if (th) {
-      $("#room-panel").innerHTML = `<div class="thread-view">
-          <button class="link-btn" data-thread-back>← All threads</button>
-          <div class="tv-post"><h4>${esc(th.title)}</h4><span class="tv-by">@${esc(th.by)} · ${esc(th.time)}</span>${th.body ? `<p>${esc(th.body)}</p>` : ""}</div>
-          <ul class="tv-replies">${th.replies.map(([h, x]) => `<li>${avatar(h, h === "you" ? "#3ddc97" : undefined)}<div><b>${h === "you" ? "You" : "@" + esc(h)}</b><p>${esc(x)}</p></div></li>`).join("") || `<li class="tv-empty">No replies yet. Be first.</li>`}</ul>
-          ${joined ? `<form class="chat-form" id="reply-form"><input id="reply-input" maxlength="200" placeholder="Write a reply…" autocomplete="off" /><button class="btn btn-primary btn-small">Reply</button></form>`
-                   : `<div class="room-locked">Join the club to reply. <button class="btn btn-small btn-primary" data-room-join>Join club</button></div>`}
-        </div>`;
-      const f = $("#reply-form");
-      if (f) f.addEventListener("submit", e => {
-        e.preventDefault(); const v = $("#reply-input").value.trim(); if (!v) return;
-        state.replies = state.replies || {}; (state.replies[th.key] = state.replies[th.key] || []).push(["you", v]);
-        save(); addPoints(10, "Replied in the forum"); renderRoom();
-      });
-      return;
-    }
-    $("#room-panel").innerHTML = `
-      ${joined ? `<form class="new-thread" id="new-thread"><input id="nt-input" maxlength="90" placeholder="Start a thread: ask, predict, hype…" autocomplete="off" /><button class="btn btn-primary btn-small">Post</button></form>` : ""}
-      <ul class="threads">${list.map(x => `<li class="thread" data-thread="${x.key}">
-          <div class="vote"><span>${fmt(x.votes)}</span><small>votes</small></div>
-          <div><h5>${esc(x.title)}</h5><div class="meta"><span>@${esc(x.by)}</span><span>💬 ${x.replies.length + (x.key[0] === "g" ? THREADS[+x.key.slice(1)].replies : 0)}</span><span>${esc(x.time)}</span></div></div>
-        </li>`).join("")}</ul>`;
-    const nt = $("#new-thread");
-    if (nt) nt.addEventListener("submit", e => {
-      e.preventDefault(); const v = $("#nt-input").value.trim(); if (!v) return;
-      state.userThreads = state.userThreads || {};
-      const key = "u" + (state.uid++);
-      (state.userThreads[t.id] = state.userThreads[t.id] || []).unshift({ key, title: v, by: "you", votes: 1, time: "now", body: "", replies: [] });
-      save(); addPoints(20, "Started a thread"); room.thread = key; renderRoom();
-    });
-  }
-  function roomFans(t, joined) {
-    const me = { handle: myHandle(), name: "You", pts: state.points, color: "#3ddc97", me: true };
-    const crew = t.mine ? [me] : [...shuffle(FANS).slice(0, 6), ...(joined ? [me] : [])].sort((a, b) => b.pts - a.pts);
-    $("#room-panel").innerHTML = `<ol class="room-fans">${crew.map((f, i) => `<li class="${f.me ? "me" : ""}">
-        <span class="rf-rank">${i + 1}</span>${avatar(f.handle, f.color)}
-        <span class="rf-name">${f.me ? "You" : "@" + esc(f.handle)}<small>${i === 0 ? "Club captain 👑" : t.mine && f.me ? "Founder" : "Member"}</small></span>
-        <b>${fmt(f.pts)}</b></li>`).join("")}</ol>
-      <p class="room-note">${t.mine ? "Invite your crew. Every member who joins earns you +10 pts." : "Top fan on Sunday becomes club captain."}</p>`;
-  }
-  $("#room").addEventListener("click", e => {
-    const tab = e.target.closest("[data-room-tab]");
-    if (tab) { room.tab = tab.dataset.roomTab; room.thread = null; return renderRoom(); }
-    if (e.target.closest("[data-room-join]")) { joinClub(room.id); renderClubs(); return renderRoom(); }
-    const th = e.target.closest("[data-thread]");
-    if (th) { room.thread = th.dataset.thread; return renderRoom(); }
-    if (e.target.closest("[data-thread-back]")) { room.thread = null; return renderRoom(); }
-    if (e.target.closest("[data-room-leave]")) {
-      state.clubs = state.clubs.filter(x => x !== room.id); save(); renderClubs();
-      toast(`You left ${esc(clubById(room.id).name)}`); return renderRoom();
-    }
-    if (e.target.closest("[data-room-invite]")) {
-      const link = SITE + "/#clubs";
-      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).catch(() => {});
-      toast("Invite link copied (demo) 📋");
-    }
-  });
-  document.addEventListener("click", e => { if (e.target.closest("#club-modal [data-close]")) stopRoom(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") stopRoom(); });
-
-  // Start a club
-  const CLUB_COLOURS = [["#0a7d38", "#f6d200"], ["#c8102e", "#ffd400"], ["#0b4ea2", "#6fb6ff"], ["#111a15", "#3ddc97"], ["#f77f00", "#ffe07a"], ["#6b2fb3", "#e2c6ff"]];
-  function openCreateClub() {
-    stopRoom(); room = { id: null };
-    const opts = TEAMS.map(t => `<option value="${t.id}" data-swatch="${esc(teamSwatch(t))}">${esc(t.name)}</option>`).join("");
-    $("#room").innerHTML = `<form class="create-club" id="create-club">
-        <span class="eyebrow">Start a club</span>
-        <h3>Your crew. Your colours.</h3>
-        <label>Club name<input id="cc-name" required maxlength="28" placeholder="e.g. Kariakoo Ultras" /></label>
-        <label>Who do you back?<select id="cc-team"><option value="">Our own crew</option>${opts}</select></label>
-        <label>City<input id="cc-city" maxlength="24" placeholder="Dar es Salaam" /></label>
-        <fieldset><legend>Colours</legend><div class="cc-swatches">${CLUB_COLOURS.map(([a, b], i) => `<label class="cc-sw" style="--c1:${a};--c2:${b}"><input type="radio" name="cc-col" value="${i}" ${i ? "" : "checked"} /><span></span></label>`).join("")}</div></fieldset>
-        <button class="btn btn-primary btn-xl" type="submit">Create club · +30 pts</button>
-        <p class="room-note">Fan-run clubs aren't official club or federation groups.</p>
-      </form>`;
-    const m = $("#club-modal"); if (!m.classList.contains("open")) openModal(m);
-    $("#cc-name").focus();
-    $("#create-club").addEventListener("submit", e => {
-      e.preventDefault();
-      const name = $("#cc-name").value.trim(); if (!name) return;
-      const team = teamById[$("#cc-team").value];
-      const [c1, c2] = CLUB_COLOURS[+$('input[name="cc-col"]:checked').value];
-      const id = "my" + (state.uid++);
-      state.myClubs = state.myClubs || [];
-      state.myClubs.unshift({ id, name, short: name.split(/\s+/)[0].toUpperCase().slice(0, 12), kind: "fan", mine: true,
-        league: team ? `${team.name} fan club` : "Fan-run club", city: $("#cc-city").value.trim() || "Tanzania", c1, c2, members: 1 });
-      state.clubs.push(id); save();
-      addPoints(30, `Started ${name}`); confetti(60);
-      renderClubs(); openRoom(id, "chat");
-    });
-  }
-
+  // ---------- Leaderboard ----------
+  // ---------- Player Watch ----------
   function renderPlayers() {
     $("#watch-grid").innerHTML = PLAYERS.map(p => {
       const on = state.following.includes(p.id);
@@ -1384,107 +972,36 @@
     save(); renderPlayers();
   });
 
-  // ---------- Forum ----------
-  let threadSort = "hot";
-  $(".forum-head .filters").addEventListener("click", e => {
-    const c = e.target.closest(".chip"); if (!c) return;
-    threadSort = c.textContent.trim().toLowerCase() === "new" ? "new" : "hot";
-    $$(".forum-head .filters .chip").forEach(x => x.classList.toggle("on", x === c)); renderThreads();
-  });
-  function renderThreads() {
-    const order = THREADS.map((t, i) => i);
-    if (threadSort === "hot") order.sort((x, y) => (THREADS[y].votes + (state.votes[y] || 0)) - (THREADS[x].votes + (state.votes[x] || 0)));
-    else order.reverse();
-    $("#threads-list").innerHTML = order.map(i => { const t = THREADS[i];
-      const v = state.votes[i] || 0;
-      const tm = TEAMS.find(x => x.name === t.club || x.short === t.club.toUpperCase());
-      return `<li class="thread${i === 0 ? " hot" : ""}" data-i="${i}" tabindex="0">
-        <div class="vote">
-          <button data-vote="${i}" data-dir="1" class="${v === 1 ? "on" : ""}" aria-label="Upvote">▲</button>
-          <span>${fmt(t.votes + v)}</span>
-          <button data-vote="${i}" data-dir="-1" class="${v === -1 ? "on" : ""}" aria-label="Downvote">▼</button>
-        </div>
-        <div><h5>${esc(t.title)}</h5>
-          <div class="meta"><span class="club-tag"${tm ? ` style="--c1:${tm.c1};--c2:${tm.c2}"` : ""}>${esc(t.club)}</span><span>@${esc(t.by)}</span><span>💬 ${t.replies}</span><span>${t.time}</span></div>
-        </div>
-      </li>`;
-    }).join("");
+  // Real fans only, from the server: points from packs and weekly credit
+  let lbRows = null;
+  async function loadLeaderboard() {
+    try { lbRows = await api("rush/fans"); } catch { lbRows = { rows: [], me: null }; }
+    renderLeaderboard();
   }
-  $("#threads-list").addEventListener("click", e => {
-    const b = e.target.closest("[data-vote]");
-    if (!b) { const li = e.target.closest(".thread"); if (li) { const i = +li.dataset.i; openRoom(teamForThread(THREADS[i]) || "lounge", "forum", "g" + i); } return; }
-    const i = b.dataset.vote, d = +b.dataset.dir;
-    state.votes[i] = state.votes[i] === d ? 0 : d; save(); renderThreads();
-  });
-
-  // ---------- Chat ----------
-  const chatLog = $("#chat-log");
-  function pushChat(handle, text, me = false) {
-    const el = document.createElement("div");
-    el.className = "msg" + (me ? " me" : "");
-    el.innerHTML = avatar(me ? "you" : handle, me ? "#3ddc97" : undefined);
-    const bubble = document.createElement("div");
-    bubble.className = "bubble-msg";
-    const who = document.createElement("span"); who.className = "who"; who.textContent = me ? "You" : "@" + handle;
-    bubble.append(who, document.createTextNode(text));
-    el.appendChild(bubble);
-    chatLog.appendChild(el);
-    while (chatLog.children.length > 40) chatLog.firstChild.remove();
-    chatLog.scrollTop = chatLog.scrollHeight;
-  }
-  let chatIdx = 0;
-  CHAT_LINES.slice(0, 4).forEach(([h, t]) => pushChat(h, t)); chatIdx = 4;
-  setInterval(() => {
-    if (document.hidden) return;
-    const [h, t] = CHAT_LINES[chatIdx++ % CHAT_LINES.length];
-    pushChat(h, t);
-    const oc = $("#online-count"); oc.textContent = fmt(2400 + rand(0, 120));
-  }, 4200);
-
-  $("#chat-form").addEventListener("submit", e => {
-    e.preventDefault();
-    const input = $("#chat-input"), text = input.value.trim();
-    if (!text) return;
-    sendChat(text); input.value = "";
-  });
-  $(".emoji-btn").addEventListener("click", e => sendChat(e.currentTarget.dataset.emoji));
-  // A message sent anywhere (matchday chat, club rooms, replies) pops
-  document.addEventListener("submit", e => { if (e.target.closest(".chat-form")) { fx().sound("pop"); fx().buzz(8); } }, true);
-  function sendChat(text) {
-    pushChat("you", text, true);
-    if (state.chatPts < 10) { state.chatPts++; addPoints(5, "Hyped the chat"); }
-    setTimeout(() => pushChat(pick(FANS).handle, pick(["😂😂", "Facts 💯", "Karibu sana!", "Let's goooo 🔥", "Say that again 👏", "Who's your favourite player?"])), 1500);
-  }
-
-  // ---------- Leaderboard ----------
   function renderLeaderboard() {
-    const me = { name: "You", handle: myHandle(), pts: state.points, badge: state.cards.length >= 5 ? "Collector" : "Rookie", color: "#3ddc97", me: true };
-    const all = [...FANS, me].sort((a, b) => b.pts - a.pts);
-    const top = all.slice(0, 3);
-    const order = [top[1], top[0], top[2]];
-    $("#podium").innerHTML = order.map((f, k) => {
+    const pod = $("#podium"), list = $("#lb-list");
+    if (!lbRows) { pod.innerHTML = ""; list.innerHTML = `<li class="lb-row lb-empty">Loading…</li>`; return; }
+    const rows = lbRows.rows, me = lbRows.me;
+    lastRank = me ? me.rank : 0;
+    if (!rows.length) { pod.innerHTML = ""; list.innerHTML = `<li class="lb-row lb-empty">No fans ranked yet. Rip a pack and be the first.</li>`; return; }
+    const top = rows.slice(0, 3), order = [top[1], top[0], top[2]];
+    pod.innerHTML = order.map((f, k) => {
+      if (!f) return "<div></div>";
       const place = [2, 1, 3][k];
       return `<div class="pod p${place}">
-        <span class="avatar" style="background:${f.color}">${place === 1 ? '<span class="crown">👑</span>' : ""}${esc(f.name[0])}</span>
+        <span class="avatar" style="background:${AVATAR_COLORS[place % AVATAR_COLORS.length]}">${place === 1 ? '<span class="crown">👑</span>' : ""}${esc(f.handle[0].toUpperCase())}</span>
         <b>${f.me ? "You!" : "@" + esc(f.handle)}</b>
-        <span class="pts">${fmt(f.pts)} pts</span>
-        <div class="pod-block"><span class="pod-no">${place}</span><small>${["", "Super fan of the week", "Runner-up", "Third"][place]}</small></div>
+        <span class="pts">${fmt(f.points)} pts</span>
+        <div class="pod-block"><span class="pod-no">${place}</span><small>${["", "Top fan", "Runner-up", "Third"][place]}</small></div>
       </div>`;
     }).join("");
-    const rest = all.slice(3, 10);
-    const myRank = all.findIndex(f => f.me) + 1;
-    lastRank = myRank;
-    const rows = rest.map((f, k) => row(f, k + 4));
-    if (myRank > 10) rows.push(`<li class="lb-row" style="justify-content:center;border-style:dashed;background:transparent;display:flex">…</li>`, row(me, myRank));
-    $("#lb-list").innerHTML = rows.join("");
-    function row(f, rank) {
-      return `<li class="lb-row ${f.me ? "me" : ""}">
-        <span class="rank">${rank}</span>${avatar(f.handle, f.color)}
-        <span class="name">${f.me ? "You" : esc(f.name)}<small>@${esc(f.handle)}</small></span>
-        <span class="badge">${esc(f.badge)}</span>
-        <span class="score">${fmt(f.pts)}</span>
-      </li>`;
-    }
+    const row = (f, rank) => `<li class="lb-row ${f.me ? "me" : ""}">
+        <span class="rank">${rank}</span>${avatar(f.handle)}
+        <span class="name">${f.me ? "You" : "@" + esc(f.handle)}<small>${esc((teamById[f.team] || {}).name || "")}</small></span>
+        <span class="score">${fmt(f.points)}</span></li>`;
+    const out = rows.slice(3, 10).map((f, k) => row(f, k + 4));
+    if (me && me.rank > 10) out.push(`<li class="lb-row lb-gap">…</li>`, row({ ...me, me: true }, me.rank));
+    list.innerHTML = out.join("");
   }
 
   // ---------- Fan account & profile ----------
@@ -1523,7 +1040,7 @@
       if (gen !== authGen) return;
       if (me.signedIn && !me.fan) signup = { step: "profile" };
     } catch { if (gen !== authGen) return; signup.offline = true; }
-    refreshAll(); renderClubs();
+    refreshAll(); loadLeaderboard();
   }
   const myHandle = () => (state.account && state.account.handle) || "you";
   const LEVELS = [[0, "Rookie"], [500, "Fan"], [2000, "Super fan"], [5000, "Legend"]];
@@ -1575,7 +1092,7 @@
             <button type="button" role="tab" data-mode="login" aria-selected="${!isNew}">I have an account</button>
           </div>
           <h3>${isNew ? "Create your fan account" : "Welcome back"}</h3>
-          <p class="acct-sub">${isNew ? "Keep your cards, points and vouchers. Get your Fan ID. <b>+50 pts</b>" : "Sign in with your username and password."}</p>
+          <p class="acct-sub">${isNew ? "Keep your cards and points. Get your Fan ID. <b>+50 pts</b>" : "Sign in with your username and password."}</p>
           <label>Username<span class="phone-in" data-field="handle"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(signup.handle || "")}" /></span></label>
           ${isNew ? `<small class="acct-fine" id="su-handle-hint" aria-live="polite"></small>` : ""}
           <label>Password<span class="phone-in pw-in" data-field="password"><input id="su-pass" type="password" maxlength="128" autocomplete="${isNew ? "new-password" : "current-password"}" ${isNew ? 'placeholder="At least 8 characters"' : ""} /><button type="button" class="pw-eye" id="su-eye" aria-pressed="false" aria-controls="su-pass">Show</button></span></label>
@@ -1623,7 +1140,7 @@
           authGen++;
           applyMe(await api("me")); await loadCards();
           signup = { step: "auth", mode: "login" };
-          refreshAll(); renderClubs();
+          refreshAll();
           if (isNew) { renderHud(true); toast(`<b>+50 pts</b> · Fan account created`); confetti(90); }
           else toast(`Welcome back, <b>@${esc(state.account.handle)}</b>`);
         });
@@ -1651,7 +1168,7 @@
         busy(form, async () => {
           applyMe(await api("me", { handle, team })); await loadCards();
           signup = { step: "auth", mode: "login" };
-          refreshAll(); renderClubs();
+          refreshAll();
           renderHud(true); toast(`<b>+50 pts</b> · Fan account created`); confetti(90);
         });
       });
@@ -1660,8 +1177,6 @@
     // Signed in: Fan ID card + stats
     const t = teamById[a.team] || TEAMS[0], lv = levelOf(state.points), next = LEVELS[lv + 1];
     const pct = next ? Math.min(100, (state.points - LEVELS[lv][0]) / (next[0] - LEVELS[lv][0]) * 100) : 100;
-    const vouchers = Object.entries(state.vouchers || {});
-    const myClubs = state.clubs.map(clubById).filter(Boolean);
     box.innerHTML = `<div class="acct-wrap signed">
       <div class="fan-id" style="--c1:${t.c1};--c2:${t.c2}">
         <div class="fid-top"><span>Mashabiki · Fan ID</span><b>${esc(a.id)}</b></div>
@@ -1677,14 +1192,7 @@
           <span><b>${fmt(state.points)}</b><small>Points</small></span>
           <span><b>#${lastRank || "—"}</b><small>Rank</small></span>
           <span><b>${state.cards.length}</b><small>Cards</small></span>
-          <span><b>${myClubs.length}</b><small>Clubs</small></span>
-          <span><b>${vouchers.length}</b><small>Offers won</small></span>
-          <span><b>${state.clears || 0}</b><small>Challenges</small></span>
         </div>
-        <h4 class="pf-h">My clubs</h4>
-        <div class="pf-chips">${myClubs.map(c => `<button class="chip" data-room="${c.id}" style="--c1:${c.c1}">${esc(c.name)}</button>`).join("") || `<a class="chip" href="#clubs">Join a club</a>`}</div>
-        <h4 class="pf-h">My vouchers</h4>
-        <ul class="pf-vouchers">${vouchers.map(([oid, code]) => { const o = OFFERS.find(x => x.id === oid) || {}; return `<li><span>${esc(o.partner || "Partner")}<small>${esc(o.title || "")}</small></span><b>${esc(code)}</b></li>`; }).join("") || `<li class="pf-empty">None yet. <a href="#spend">Unlock an offer →</a></li>`}</ul>
         <button class="link-btn" id="sign-out">Sign out</button>
       </div>
     </div>`;
@@ -1692,27 +1200,23 @@
       try { await api("auth/logout", {}); } catch (e) { toast(esc(e.message)); return; }
       authGen++;
       signup = { step: "auth", mode: "login" };
-      applyMe(null); refreshAll(); renderClubs(); toast("Signed out");
+      applyMe(null); refreshAll(); loadLeaderboard(); toast("Signed out");
     });
   }
   const perksHTML = () => `<ul class="acct-perks">
       <li><b>🎴</b><span>Your cards and claim numbers, safe on any phone</span></li>
       <li><b>🏆</b><span>Your name on the leaderboard</span></li>
-      <li><b>🎟️</b><span>Vouchers you can show at partners</span></li>
-      <li><b>💬</b><span>Your @name in clubs and forums</span></li>
     </ul>`;
-  $("#profile-body").addEventListener("click", e => { const r = e.target.closest("[data-room]"); if (r) openRoom(r.dataset.room, "chat"); });
-  $("#partner-login").addEventListener("click", () => { location.href = "portal.html"; });
 
   // ---------- Nav: active section + mobile tab bar ----------
   let lastRank = 0;
-  const NAV_IDS = ["play", "how", "spend", "packs", "collection", "watch", "clubs", "leaderboard", "profile", "partners", "waitlist"];
+  const NAV_IDS = ["play", "how", "spend", "packs", "collection", "watch", "leaderboard", "profile", "partners", "waitlist"];
   // Phones: five tabs, each a screen that can hold more than one section (shown in this order)
   const GROUPS = {
     play: { t: "Play", ids: ["play"] },
     packs: { t: "Packs & offers", ids: ["packs", "spend"] },
     road: { t: "Road to 2027", ids: ["collection", "watch"] },
-    squad: { t: "Squad", ids: ["clubs", "leaderboard"] },
+    squad: { t: "Ranks", ids: ["leaderboard"] },
     me: { t: "Me", ids: ["profile", "partners"] },
   };
   const groupOf = id => id && Object.keys(GROUPS).find(k => k === id || GROUPS[k].ids.includes(id));
@@ -1737,7 +1241,6 @@
     $("#gb-free").hidden = $("#title-free").hidden = !freeAvailable();
     const gb = $("#gb-binder"); gb.hidden = !state.cards.length; gb.textContent = state.cards.length;
     $("#tb-rank").textContent = lastRank ? "You're #" + lastRank : "#—";
-    $("#tb-clubs").textContent = state.clubs.length ? state.clubs.length + " joined" : "Join yours";
   }
   const sheet = $("#tb-sheet");
   const toggleSheet = open => {
@@ -1759,7 +1262,7 @@
 
   // ---------- Screens: some sections open on their own, the rest stay in the scroll ----------
   // Play, How it works and Waitlist stay on the home scroll. These open as their own screen:
-  const SCREENS = { spend: "Offers", packs: "Packs", collection: "My binder", watch: "Player Watch", clubs: "Fan clubs", leaderboard: "Ranks", profile: "Profile", partners: "Partners" };
+  const SCREENS = { spend: "Offers", packs: "Packs", collection: "My binder", watch: "Player Watch", leaderboard: "Ranks", profile: "Profile", partners: "Partners" };
   let homeY = 0, curScreen = null;
   function showScreen(id, sub) {
     const game = GAME(), grp = game && GROUPS[id];
@@ -1845,7 +1348,6 @@
     const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
     const str = `${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
     const pc = $("#pool-countdown"); if (pc) pc.textContent = str;
-    $("#lb-countdown").textContent = str;
   }
   setInterval(tick, 1000); tick();
 
@@ -1861,7 +1363,7 @@
 
   // ---------- Boot ----------
   function refreshAll() {
-    renderHud(); renderPacks(); renderCollection(); renderTrades(); renderPool(); renderRewards(); renderLeaderboard(); renderSpotRace(); renderPartners(); renderTabbar(); renderProfile();
+    renderHud(); renderPacks(); renderCollection(); renderPool(); renderRewards(); renderLeaderboard(); renderTabbar(); renderProfile();
   }
   // Every tap on a button or link answers with a click and a short buzz (phones)
   document.addEventListener("click", e => { if (e.target.closest("button, a[href], [role=button], label.me-row")) fx().tap(); }, true);
@@ -1880,11 +1382,8 @@
     R.onChange(r => { const k = r.on + r.station.id; if (k !== last && r.on) toast("📻 Mashabiki Radio · " + esc(r.station.name)); last = k; });
   }
   renderHero();
-  renderTicker();
-  genOffers();
-  renderClubs();
   renderPlayers();
-  renderThreads();
+  loadLeaderboard();
   startScreen();
   refreshAll();
   routeFromHash();

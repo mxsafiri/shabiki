@@ -397,3 +397,7 @@ create table if not exists pk_points (
   primary key (match_id, user_id)
 );
 create index if not exists pk_points_created on pk_points (created_at);
+
+-- Business invite requests: the form on the site also records the caller's IP, to limit spam
+alter table partner_requests add column if not exists ip text;
+create index if not exists partner_requests_ip on partner_requests (ip, created_at);
