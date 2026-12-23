@@ -217,7 +217,7 @@ function finish() {
   $("#r-final").innerHTML = `<span class="flag">${flag(me.code, 44, 30)}</span>${S.so.goals(0)} – ${S.so.goals(1)}<span class="flag">${flag(op.code, 44, 30)}</span>`;
   $("#r-note").textContent = won ? (r.streak > 1 ? `${r.streak} wins in a row. Best streak: ${r.best}.` : "Your nation thanks you.") : "Shake it off. Run it back.";
   $("#r-again").textContent = "Play again";
-  $("#r-points").hidden = false; $("#r-points").innerHTML = "Practice game · <b>no points</b>. Play live to climb the league.";
+  $("#r-points").hidden = false; $("#r-points").innerHTML = "Practice · <b>no points</b>";
   if (won) { audio.goal(); buzz([40, 60, 40, 90]); } else audio.whistle(true);
   show("result"); renderNations();
 }
@@ -469,13 +469,13 @@ async function openBoards() {
         <li class="${n.nation === S.nation ? "me" : ""}"><span class="pos">${i + 1}</span><span class="flag">${flag(n.nation, 32, 21)}</span>
           <span class="nm"><b>${esc(nationBy(n.nation)?.name || n.nation)}</b><span>${fmt(n.fans)} fan${n.fans === 1 ? "" : "s"} · ${fmt(n.points)} pts · ${fmt(n.wins)}W</span></span>
           <span class="pts">${fmt(n.per_fan)}<small>per fan</small></span></li>`).join("") : `<li class="empty">No live shootouts yet. Be the first.</li>`;
-      $("#b-note").textContent = "Nations rank by points per fan, so a big nation can't win on numbers alone.";
+      $("#b-note").textContent = "Ranked by points per fan.";
     } else {
       list.innerHTML = r.rows.length ? r.rows.map((p, i) => `
         <li class="${p.me ? "me" : ""}"><span class="pos">${i + 1}</span><span class="flag">${flag(p.nation, 32, 21)}</span>
           <span class="nm"><b>@${esc(p.handle)}</b><span>${fmt(p.wins)}W ${fmt(p.played - p.wins)}L</span></span>
           <span class="pts">${fmt(p.points)}<small>pts</small></span></li>`).join("") : `<li class="empty">No live shootouts yet. Be the first.</li>`;
-      $("#b-note").textContent = "Only live shootouts count: win 30, lose 10, +5 a goal.";
+      $("#b-note").textContent = "Live games only: win 30 · lose 10 · +5 a goal.";
     }
   } catch (e) { list.innerHTML = `<li class="empty">Couldn't load the table (${esc(e.message)})</li>`; }
 }

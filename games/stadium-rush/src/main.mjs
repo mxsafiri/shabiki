@@ -97,10 +97,10 @@ function renderWho() {
   const me = S.me;
   if (!me || !me.signedIn) {
     $("#who").innerHTML = `Guest · <a href="/#profile">Sign in</a> to save scores`;
-    $("#menu-fine").textContent = "Guests can play solo runs, but only signed-in fans get verified scores, Fan Credit and national battles.";
+    $("#menu-fine").textContent = "Sign in for verified scores, Fan Credit and battles.";
   } else if (!me.fan) {
     $("#who").innerHTML = `<a href="/#profile">Finish your fan profile</a>`;
-    $("#menu-fine").textContent = "Create your Mashabiki fan profile to save scores and join battles.";
+    $("#menu-fine").textContent = "Make your fan profile to save scores and join battles.";
   } else {
     const left = me.today.reduce((n, p) => n + (p.perDay - p.used) * p.fc, 0);
     $("#who").innerHTML = `@${esc(me.fan.handle)} · best <b>${fmt(me.best)}</b>`;
@@ -187,7 +187,7 @@ function onTutorialEnd() {
   $("#r-banner").innerHTML = `<p class="eyebrow">Training complete</p><h2>You're ready</h2>`;
   $("#r-score").textContent = "✓";
   $("#r-stats").innerHTML = "";
-  $("#r-pb").textContent = "Runs last 90 seconds and get faster. Keep your combo alive for up to x4 points.";
+  $("#r-pb").textContent = "90 seconds, getting faster. Combos up to x4.";
   $("#r-rewards").innerHTML = `<p class="eyebrow">How you score</p>
     <div class="reward"><span>Distance</span><b>1 / metre</b></div>
     <div class="reward"><span>Tokens</span><b>10 × combo</b></div>
@@ -294,7 +294,7 @@ async function joinBattle() {
         $("#q-count").textContent = "";
       }
       $("#q-solo").hidden = r.state !== "no_opponent";
-      $("#q-note").textContent = r.state === "no_opponent" ? "Stay in the queue and you'll be matched as soon as fans of another nation join, or play a solo run." : "Only real fans are shown. A battle starts with 4 v 4, or with equal sides after 20 seconds.";
+      $("#q-note").textContent = r.state === "no_opponent" ? "No rivals yet. Stay, or play solo." : "Real fans only. Starts at 4 v 4, or even sides after 20 s.";
     } catch (e) {
       if (e.status === 401 || e.status === 409) { clearInterval(S.poll); toast(e.message); show("menu"); }
       else $("#q-status").textContent = "Connection problem, retrying…";
@@ -458,7 +458,7 @@ async function openBoards() {
         <li class="click${n.nation === S.nation ? " me" : ""}" data-nation="${n.nation}"><span class="pos">${i + 1}</span><span class="flag">${flag(n.nation, 32, 21)}</span>
           <span class="nm"><b>${esc(nn.name)}</b><span>${n.w}W ${n.d}D ${n.l}L · ${fmt(n.fans)} fans · avg ${fmt(n.avg)}</span></span>
           <span class="pts">${n.points}<small>pts</small></span></li>`; }).join("");
-      $("#b-note").textContent = "League points: battle win 3, draw 1. Ties go to the higher average verified score per run, so bigger nations don't win on numbers alone.";
+      $("#b-note").textContent = "Win 3, draw 1. Ties: best average score.";
     } else {
       const meH = S.me && S.me.fan ? S.me.fan.handle : null;
       list.innerHTML = r.rows.length ? r.rows.map((p, i) => `

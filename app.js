@@ -30,7 +30,7 @@
   const RARITY_COLOR = { common: "#9aa4ad", rare: "#2f8cff", epic: "#a24bff", legendary: "#ffb800" };
 
   const PACKS = [
-    { id: "free", art: "tz-twiga",    name: "Daily Free", price: 0,    cards: 1, odds: [80, 17, 3, 0],  bg: "linear-gradient(160deg,#19c25a,#004d32)", badge: "Once a day" },
+    { id: "free", art: "tz-twiga",    name: "Daily pack", price: 0,    cards: 1, odds: [80, 17, 3, 0],  bg: "linear-gradient(160deg,#19c25a,#004d32)", badge: "Once a day" },
     { id: "starter", art: "ke-lion", name: "Starter",    price: 500,  cards: 2, odds: [70, 24, 5, 1],  bg: "linear-gradient(160deg,#12c6ef,#1f4fa8)" },
     { id: "pro", art: "ug-crane",     name: "Pro",        price: 2000, cards: 3, odds: [50, 35, 12, 3], bg: "linear-gradient(160deg,#b06bff,#3b1670)", badge: "Most popular" },
     { id: "legend", art: "sn-lion",  name: "Legend",     price: 5000, cards: 5, odds: [30, 40, 22, 8], bg: "linear-gradient(160deg,#ffd400,#e4232b)", badge: "Epic+ guaranteed", guarantee: "epic" },
@@ -536,7 +536,7 @@
   async function openPack(id) {
     const pk = PACKS.find(p => p.id === id);
     if (!pk || opening) return;
-    if (!state.account) { toast("Sign in to open packs and keep your cards"); location.hash = "#profile"; return; }
+    if (!state.account) { toast("Sign in to open packs"); location.hash = "#profile"; return; }
     opening = true;
     let r;
     try { r = await api("packs/open", { pack: id }); }
@@ -604,7 +604,7 @@
       confetti(140);
     } else if (best === "epic") confetti(60);
     const early = cards.filter(c => tierOf(c.serial).mult >= 4).sort((x, y) => x.serial - y.serial)[0];
-    if (early && !revealTicket) setTimeout(() => toast(`<b>You're claimer №${early.serial}</b> of ${esc(artById[early.aid].title)}. ${tierOf(early.serial).label} status, printed on the card forever.`), 900);
+    if (early && !revealTicket) setTimeout(() => toast(`<b>You're claimer №${early.serial}</b> of ${esc(artById[early.aid].title)}. ${tierOf(early.serial).label}.`), 900);
     setPoints(revealPoints, `Opened ${cards.length} artifact${cards.length > 1 ? "s" : ""}`);
     refreshAll();
   }
@@ -867,7 +867,7 @@
       const msg = score === 5 ? "Certified super fan. 👑" : score >= 3 ? "Solid! You know your football." : "Hmm… are you sure you're a real fan? 👀";
       if (score === 5) { confetti(100); addPoints(50, "Perfect quiz bonus"); }
       panel.innerHTML = `<div class="game-result"><div class="big">${score}/5</div><p>${msg}</p>
-        <p class="next-step">Next: claim your free pack. Every pack earns offers.</p>
+        <p class="next-step">Next: your free pack.</p>
         <div class="row-btns"><a href="#packs" class="btn btn-primary">Claim free pack</a><button class="btn btn-ghost" id="again">Play again</button></div></div>`;
       $("#again").addEventListener("click", startQuiz);
     };
@@ -968,7 +968,7 @@
     e.stopPropagation();
     const id = b.dataset.follow;
     if (state.following.includes(id)) state.following = state.following.filter(x => x !== id);
-    else { state.following.push(id); toast(`Following <b>${esc(playerById[id].name)}</b>. We'll tell you when their official card drops.`); }
+    else { state.following.push(id); toast(`Following <b>${esc(playerById[id].name)}</b>`); }
     save(); renderPlayers();
   });
 
@@ -1204,7 +1204,7 @@
     });
   }
   const perksHTML = () => `<ul class="acct-perks">
-      <li><b>🎴</b><span>Your cards and claim numbers, safe on any phone</span></li>
+      <li><b>🎴</b><span>Your cards, on any phone</span></li>
       <li><b>🏆</b><span>Your name on the leaderboard</span></li>
     </ul>`;
 
