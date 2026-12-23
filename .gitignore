@@ -11,3 +11,7 @@ assets/rush/source/player.fbx
 assets/rush/source/defender.fbx
 assets/rush/source/keeper.fbx
 assets/rush/source/*.fbm/
+
+# brand kit: the zip and the video copy are build outputs
+brand-kit/*.zip
+brand-kit/images/*.mp4
