@@ -16,21 +16,36 @@
    ========================================================= */
 window.SHABIKI_ROSTER = {
   teams: [
-    // Local league clubs
-    { id: "yanga", name: "Young Africans SC", short: "YANGA", kind: "club", league: "NBC Premier League", city: "Dar es Salaam", c1: "#0a7d38", c2: "#f6d200", members: 18420 },
-    { id: "simba", name: "Simba SC",          short: "SIMBA", kind: "club", league: "NBC Premier League", city: "Dar es Salaam", c1: "#c8102e", c2: "#ff8a8a", members: 17960 },
-    { id: "azam",  name: "Azam FC",           short: "AZAM",  kind: "club", league: "NBC Premier League", city: "Dar es Salaam", c1: "#0b4ea2", c2: "#6fb6ff", members: 6240 },
-    // 2027 hosts
-    { id: "tz", name: "Tanzania", short: "TAIFA STARS",    kind: "nation", host: true, c1: "#1e5aa8", c2: "#1eb53a", flag: "linear-gradient(135deg,#1eb53a 0 38%,#fcd116 38% 42%,#000 42% 58%,#fcd116 58% 62%,#00a3dd 62%)", members: 21300 },
-    { id: "ke", name: "Kenya",    short: "HARAMBEE STARS", kind: "nation", host: true, c1: "#bb0000", c2: "#006600", flag: "linear-gradient(180deg,#000 0 30%,#fff 30% 34%,#bb0000 34% 66%,#fff 66% 70%,#006600 70%)", members: 16800 },
-    { id: "ug", name: "Uganda",   short: "THE CRANES",     kind: "nation", host: true, c1: "#d90000", c2: "#fcdc04", flag: "linear-gradient(180deg,#000 0 17%,#fcdc04 17% 33%,#d90000 33% 50%,#000 50% 67%,#fcdc04 67% 83%,#d90000 83%)", members: 12100 },
+    // Ligi Kuu 2026/27 clubs, as fan groups (club colours only; no crests or official kits). Same ids as the games.
+    { id: "yanga", name: "Young Africans SC", short: "YANGA", kind: "club", league: "Ligi Kuu", c1: "#0a7d38", c2: "#f6d200" },
+    { id: "simba", name: "Simba SC", short: "SIMBA", kind: "club", league: "Ligi Kuu", c1: "#c8102e", c2: "#ffffff" },
+    { id: "azam", name: "Azam FC", short: "AZAM", kind: "club", league: "Ligi Kuu", c1: "#0b4ea2", c2: "#6fb6ff" },
+    { id: "singida", name: "Singida Black Stars", short: "SINGIDA", kind: "club", league: "Ligi Kuu", c1: "#111111", c2: "#e0b000" },
+    { id: "tra", name: "TRA United", short: "TRA", kind: "club", league: "Ligi Kuu", c1: "#0a3a8a", c2: "#ffd400" },
+    { id: "jkt", name: "JKT Tanzania", short: "JKT", kind: "club", league: "Ligi Kuu", c1: "#3d5a1e", c2: "#d4c38a" },
+    { id: "pamba", name: "Pamba Jiji", short: "PAMBA", kind: "club", league: "Ligi Kuu", c1: "#2a9fd6", c2: "#ffffff" },
+    { id: "coastal", name: "Coastal Union", short: "COASTAL", kind: "club", league: "Ligi Kuu", c1: "#7a1020", c2: "#ffffff" },
+    { id: "dodoma", name: "Dodoma Jiji", short: "DODOMA", kind: "club", league: "Ligi Kuu", c1: "#1d5fbf", c2: "#ff8a00" },
+    { id: "namungo", name: "Namungo FC", short: "NAMUNGO", kind: "club", league: "Ligi Kuu", c1: "#e4232b", c2: "#111111" },
+    { id: "mashujaa", name: "Mashujaa FC", short: "MASHUJAA", kind: "club", league: "Ligi Kuu", c1: "#1f8a4c", c2: "#111111" },
+    { id: "fountain", name: "Fountain Gate", short: "FOUNTAIN", kind: "club", league: "Ligi Kuu", c1: "#5b2a86", c2: "#ffffff" },
+    { id: "mbeya", name: "Mbeya City", short: "MBEYA", kind: "club", league: "Ligi Kuu", c1: "#12704a", c2: "#ffffff" },
+    { id: "geita", name: "Geita Gold", short: "GEITA", kind: "club", league: "Ligi Kuu", c1: "#d4a017", c2: "#0b1530" },
+    { id: "kagera", name: "Kagera Sugar", short: "KAGERA", kind: "club", league: "Ligi Kuu", c1: "#1aa34a", c2: "#ffe14d" },
+    { id: "polisi", name: "Polisi Tanzania", short: "POLISI", kind: "club", league: "Ligi Kuu", c1: "#123a7a", c2: "#9ad0ff" },
+    // Nations (Road to AFCON 2027 campaign; the first three are the hosts)
+    { id: "tz", name: "Tanzania", short: "TAIFA STARS",    kind: "nation", host: true, c1: "#1e5aa8", c2: "#1eb53a", flag: "linear-gradient(135deg,#1eb53a 0 38%,#fcd116 38% 42%,#000 42% 58%,#fcd116 58% 62%,#00a3dd 62%)" },
+    { id: "ke", name: "Kenya",    short: "HARAMBEE STARS", kind: "nation", host: true, c1: "#bb0000", c2: "#006600", flag: "linear-gradient(180deg,#000 0 30%,#fff 30% 34%,#bb0000 34% 66%,#fff 66% 70%,#006600 70%)" },
+    { id: "ug", name: "Uganda",   short: "THE CRANES",     kind: "nation", host: true, c1: "#d90000", c2: "#fcdc04", flag: "linear-gradient(180deg,#000 0 17%,#fcdc04 17% 33%,#d90000 33% 50%,#000 50% 67%,#fcdc04 67% 83%,#d90000 83%)" },
     // More African nations
-    { id: "ng", name: "Nigeria",     short: "SUPER EAGLES",     kind: "nation", c1: "#008751", c2: "#7ddc9f", flag: "linear-gradient(90deg,#008751 0 33%,#fff 33% 67%,#008751 67%)", members: 9800 },
-    { id: "sn", name: "Senegal",     short: "LIONS OF TERANGA", kind: "nation", c1: "#00853f", c2: "#fdef42", flag: "linear-gradient(90deg,#00853f 0 33%,#fdef42 33% 67%,#e31b23 67%)", members: 7400 },
-    { id: "ma", name: "Morocco",     short: "ATLAS LIONS",      kind: "nation", c1: "#c1272d", c2: "#ff8a7a", flag: "radial-gradient(circle,#006233 0 18%,#c1272d 19%)", members: 8900 },
-    { id: "eg", name: "Egypt",       short: "THE PHARAOHS",     kind: "nation", c1: "#ce1126", c2: "#ff7d7d", flag: "linear-gradient(180deg,#ce1126 0 33%,#fff 33% 67%,#111 67%)", members: 7700 },
-    { id: "gh", name: "Ghana",       short: "BLACK STARS",      kind: "nation", c1: "#006b3f", c2: "#fcd116", flag: "linear-gradient(180deg,#ce1126 0 33%,#fcd116 33% 67%,#006b3f 67%)", members: 6900 },
-    { id: "ci", name: "Ivory Coast", short: "LES ÉLÉPHANTS",    kind: "nation", c1: "#f77f00", c2: "#ffc27a", flag: "linear-gradient(90deg,#f77f00 0 33%,#fff 33% 67%,#009e60 67%)", members: 6100 },
+    { id: "ng", name: "Nigeria",     short: "SUPER EAGLES",     kind: "nation", c1: "#008751", c2: "#7ddc9f", flag: "linear-gradient(90deg,#008751 0 33%,#fff 33% 67%,#008751 67%)" },
+    { id: "sn", name: "Senegal",     short: "LIONS OF TERANGA", kind: "nation", c1: "#00853f", c2: "#fdef42", flag: "linear-gradient(90deg,#00853f 0 33%,#fdef42 33% 67%,#e31b23 67%)" },
+    { id: "ma", name: "Morocco",     short: "ATLAS LIONS",      kind: "nation", c1: "#c1272d", c2: "#ff8a7a", flag: "radial-gradient(circle,#006233 0 18%,#c1272d 19%)" },
+    { id: "eg", name: "Egypt",       short: "THE PHARAOHS",     kind: "nation", c1: "#ce1126", c2: "#ff7d7d", flag: "linear-gradient(180deg,#ce1126 0 33%,#fff 33% 67%,#111 67%)" },
+    { id: "gh", name: "Ghana",       short: "BLACK STARS",      kind: "nation", c1: "#006b3f", c2: "#fcd116", flag: "linear-gradient(180deg,#ce1126 0 33%,#fcd116 33% 67%,#006b3f 67%)" },
+    { id: "za", name: "South Africa", short: "BAFANA BAFANA",    kind: "nation", c1: "#007a4d", c2: "#ffb612", flag: "linear-gradient(180deg,#e03c31 0 33%,#007a4d 33% 67%,#001489 67%)" },
+    { id: "cm", name: "Cameroon",    short: "INDOMITABLE LIONS", kind: "nation", c1: "#007a5e", c2: "#fcd116", flag: "linear-gradient(90deg,#007a5e 0 33%,#ce1126 33% 67%,#fcd116 67%)" },
+    { id: "ci", name: "Ivory Coast", short: "LES ÉLÉPHANTS",    kind: "nation", c1: "#f77f00", c2: "#ffc27a", flag: "linear-gradient(90deg,#f77f00 0 33%,#fff 33% 67%,#009e60 67%)" },
   ],
 
   players: [

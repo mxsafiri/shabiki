@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <title>Stadium Rush · Mashabiki</title>
-  <meta name="description" content="Stadium Rush: a 3D football runner where fans race for their nation. Run the pitch, beat the fans, represent your nation." />
+  <meta name="description" content="Stadium Rush: a 3D football runner where fans race for their club or nation. Run the pitch, beat the fans, represent your nation." />
   <meta name="claude:search" content="Stadium Rush, a 3D football endless-runner game inside the Mashabiki fan site: dribble through a floodlit stadium, dodge defenders and tackles, score past keepers, and race four-a-side national team battles against fans of another country." />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png" />
@@ -91,20 +91,20 @@
       <div class="title-block">
         <p class="eyebrow">Mashabiki Superfan Games</p>
         <h1 class="logo-type">STADIUM<br/><span>RUSH</span></h1>
-        <p class="tagline">Run the pitch. Beat the fans. Represent your nation.</p>
+        <p class="tagline">Run the pitch. Beat the fans. Rep your club.</p>
       </div>
 
       <section class="panel">
         <div class="panel-head">
-          <h2>Your nation</h2>
+          <h2>Your side</h2>
           <span class="who" id="who">…</span>
         </div>
-        <div class="nation-grid" id="nation-grid" role="radiogroup" aria-label="Choose your nation"></div>
+        <div class="nation-grid" id="nation-grid" role="radiogroup" aria-label="Choose your club or nation"></div>
       </section>
 
       <div class="menu-actions">
         <button class="btn btn-primary btn-xl" id="btn-battle">
-          <span class="btn-k">4 v 4 · 90 seconds</span>National battle
+          <span class="btn-k">4 v 4 · 90 seconds</span>Side battle
         </button>
         <button class="btn btn-ghost" id="btn-solo">Solo run</button>
         <button class="btn btn-ghost" id="btn-tutorial">How to play</button>
@@ -127,7 +127,7 @@
   <!-- ============ MATCHMAKING ============ -->
   <section id="queue" class="screen" hidden>
     <div class="queue-wrap">
-      <p class="eyebrow" id="q-status">Finding an opposing nation…</p>
+      <p class="eyebrow" id="q-status">Finding a rival side…</p>
       <div class="versus">
         <div class="side" id="q-side-a"></div>
         <div class="vs">VS</div>
@@ -184,7 +184,8 @@
       <button class="back-link" id="b-back">← Menu</button>
       <h2 class="section-title">Superfan League</h2>
       <div class="tabs" role="tablist" id="b-kind">
-        <button class="tab on" data-kind="nations">Nations</button>
+        <button class="tab on" data-kind="clubs">Ligi Kuu</button>
+        <button class="tab" data-kind="nations">Nations</button>
         <button class="tab" data-kind="players">Players</button>
       </div>
       <div class="tabs small" role="tablist" id="b-period">

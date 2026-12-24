@@ -12,6 +12,10 @@
   const teamById = Object.fromEntries(TEAMS.map(t => [t.id, t]));
   // Colour for a team in pickers: the flag for nations, club colours for clubs
   const teamSwatch = t => t.kind === "nation" ? t.flag : `linear-gradient(135deg, ${t.c1} 50%, ${t.c2} 50%)`;
+  // Team picker: Ligi Kuu clubs first, then nations, under two (unselectable) headings
+  const teamOptions = sel => ["club", "nation"].map(k =>
+    `<option disabled>${k === "club" ? "— Ligi Kuu —" : "— Nations —"}</option>` +
+    TEAMS.filter(t => t.kind === k).map(t => `<option value="${t.id}" data-swatch="${esc(teamSwatch(t))}" ${t.id === sel ? "selected" : ""}>${esc(t.name)}</option>`).join("")).join("");
   const PLAYERS = ROSTER.players;            // Player Watch: real players, sample cards only
   const playerById = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
   // Tradeable artifacts: original "Road to 2027" artwork (artifacts.js)
@@ -279,7 +283,7 @@
     const a = artById[c.aid] || ARTIFACTS[0], r = RARITY[c.rarity], t = tierOf(c.serial);
     const no = String(c.serial).padStart(3, "0");
     const serial = `${no}/${fmt(r.mint)}`;
-    const label = slabLabel(a.id, "Mashabiki · Road to 2027", esc(a.title), `${r.label} · #${serial}`, c.rarity === "legendary" ? "GEM MT" : "MINT", GRADE[c.rarity]);
+    const label = slabLabel(a.id, "Mashabiki · Road to AFCON 2027", esc(a.title), `${r.label} · #${serial}`, c.rarity === "legendary" ? "GEM MT" : "MINT", GRADE[c.rarity]);
     const flip = opts.noflip ? "" : `tabindex="0" role="button" aria-label="${esc(a.title)}, ${esc(a.nation)}, ${r.label} artifact, claim number ${c.serial}, ${t.label}. Press to flip."`;
     const by = c.claimedBy ? (c.claimedBy === "you" ? "You" : "@" + esc(c.claimedBy)) : "—";
     const nation = a.nation.includes("·") ? "Pamoja" : a.nation;
@@ -642,7 +646,7 @@
       return;
     }
     if (!state.cards.length) {
-      grid.innerHTML = `<div class="empty"><h3>Binder empty</h3><p>Rip your free pack. Start the collection.</p><button class="btn btn-primary" data-open-pack="free" ${freeAvailable() ? "" : "disabled"}>${freeAvailable() ? "Claim free pack" : "Free pack used today"}</button></div>`;
+      grid.innerHTML = `<div class="empty"><h3>Binder empty</h3><p>Open your free pakiti. Start the collection.</p><button class="btn btn-primary" data-open-pack="free" ${freeAvailable() ? "" : "disabled"}>${freeAvailable() ? "Claim free pack" : "Free pack used today"}</button></div>`;
       return;
     }
     if (!cards.length) { grid.innerHTML = `<div class="empty"><p>No ${filter} artifacts yet. Keep ripping!</p></div>`; return; }
@@ -986,11 +990,12 @@
   const NATION_INFO = { tz: ["Tanzania", "🇹🇿"], ke: ["Kenya", "🇰🇪"], ug: ["Uganda", "🇺🇬"], ng: ["Nigeria", "🇳🇬"], gh: ["Ghana", "🇬🇭"],
     za: ["South Africa", "🇿🇦"], ma: ["Morocco", "🇲🇦"], sn: ["Senegal", "🇸🇳"], eg: ["Egypt", "🇪🇬"], cm: ["Cameroon", "🇨🇲"] };
   const nationName = c => (NATION_INFO[c] || [(teamById[c] || {}).name || ""])[0];
-  const flagOf = c => (NATION_INFO[c] || [, ""])[1];
+  const flagOf = c => NATION_INFO[c] ? NATION_INFO[c][1]
+    : teamById[c] && teamById[c].kind === "club" ? `<i class="club-dot" style="background:${teamSwatch(teamById[c])}"></i>` : "";
   const LB = { tab: "overall", data: {}, at: {} };
   let lbRows = null;   // the Overall table, also used for your rank in the menu
-  const LB_NOTE = { overall: "All time · packs, games and weekly credit", rush: "This week · best run", pk: "This week · live shootouts", nations: "This week · battle win 3, draw 1" };
-  const LB_EMPTY = { overall: "No fans ranked yet. Rip a pack and be the first.", rush: "No runs this week. Be the first.", pk: "No live shootouts this week.", nations: "No nation has played this week." };
+  const LB_NOTE = { overall: "All time · packs, games and weekly credit", clubs: "This week · battle win 3, draw 1", rush: "This week · best run", pk: "This week · live shootouts", nations: "This week · battle win 3, draw 1" };
+  const LB_EMPTY = { overall: "No fans ranked yet. Open a pakiti and be the first.", clubs: "No club has played this week.", rush: "No runs this week. Be the first.", pk: "No live shootouts this week.", nations: "No nation has played this week." };
   async function fetchLeague(tab) {
     const myHandle = state.account && state.account.handle;
     if (tab === "overall") {
@@ -1006,13 +1011,14 @@
       const d = await api("rush/pk-board?kind=players&period=week");
       return { unit: "pts", rows: d.rows.map(f => ({ name: f.handle, sub: `${flagOf(f.nation)} ${nationName(f.nation)} · ${f.wins}W ${f.played - f.wins}L`, value: f.points, me: f.me })) };
     }
-    const [rush, pk] = await Promise.all([api("rush/board?kind=nations&period=week"), api("rush/pk-board?kind=nations&period=week")]);
+    const k = tab === "clubs" ? "clubs" : "nations";
+    const [rush, pk] = await Promise.all([api(`rush/board?kind=${k}&period=week`), api(`rush/pk-board?kind=${k}&period=week`)]);
     const P = Object.fromEntries(pk.rows.map(r => [r.nation, r]));
-    const rows = rush.rows.map(n => ({ n, k: P[n.nation] || { per_fan: 0, played: 0 } }))
-      .filter(x => x.n.runs || x.n.w + x.n.d + x.n.l || x.k.played)
-      .sort((x, y) => y.n.points - x.n.points || y.k.per_fan - x.k.per_fan || y.n.avg - x.n.avg)
-      .map(({ n, k }) => ({ name: nationName(n.nation), flag: flagOf(n.nation), nation: true, value: n.points,
-        sub: `${n.w}W ${n.d}D ${n.l}L${k.played ? ` · Spot Kick ${k.per_fan}/fan` : ""}`, me: state.account && state.account.team === n.nation }));
+    const rows = rush.rows.map(n => ({ n, p: P[n.nation] || { per_fan: 0, played: 0 } }))
+      .filter(x => x.n.runs || x.n.w + x.n.d + x.n.l || x.p.played)
+      .sort((x, y) => y.n.points - x.n.points || y.p.per_fan - x.p.per_fan || y.n.avg - x.n.avg)
+      .map(({ n, p }) => ({ name: nationName(n.nation), flag: flagOf(n.nation), nation: true, value: n.points,
+        sub: `${n.w}W ${n.d}D ${n.l}L${p.played ? ` · Spot Kick ${p.per_fan}/fan` : ""}`, me: state.account && state.account.team === n.nation }));
     return { unit: "pts", rows };
   }
   async function loadLeaderboard(tab = LB.tab, force = true) {
@@ -1042,13 +1048,54 @@
     }).join("");
     const row = (f, rank) => `<li class="lb-row ${f.me ? "me" : ""}">
         <span class="rank">${rank}</span>${f.nation ? `<span class="avatar avatar-flag">${f.flag}</span>` : avatar(f.name)}
-        <span class="name">${label(f)}<small>${esc(f.sub || "")}</small></span>
+        <span class="name">${label(f)}<small>${f.sub || ""}</small></span>
         <span class="score">${fmt(f.value)}</span></li>`;
     const out = rows.slice(3, 10).map((f, k) => row(f, k + 4));
     if (d.me && d.me.rank > 10) out.push(`<li class="lb-row lb-gap">…</li>`, row(d.me, d.me.rank));
     list.innerHTML = out.join("");
   }
   $$(".lb-tabs .chip").forEach(c => c.addEventListener("click", () => { LB.tab = c.dataset.lb; renderLeaderboard(); loadLeaderboard(LB.tab, false); }));
+
+  // ---------- Ligi Kuu: your club, every week ----------
+  const CLUBS_LIST = TEAMS.filter(t => t.kind === "club");
+  function playAs(code, game) {   // the games read the same saved side
+    try { localStorage.setItem("rush_nation", code); localStorage.setItem("rush_last_club", code); } catch {}
+    location.href = game;
+  }
+  async function renderLigi() {
+    const box = $("#ligi-club"), grid = $("#ligi-grid"); if (!box) return;
+    const mine = state.account && teamById[state.account.team] && teamById[state.account.team].kind === "club" ? teamById[state.account.team] : null;
+    grid.innerHTML = CLUBS_LIST.map(t => `<button type="button" class="ligi-pick${mine && mine.id === t.id ? " on" : ""}" data-club="${t.id}">
+      <i class="club-dot" style="background:${teamSwatch(t)}"></i><span>${esc(t.name)}</span></button>`).join("");
+    if (!mine) {
+      box.innerHTML = `<div class="ligi-card ligi-empty"><b>Back a club</b><span>${state.account ? "Pick yours below." : "Sign in, then pick your club below."}</span></div>`;
+      return;
+    }
+    let rank = "";
+    try {
+      if (!LB.data.clubs) { LB.data.clubs = await fetchLeague("clubs"); LB.at.clubs = Date.now(); }
+      const i = LB.data.clubs.rows.findIndex(r => r.name === mine.name);
+      rank = i >= 0 ? `#${i + 1} in Ligi Kuu this week` : "Not ranked yet this week";
+    } catch { rank = ""; }
+    box.innerHTML = `<div class="ligi-card" style="--c1:${mine.c1};--c2:${mine.c2}">
+      <span class="ligi-badge"><i class="club-dot" style="background:${teamSwatch(mine)}"></i></span>
+      <div class="ligi-info"><small>Your club</small><b>${esc(mine.name)}</b><span>${rank}</span></div>
+      <div class="ligi-go"><button type="button" class="btn btn-primary btn-small" data-play="/games/stadium-rush/">Stadium Rush</button>
+        <button type="button" class="btn btn-ghost btn-small" data-play="/games/penalty/">Spot Kick</button></div></div>`;
+  }
+  document.addEventListener("click", async e => {
+    const p = e.target.closest("#ligi-club [data-play]");
+    if (p) { const t = state.account && state.account.team; return playAs(t, p.dataset.play); }
+    const b = e.target.closest("#ligi-grid [data-club]"); if (!b) return;
+    if (!state.account) { toast("Sign in to pick your club"); location.hash = "#profile"; return; }
+    if (b.dataset.club === state.account.team) return;
+    try {
+      applyMe(await api("me", { change: "team", team: b.dataset.club }));
+      try { localStorage.setItem("rush_nation", b.dataset.club); localStorage.setItem("rush_last_club", b.dataset.club); } catch {}
+      toast(`Karibu, <b>${esc(teamById[b.dataset.club].name)}</b> fan!`);
+      refreshAll();
+    } catch (err) { toast(esc(err.message)); }
+  });
 
   // ---------- Ticker: real things fans did this week ----------
   const ago = t => { const m = Math.max(1, Math.round((Date.now() - new Date(t)) / 60000)); return m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
@@ -1107,7 +1154,7 @@
     refreshAll(); loadLeaderboard();
   }
   const myHandle = () => (state.account && state.account.handle) || "you";
-  const LEVELS = [[0, "Rookie"], [500, "Fan"], [2000, "Super fan"], [5000, "Legend"]];
+  const LEVELS = [[0, "Shabiki"], [500, "Shabiki Damu"], [2000, "Shabiki Sugu"], [5000, "Gwiji"]];
   const levelOf = pts => { let i = 0; LEVELS.forEach(([min], k) => { if (pts >= min) i = k; }); return i; };
   // Not signed in: "auth" (username + password, mode signup|login). "profile" is only for older phone accounts with no Fan ID yet.
   let signup = { step: "auth", mode: "signup" };
@@ -1148,7 +1195,7 @@
       const prev = $("#auth-form"), focused = prev && prev.contains(document.activeElement) ? document.activeElement.id : null;
       const typedPass = prev && $("#su-pass") ? $("#su-pass").value : "";
       if (prev) { signup.handle = cleanHandle($("#su-handle").value); if ($("#su-team")) signup.team = $("#su-team").value; }
-      const opts = TEAMS.map(t => `<option value="${t.id}" data-swatch="${esc(teamSwatch(t))}" ${t.id === signup.team ? "selected" : ""}>${esc(t.name)}</option>`).join("");
+      const opts = teamOptions(signup.team);
       box.innerHTML = `<div class="acct-wrap">
         <form class="acct-card" id="auth-form" novalidate>
           <div class="auth-switch" role="tablist" aria-label="Account">
@@ -1160,7 +1207,7 @@
           <label>Username<span class="phone-in" data-field="handle"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(signup.handle || "")}" /></span></label>
           ${isNew ? `<small class="acct-fine" id="su-handle-hint" aria-live="polite"></small>` : ""}
           <label>Password<span class="phone-in pw-in" data-field="password"><input id="su-pass" type="password" maxlength="128" autocomplete="${isNew ? "new-password" : "current-password"}" ${isNew ? 'placeholder="At least 8 characters"' : ""} /><button type="button" class="pw-eye" id="su-eye" aria-pressed="false" aria-controls="su-pass">Show</button></span></label>
-          ${isNew ? `<label>Your team<select id="su-team" data-field="team"><option value="">Pick one</option>${opts}</select></label>` : ""}
+          ${isNew ? `<label>Your club or nation<select id="su-team" data-field="team"><option value="">Pick one</option>${opts}</select></label>` : ""}
           <p class="acct-err" id="su-err" role="alert">${signup.offline ? "Can't reach Mashabiki right now. Check your connection and reload." : ""}</p>
           <button class="btn btn-primary btn-xl" type="submit">${isNew ? "Create my Fan ID" : "Sign in"}</button>
           <small class="acct-fine">${isNew ? "We can't reset passwords yet, so keep yours somewhere safe." : "Forgot your password? We can't reset it yet. Contact us and we'll help."}</small>
@@ -1212,14 +1259,14 @@
       return;
     }
     if (!a && signup.step === "profile") {
-      const opts = TEAMS.map(t => `<option value="${t.id}" data-swatch="${esc(teamSwatch(t))}">${esc(t.name)}</option>`).join("");
+      const opts = teamOptions();
       box.innerHTML = `<div class="acct-wrap"><form class="acct-card" id="fan-form" novalidate>
           <span class="io-tag">Last step</span>
           <h3>Pick your name and team</h3>
           <p class="acct-sub">This is how other fans see you.</p>
           <label>Username<span class="phone-in"><em>@</em><input id="su-handle" maxlength="16" placeholder="kariakoo_kid" autocomplete="username" autocapitalize="none" spellcheck="false" /></span></label>
           <small class="acct-fine" id="su-handle-hint" aria-live="polite"></small>
-          <label>Your team<select id="su-team"><option value="">Pick one</option>${opts}</select></label>
+          <label>Your club or nation<select id="su-team"><option value="">Pick one</option>${opts}</select></label>
           <p class="acct-err" id="su-err" role="alert"></p>
           <button class="btn btn-primary btn-xl" type="submit">Create my Fan ID</button>
         </form>${perksHTML()}</div>`;
@@ -1279,7 +1326,7 @@
   const GROUPS = {
     play: { t: "Play", ids: ["play"] },
     packs: { t: "Packs & offers", ids: ["packs", "spend"] },
-    road: { t: "Road to 2027", ids: ["collection", "watch"] },
+    road: { t: "Ligi Kuu", ids: ["ligi", "collection", "watch"] },
     squad: { t: "Ranks", ids: ["leaderboard"] },
     me: { t: "Me", ids: ["profile", "partners"] },
   };
@@ -1429,7 +1476,7 @@
 
   // ---------- Boot ----------
   function refreshAll() {
-    renderHud(); renderPacks(); renderCollection(); renderPool(); renderRewards(); renderLeaderboard(); renderTabbar(); renderProfile();
+    renderHud(); renderPacks(); renderCollection(); renderPool(); renderRewards(); renderLeaderboard(); renderTabbar(); renderProfile(); renderLigi();
   }
   // Every tap on a button or link answers with a click and a short buzz (phones)
   document.addEventListener("click", e => { if (e.target.closest("button, a[href], [role=button], label.me-row")) fx().tap(); }, true);

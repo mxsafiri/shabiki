@@ -7,7 +7,7 @@
 //   POST /api/rush/leave                   → leave the queue
 //   GET  /api/rush/match?id=               → match state and results
 //   POST /api/rush/live     { matchId, d, x, y, mode, score } → report your position, get everyone's
-//   GET  /api/rush/board?kind=players|nations&period=day|week|all
+//   GET  /api/rush/board?kind=players|nations|clubs&period=day|week|all
 //   GET  /api/rush/nation?code=tz          → nation page
 //   POST /api/rush/partner-request { name, kind, phone } → a business asks for an invite
 //   GET  /api/rush/fans                    → the site's top fans by points (packs, weekly credit), and your rank
@@ -20,7 +20,7 @@
 //   GET  /api/rush/pk-match?id=            → shootout state (also moves a due kick along)
 //   POST /api/rush/pk-choose { matchId, n, shot | side } → your aim (shooter) or dive (keeper) for kick n
 //   POST /api/rush/pk-forfeit { matchId }  → leave a live shootout
-//   GET  /api/rush/pk-board?kind=players|nations&period=day|week|all → Spot Kick points tables
+//   GET  /api/rush/pk-board?kind=players|nations|clubs&period=day|week|all → Spot Kick points tables
 const { route, send, readJson, requireUser, currentUser, httpError, q, clientIp } = require("../_lib/core");
 const R = require("../_lib/rush");
 const PK = require("../_lib/shootout");
@@ -36,12 +36,12 @@ const GET = {
   async me(req) {
     const user = await currentUser(req);
     const { nations } = await R.sharedMods();
-    if (!user) return { signedIn: false, nations: nations.NATION_CODES, policies: R.POLICIES.map(({ id, fc, perDay, label }) => ({ id, fc, perDay, label })) };
+    if (!user) return { signedIn: false, nations: nations.SIDE_CODES, policies: R.POLICIES.map(({ id, fc, perDay, label }) => ({ id, fc, perDay, label })) };
     const [fan, prof, today] = await Promise.all([
       require("../_lib/core").q("select handle, team, pending_fc, credit_fc from fans where user_id = $1", [user.id]).then((r) => r.rows[0] || null),
       R.profile(user.id), R.todayRewards(user.id),
     ]);
-    const nation = prof ? prof.nation : fan && nations.NATION_CODES.includes(fan.team) ? fan.team : null;
+    const nation = prof ? prof.nation : fan && nations.SIDE_CODES.includes(fan.team) ? fan.team : null;
     return { signedIn: true, fan, nation, best: prof ? prof.best_score : 0, runs: prof ? prof.runs : 0, today };
   },
   async match(req) {
@@ -54,9 +54,9 @@ const GET = {
     return out;
   },
   async board(req) {
-    const kind = param(req, "kind") === "players" ? "players" : "nations";
+    const kind = ["players", "clubs"].includes(param(req, "kind")) ? param(req, "kind") : "nations";
     const period = ["day", "week", "all"].includes(param(req, "period")) ? param(req, "period") : "week";
-    return { kind, period, rows: kind === "players" ? await R.playerBoard(period) : await R.nationBoard(period) };
+    return { kind, period, rows: kind === "players" ? await R.playerBoard(period) : await R.nationBoard(period, kind === "clubs" ? "club" : "nation") };
   },
   async fans(req) {
     const u = await currentUser(req);
@@ -75,7 +75,7 @@ const GET = {
   async "pk-board"(req) {
     const u = await currentUser(req);
     const period = ["day", "week", "all"].includes(param(req, "period")) ? param(req, "period") : "week";
-    return PK.board(param(req, "kind") === "nations" ? "nations" : "players", period, u && u.id);
+    return PK.board(["nations", "clubs"].includes(param(req, "kind")) ? param(req, "kind") : "players", period, u && u.id);
   },
   async "pk-match"(req) { const u = await requireUser(req); return PK.view(String(param(req, "id") || ""), u.id); },
 };

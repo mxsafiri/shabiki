@@ -164,3 +164,17 @@ test("queue: leaving works and a fan can't be matched with their own nation", as
   assert.equal((await post("/api/rush/leave", {}, c)).status, 200);
   assert.equal((await q("select count(*)::int n from rush_queue where user_id = $1", [await userId("zzr_tz2")])).rows[0].n, 0);
 });
+
+test("Ligi Kuu battles: a club fan is never matched with a nation", async () => {
+  const s = await signUp("zzr_simba", "simba"), t = await signUp("zzr_taifa", "tz"), y = await signUp("zzr_yanga", "yanga");
+  await q("delete from rush_queue where match_id is null");
+  assert.equal((await post("/api/rush/queue", { nation: "simba" }, s)).json.state, "waiting");
+  const nat = await post("/api/rush/queue", { nation: "tz" }, t);
+  assert.equal(nat.json.state, "waiting", "the nation fan sees no club as an opponent"); assert.equal(nat.json.opponents, null);
+  await q("update rush_queue set joined_at = now() - interval '25 seconds' where user_id = $1", [await userId("zzr_simba")]);
+  const m = await post("/api/rush/queue", { nation: "yanga" }, y);
+  assert.equal(m.json.state, "matched", JSON.stringify(m.json));
+  assert.deepEqual([m.json.match.a, m.json.match.b].sort(), ["simba", "yanga"]);
+  assert.equal((await post("/api/rush/queue", { nation: "tz" }, t)).json.state, "waiting");
+  await post("/api/rush/leave", {}, t);
+});

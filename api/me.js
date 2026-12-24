@@ -1,5 +1,6 @@
 // GET  /api/me → who is signed in (fan profile, partner memberships, staff role)
 // POST /api/me { handle, team } → create the fan profile after first sign-in
+// POST /api/me { change: "team", team } → switch your club or nation
 const { route, send, readJson, q, requireUser, currentUser, httpError, audit } = require("./_lib/core");
 const { normHandle, checkHandle, checkTeam, withFanCode } = require("./_lib/fans");
 const { maskPhone } = require("./_lib/phone");
@@ -24,7 +25,14 @@ module.exports = route({
   },
   POST: async (req, res) => {
     const user = await requireUser(req);
-    const { handle, team } = await readJson(req);
+    const { handle, team, change } = await readJson(req);
+    if (change === "team") {                                   // switch your club or nation later
+      checkTeam(team);
+      const r = await q("update fans set team = $2 where user_id = $1 returning 1", [user.id, team]);
+      if (!r.rows[0]) throw httpError(404, "Make your fan profile first");
+      await audit(user.id, "fan.team", { team });
+      return send(res, 200, { signedIn: true, ...(await profile(user)) });
+    }
     const h = normHandle(handle);
     checkHandle(h); checkTeam(team);
     const existing = await q("select 1 from fans where user_id = $1", [user.id]);

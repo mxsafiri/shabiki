@@ -1,7 +1,9 @@
 // Fan profiles: usernames, teams and Fan IDs, shared by sign-up and /api/me
 const { q, httpError, randomCode, CODE_ALPHABET } = require("./core");
 
-const TEAMS = ["yanga", "simba", "azam", "tz", "ke", "ug", "ng", "sn", "ma", "eg", "gh", "ci"];
+// Ligi Kuu clubs and nations; the same ids as roster.js and the games' side catalogue
+const TEAMS = ["yanga", "simba", "azam", "singida", "tra", "jkt", "pamba", "coastal", "dodoma", "namungo", "mashujaa", "fountain", "mbeya", "geita", "kagera", "polisi",
+  "tz", "ke", "ug", "ng", "sn", "ma", "eg", "gh", "za", "cm", "ci"];
 const HANDLE_RE = /^[a-z0-9_.]{3,16}$/;
 const normHandle = (h) => String(h || "").trim().toLowerCase().replace(/^@/, "");
 function checkHandle(h) { if (!HANDLE_RE.test(h)) throw httpError(400, "Usernames are 3–16 letters, numbers, _ or .", { field: "handle" }); }

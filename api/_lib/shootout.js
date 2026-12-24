@@ -4,7 +4,7 @@
 // Both phones then play the same kick. No background jobs: any request moves a due kick along.
 const crypto = require("node:crypto");
 const { q, tx, httpError } = require("./core");
-const { fanOf, checkNation } = require("./rush");
+const { fanOf, checkNation, sharedMods } = require("./rush");
 
 const PK = {
   chooseSec: Number(process.env.PK_CHOOSE_SEC) || 12,   // time to aim or pick a side (env only to slow it for tests)
@@ -43,10 +43,11 @@ async function queueTx(userId, nation, fan) {
       if (!m.rows[0] || m.rows[0].status !== "live") { await c.query("delete from pk_queue where user_id = $1", [userId]); matchId = null; }
       else return { state: "matched", matchId };
     }
-    // Pair with whoever has waited longest, preferring a fan of another nation
+    // Pair with whoever has waited longest, preferring a fan of another side. Clubs meet clubs, nations meet nations.
+    const kin = (await sharedMods()).nations.sameKind(nation);
     const { rows: [other] } = await c.query(
-      `select user_id, nation, handle from pk_queue where match_id is null and user_id <> $1
-       order by (nation <> $2) desc, joined_at limit 1`, [userId, nation]);
+      `select user_id, nation, handle from pk_queue where match_id is null and user_id <> $1 and nation = any($3)
+       order by (nation <> $2) desc, joined_at limit 1`, [userId, nation, kin]);
     if (!other) {
       const waited = mine.rows[0].waited;
       return { state: waited >= PK.noOpponentSec ? "no_opponent" : "waiting", waited };
@@ -204,12 +205,14 @@ const WHEN = {
 };
 async function board(kind, period, userId) {
   const where = WHEN[period] || WHEN.week;
-  if (kind === "nations") {
+  if (kind === "nations" || kind === "clubs") {
+    const { nations } = await sharedMods();
     const { rows } = await q(
       `select nation, sum(points)::int points, count(distinct user_id)::int fans, count(*)::int played,
               count(*) filter (where won)::int wins, round(sum(points)::numeric / count(distinct user_id))::int per_fan
-       from pk_points where ${where} group by nation order by per_fan desc, points desc`);
-    return { kind: "nations", period, rows };
+       from pk_points where ${where} and nation = any($1) group by nation order by per_fan desc, points desc`,
+      [kind === "clubs" ? nations.CLUB_CODES : nations.NATION_CODES]);
+    return { kind, period, rows };
   }
   const { rows } = await q(
     `select f.handle, p.user_id = $1 as me, (array_agg(p.nation order by p.created_at desc))[1] nation,

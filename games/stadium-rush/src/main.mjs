@@ -1,6 +1,6 @@
 // Stadium Rush: screens and flow. Menu → (tutorial) → solo run or national battle queue →
 // countdown → run → server-verified results → leaderboards / nation pages.
-import { NATIONS, nationBy } from "./shared/nations.mjs";
+import { NATIONS, CLUBS, nationBy, kindOf, sameKind } from "./shared/nations.mjs";
 import { flagSvg } from "./flags.mjs";
 import { pickQuality } from "./config.mjs";
 import { createAudio } from "./audio.mjs";
@@ -38,7 +38,7 @@ const canvas = $("#stage");
 const game = createGame(canvas, { quality, audio, hud });
 // Promo capture hook (scripts/record-promo): only with ?promo in the URL
 if (/[?&]promo\b/.test(location.search)) window.__rush = game;
-const S = { me: null, nation: localStorage.getItem("rush_nation") || "tz", mode: null, run: null, match: null, poll: 0, live: 0, others: new Map(), offset: 0 };
+const S = { me: null, nation: localStorage.getItem("rush_nation") || "tz", kind: null, mode: null, run: null, match: null, poll: 0, live: 0, others: new Map(), offset: 0 };
 const input = createInput(canvas, { onAction: (a) => { audio.init(); game.action(a); }, onPause: () => togglePause(), joy: $("#joy") });
 
 // Touch controls: joystick (default) or swipe only. Swipes on the pitch work either way.
@@ -82,14 +82,33 @@ function rivalKit(rival, mine) {
 }
 
 // ---------- Menu ----------
+// Ligi Kuu clubs all season; nations for campaigns like Road to AFCON
+function sideTabs() {
+  let t = $("#side-tabs");
+  if (!t) {
+    $("#nation-grid").insertAdjacentHTML("beforebegin", `<div class="side-tabs" id="side-tabs" role="tablist">
+      <button type="button" data-kind="club" role="tab">Ligi Kuu</button><button type="button" data-kind="nation" role="tab">Nations</button></div>`);
+    t = $("#side-tabs");
+    t.addEventListener("click", (e) => { const b = e.target.closest("[data-kind]"); if (b) {
+      S.kind = b.dataset.kind;
+      if (kindOf(S.nation) !== S.kind) S.nation = localStorage.getItem("rush_last_" + S.kind) || (S.kind === "club" ? CLUBS : NATIONS)[0].code;
+      localStorage.setItem("rush_nation", S.nation); renderNations();
+    } });
+  }
+  t.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.kind === S.kind)));
+}
 function renderNations() {
-  $("#nation-grid").innerHTML = NATIONS.map((n) => `
+  S.kind = S.kind || kindOf(S.nation) || "club";
+  sideTabs();
+  const list = S.kind === "club" ? CLUBS : NATIONS;
+  $("#nation-grid").classList.toggle("clubs", S.kind === "club");
+  $("#nation-grid").innerHTML = list.map((n) => `
     <button class="nation" role="radio" aria-checked="${n.code === S.nation}" data-code="${n.code}" title="${esc(n.name)}">
       <span class="flag">${flag(n.code, 40, 27)}</span>${esc(n.short)}</button>`).join("");
 }
 $("#nation-grid").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-code]"); if (!b) return;
-  S.nation = b.dataset.code; localStorage.setItem("rush_nation", S.nation); renderNations(); menuBackdrop();
+  S.nation = b.dataset.code; localStorage.setItem("rush_nation", S.nation); localStorage.setItem("rush_last_" + kindOf(S.nation), S.nation); renderNations(); menuBackdrop();
   if (S.me && S.me.signedIn && S.me.fan) api("nation", { nation: S.nation }).catch(() => {});
 });
 
@@ -127,7 +146,7 @@ async function boot() {
   // Realistic players load alongside the account; give up waiting after 9 s and use built-in figures meanwhile
   const chars = Promise.race([loadCharacters(quality), new Promise((r) => setTimeout(r, 9000))]);
   try { S.me = await api("me"); } catch { S.me = { signedIn: false }; }
-  if (S.me.nation && !localStorage.getItem("rush_nation")) S.nation = S.me.nation;
+  if (S.me.nation && !localStorage.getItem("rush_nation")) { S.nation = S.me.nation; S.kind = null; }
   await chars;
   renderNations(); renderWho(); menuBackdrop();
   show("menu");
@@ -230,7 +249,7 @@ function rewardsHtml(res, extra = []) {
 }
 function showResults({ summary, res, err }) {
   $("#r-again").textContent = "Play again";
-  $("#r-banner").innerHTML = `<p class="eyebrow">${S.mode === "battle" ? "National battle" : "Solo run"} · full time</p><h2>${err ? "Run not verified" : res && res.newBest && res.prevBest ? "New personal best!" : "Full time"}</h2>`;
+  $("#r-banner").innerHTML = `<p class="eyebrow">${S.mode === "battle" ? "Side battle" : "Solo run"} · full time</p><h2>${err ? "Run not verified" : res && res.newBest && res.prevBest ? "New personal best!" : "Full time"}</h2>`;
   $("#r-score").textContent = fmt(summary.score);
   $("#r-stats").innerHTML = statsHtml(summary);
   const pb = $("#r-pb"); pb.className = "r-pb";
@@ -267,10 +286,10 @@ function sideHtml(code, list, size, meHandle, label) {
 async function joinBattle() {
   audio.init();
   const me = S.me;
-  if (!me || !me.signedIn) { toast("Sign in on Mashabiki to join national battles"); setTimeout(() => { location.href = "/#profile"; }, 1200); return; }
+  if (!me || !me.signedIn) { toast("Sign in on Mashabiki to join battles"); setTimeout(() => { location.href = "/#profile"; }, 1200); return; }
   if (!me.fan) { toast("Create your fan profile first"); setTimeout(() => { location.href = "/#profile"; }, 1200); return; }
   S.mode = "battle"; S.match = null;
-  $("#q-status").textContent = "Finding an opposing nation…";
+  $("#q-status").textContent = "Finding a rival side…";
   $("#q-count").textContent = ""; $("#q-solo").hidden = true;
   $("#q-side-a").innerHTML = sideHtml(S.nation, [{ handle: me.fan.handle }], 4, me.fan.handle);
   $("#q-side-b").innerHTML = sideHtml(null, [], 4, "", "Searching…");
@@ -290,7 +309,7 @@ async function joinBattle() {
         const left = Math.max(0, r.formsAfter - r.waited);
         $("#q-count").textContent = left > 0 ? `0:${String(left).padStart(2, "0")}` : "…";
       } else {
-        $("#q-status").textContent = r.state === "no_opponent" ? "No other nation is in the queue right now" : "Finding an opposing nation…";
+        $("#q-status").textContent = r.state === "no_opponent" ? "No rival side in the queue right now" : "Finding a rival side…";
         $("#q-count").textContent = "";
       }
       $("#q-solo").hidden = r.state !== "no_opponent";
@@ -389,7 +408,7 @@ async function onBattleEnd({ summary, inputs }) {
   try { res = await api("finish", { runId: S.run.runId, inputs }); } catch (e) { err = e; }
   hud.show(false);
   showResults({ summary: res ? res.summary : summary, res, err });
-  $("#r-banner").innerHTML = `<p class="eyebrow">National battle · full time</p><h2>Waiting for the final whistle…</h2>`;
+  $("#r-banner").innerHTML = `<p class="eyebrow">Side battle · full time</p><h2>Waiting for the final whistle…</h2>`;
   if (res) { S.me.best = res.best; S.me.today = res.today; renderWho(); }
   // Wait until every fan has submitted (or the grace period ends), then show the verified table
   const deadline = Date.now() + 40000;
@@ -410,7 +429,7 @@ function renderBattleTable(v, res) {
   const sa = fin ? v.scoreA : sum(v.a), sb = fin ? v.scoreB : sum(v.b);
   const mySide = S.run.side;
   const title = !fin ? "Waiting for the final whistle…" : v.winner === "draw" ? "It's a draw!" : v.winner === mySide ? `${nationBy(mySide).name} win!` : `${nationBy(v.winner).name} win`;
-  $("#r-banner").innerHTML = `<p class="eyebrow">National battle · ${fin ? "verified result" : "scores coming in"}</p><h2>${esc(title)}</h2>
+  $("#r-banner").innerHTML = `<p class="eyebrow">Side battle · ${fin ? "verified result" : "scores coming in"}</p><h2>${esc(title)}</h2>
     <div class="r-flags"><span class="flag">${flag(v.a, 48, 32)}</span><span class="${fin && v.winner === v.a ? "win" : ""}">${fmt(sa)}</span><span style="opacity:.5">–</span><span class="${fin && v.winner === v.b ? "win" : ""}">${fmt(sb)}</span><span class="flag">${flag(v.b, 48, 32)}</span></div>`;
   const ranked = [...v.players].sort((x, y) => (y.score || 0) - (x.score || 0));
   $("#r-table").hidden = false;
@@ -447,13 +466,13 @@ function quitToMenu() {
 document.addEventListener("visibilitychange", () => { if (document.hidden && game.running && S.mode !== "battle") togglePause(true); });
 
 // ---------- Leaderboards ----------
-const B = { kind: "nations", period: "week" };
+const B = { kind: "clubs", period: "week" };
 async function openBoards() {
   show("boards"); renderBoardTabs();
   const list = $("#board"); list.innerHTML = `<li class="empty">Loading…</li>`;
   try {
     const r = await api(`board?kind=${B.kind}&period=${B.period}`);
-    if (B.kind === "nations") {
+    if (B.kind !== "players") {
       list.innerHTML = r.rows.map((n, i) => { const nn = nationBy(n.nation); return `
         <li class="click${n.nation === S.nation ? " me" : ""}" data-nation="${n.nation}"><span class="pos">${i + 1}</span><span class="flag">${flag(n.nation, 32, 21)}</span>
           <span class="nm"><b>${esc(nn.name)}</b><span>${n.w}W ${n.d}D ${n.l}L · ${fmt(n.fans)} fans · avg ${fmt(n.avg)}</span></span>

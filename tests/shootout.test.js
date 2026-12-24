@@ -152,3 +152,35 @@ test("a match where neither fan plays stops with no result", async () => {
   assert.equal(v.status, "done"); assert.equal(v.reason, "idle"); assert.equal(v.winner, null); assert.equal(v.kicks.length, 6);
   assert.equal((await q("select count(*)::int n from pk_points where match_id = $1", [id])).rows[0].n, 0, "no points for an abandoned match");
 });
+
+test("Ligi Kuu: clubs meet clubs, never nations", async () => {
+  const club = await signUp("zzk_clubber", "simba"), nat = await signUp("zzk_natfan", "tz"), rival = await signUp("zzk_rival", "yanga");
+  assert.equal((await post("/api/rush/pk-queue", { nation: "simba" }, club)).json.state, "waiting");
+  assert.equal((await post("/api/rush/pk-queue", { nation: "tz" }, nat)).json.state, "waiting", "a nation fan is not paired with a club fan");
+  const m = await post("/api/rush/pk-queue", { nation: "yanga" }, rival);
+  assert.equal(m.json.state, "matched");
+  const v = (await call(`/api/rush/pk-match?id=${m.json.matchId}`, { cookie: club })).json;
+  assert.deepEqual(v.teams.map((t) => t.nation).sort(), ["simba", "yanga"]);
+  await post("/api/rush/pk-leave", {}, nat);
+  await post("/api/rush/pk-forfeit", { matchId: m.json.matchId }, club);
+  const clubs = (await call("/api/rush/pk-board?kind=clubs&period=all")).json.rows;
+  assert.ok(clubs.find((r) => r.nation === "yanga"), "the club table counts the win");
+  assert.ok(!(await call("/api/rush/pk-board?kind=nations&period=all")).json.rows.find((r) => r.nation === "yanga"), "clubs stay out of the nation table");
+  assert.equal((await post("/api/rush/pk-queue", { nation: "atlantis" }, nat)).status, 400);
+});
+
+test("a fan can switch club, and the rush club table lists all 16 clubs", async () => {
+  const c = await signUp("zzk_switch", "tz");
+  const me = require("../api/me");
+  const res = await new Promise((resolve) => {
+    const s = http.createServer((req, rs) => me(req, rs)).listen(0, async () => {
+      const x = await fetch(`http://127.0.0.1:${s.address().port}/api/me`, { method: "POST", headers: { "Content-Type": "application/json", Cookie: c }, body: JSON.stringify({ change: "team", team: "kagera" }) });
+      const bad = await fetch(`http://127.0.0.1:${s.address().port}/api/me`, { method: "POST", headers: { "Content-Type": "application/json", Cookie: c }, body: JSON.stringify({ change: "team", team: "atlantis" }) });
+      s.close(); resolve({ x: x.status, bad: bad.status });
+    });
+  });
+  assert.deepEqual(res, { x: 200, bad: 400 });
+  assert.equal((await q("select team from fans where handle = 'zzk_switch'")).rows[0].team, "kagera");
+  const board = (await call("/api/rush/board?kind=clubs&period=week")).json;
+  assert.equal(board.rows.length, 16);
+});

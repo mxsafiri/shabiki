@@ -39,7 +39,7 @@ async function fanOf(userId) {
 }
 async function checkNation(code) {
   const { nations } = await sharedMods();
-  if (!nations.NATION_CODES.includes(code)) throw httpError(400, "Pick a nation");
+  if (!nations.SIDE_CODES.includes(code)) throw httpError(400, "Pick your club or nation");
   return code;
 }
 const newSeed = () => crypto.randomBytes(6).toString("hex");
@@ -149,8 +149,10 @@ async function queuePoll(userId, nation) {
     if (!matchId) matchId = await tryForm(c, nation);
     if (matchId) return { state: "matched", matchId };
 
+    const kin = (await sharedMods()).nations.sameKind(nation);   // clubs meet clubs, nations meet nations
     const { rows: waiting } = await c.query(
-      `select nation, count(*)::int n, max(extract(epoch from (now() - joined_at)))::int longest from rush_queue where match_id is null group by nation order by n desc`);
+      `select nation, count(*)::int n, max(extract(epoch from (now() - joined_at)))::int longest from rush_queue
+       where match_id is null and nation = any($1) group by nation order by n desc`, [kin]);
     const { rows: lobby } = await c.query(
       `select handle, nation from rush_queue where match_id is null and nation = $1 order by joined_at limit 4`, [nation]);
     const others = waiting.filter((w) => w.nation !== nation);
@@ -165,7 +167,8 @@ async function queuePoll(userId, nation) {
 
 async function tryForm(c, myNation) {
   const { rows: groups } = await c.query(
-    `select nation, count(*)::int n, min(joined_at) first from rush_queue where match_id is null group by nation`);
+    `select nation, count(*)::int n, min(joined_at) first from rush_queue where match_id is null and nation = any($1) group by nation`,
+    [(await sharedMods()).nations.sameKind(myNation)]);
   const mine = groups.find((g) => g.nation === myNation);
   if (!mine) return null;
   const opp = groups.filter((g) => g.nation !== myNation).sort((a, b) => b.n - a.n || a.first - b.first)[0];
@@ -291,8 +294,9 @@ async function playerBoard(period, nation = null, limit = 50) {
 
 // Nation table: league points from battles (win 3, draw 1), then average validated score per run,
 // so a nation with more fans cannot top the table on numbers alone.
-async function nationBoard(period) {
+async function nationBoard(period, kind = "nation") {
   const { nations } = await sharedMods();
+  const list = kind === "club" ? nations.CLUBS : nations.NATIONS;
   const rw = PERIOD[period] || PERIOD.week, mw = MPERIOD[period] || MPERIOD.week;
   const [runs, bat] = await Promise.all([
     q(`select nation, count(*)::int runs, count(distinct user_id)::int fans, round(avg(score))::int avg, max(score)::int best
@@ -304,7 +308,7 @@ async function nationBoard(period) {
        where m.status = 'finished' and ${mw} group by n.nation`),
   ]);
   const R = Object.fromEntries(runs.rows.map((r) => [r.nation, r])), B = Object.fromEntries(bat.rows.map((r) => [r.nation, r]));
-  return nations.NATIONS.map((n) => {
+  return list.map((n) => {
     const r = R[n.code] || { runs: 0, fans: 0, avg: 0, best: 0 }, b = B[n.code] || { w: 0, d: 0, l: 0 };
     return { nation: n.code, points: b.w * 3 + b.d, w: b.w, d: b.d, l: b.l, runs: r.runs, fans: r.fans, avg: r.avg || 0, best: r.best || 0 };
   }).sort((x, y) => y.points - x.points || y.avg - x.avg || y.runs - x.runs);
@@ -312,8 +316,9 @@ async function nationBoard(period) {
 
 async function nationPage(code) {
   await checkNation(code);
+  const kind = (await sharedMods()).nations.kindOf(code);   // a club's page ranks it among clubs
   const [week, all, fans, battles] = await Promise.all([
-    nationBoard("week"), nationBoard("all"), playerBoard("week", code, 10),
+    nationBoard("week", kind), nationBoard("all", kind), playerBoard("week", code, 10),
     q(`select id, nation_a, nation_b, score_a, score_b, winner, ends_at from rush_matches
        where status = 'finished' and (nation_a = $1 or nation_b = $1) order by ends_at desc limit 8`, [code]),
   ]);

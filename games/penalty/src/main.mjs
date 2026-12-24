@@ -1,7 +1,7 @@
 // Spot Kick: a penalty shootout for your nation. Menu → shootout (you shoot, then you keep, five each,
 // then sudden death) → result. Solo against the computer, or online one-on-one against another fan
 // (the server keeps both choices secret and decides every kick). The rules live in shared/rules.mjs.
-import { NATIONS, nationBy } from "../../stadium-rush/src/shared/nations.mjs";
+import { NATIONS, CLUBS, nationBy, kindOf, sameKind } from "../../stadium-rush/src/shared/nations.mjs";
 import { flagSvg } from "../../stadium-rush/src/flags.mjs";
 import { pickQuality } from "../../stadium-rush/src/config.mjs";
 import { createAudio } from "../../stadium-rush/src/audio.mjs";
@@ -63,8 +63,27 @@ if (window.__sk) window.__sk.S = S;
 
 // ---------- Screens ----------
 function show(id) { for (const s of ["menu", "pause", "result", "queue", "boards"]) $("#" + s).hidden = s !== id; }
+// Ligi Kuu clubs all season; nations for campaigns like Road to AFCON
+function sideTabs() {
+  let t = $("#side-tabs");
+  if (!t) {
+    $("#nation-grid").insertAdjacentHTML("beforebegin", `<div class="side-tabs" id="side-tabs" role="tablist">
+      <button type="button" data-kind="club" role="tab">Ligi Kuu</button><button type="button" data-kind="nation" role="tab">Nations</button></div>`);
+    t = $("#side-tabs");
+    t.addEventListener("click", (e) => { const b = e.target.closest("[data-kind]"); if (b) {
+      S.kind = b.dataset.kind;
+      if (kindOf(S.nation) !== S.kind) S.nation = localStorage.getItem("rush_last_" + S.kind) || (S.kind === "club" ? CLUBS : NATIONS)[0].code;
+      localStorage.setItem("rush_nation", S.nation); renderNations();
+    } });
+  }
+  t.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.kind === S.kind)));
+}
 function renderNations() {
-  $("#nation-grid").innerHTML = NATIONS.map((n) => `
+  S.kind = S.kind || kindOf(S.nation) || "club";
+  sideTabs();
+  const list = S.kind === "club" ? CLUBS : NATIONS;
+  $("#nation-grid").classList.toggle("clubs", S.kind === "club");
+  $("#nation-grid").innerHTML = list.map((n) => `
     <button class="nation" role="radio" aria-checked="${n.code === S.nation}" data-code="${n.code}" title="${esc(n.name)}">
       <span class="flag">${flag(n.code, 40, 27)}</span>${esc(n.short)}</button>`).join("");
   const r = S.record;
@@ -72,7 +91,7 @@ function renderNations() {
 }
 $("#nation-grid").addEventListener("click", (e) => {
   const b = e.target.closest("[data-code]"); if (!b) return;
-  S.nation = b.dataset.code; localStorage.setItem("rush_nation", S.nation); renderNations(); backdrop();
+  S.nation = b.dataset.code; localStorage.setItem("rush_nation", S.nation); localStorage.setItem("rush_last_" + kindOf(S.nation), S.nation); renderNations(); backdrop();
 });
 function backdrop() {
   const me = S.nation;
@@ -106,8 +125,8 @@ const hint = (html) => { $("#sk-hint").innerHTML = html; };
 
 // ---------- Match flow ----------
 function pickOpponent() {
-  const others = NATIONS.filter((n) => n.code !== S.nation);
-  return others[Math.floor(Math.random() * others.length)].code;
+  const others = sameKind(S.nation).filter((c) => c !== S.nation);
+  return others[Math.floor(Math.random() * others.length)];
 }
 async function startMatch() {
   audio.init();
@@ -215,7 +234,7 @@ function finish() {
   $("#r-eyebrow").textContent = S.so.kicks[0].length > 5 ? "After sudden death" : "Shootout over";
   $("#r-title").textContent = won ? `${me.name} win!` : `${op.name} win`;
   $("#r-final").innerHTML = `<span class="flag">${flag(me.code, 44, 30)}</span>${S.so.goals(0)} – ${S.so.goals(1)}<span class="flag">${flag(op.code, 44, 30)}</span>`;
-  $("#r-note").textContent = won ? (r.streak > 1 ? `${r.streak} wins in a row. Best streak: ${r.best}.` : "Your nation thanks you.") : "Shake it off. Run it back.";
+  $("#r-note").textContent = won ? (r.streak > 1 ? `${r.streak} wins in a row. Best streak: ${r.best}.` : "Your side thanks you.") : "Shake it off. Run it back.";
   $("#r-again").textContent = "Play again";
   $("#r-points").hidden = false; $("#r-points").innerHTML = "Practice · <b>no points</b>";
   if (won) { audio.goal(); buzz([40, 60, 40, 90]); } else audio.whistle(true);
@@ -298,6 +317,8 @@ $("#r-menu").addEventListener("click", quit);
 // ---------- Boot ----------
 (async function boot() {
   renderNations();
+  if (!localStorage.getItem("rush_nation"))   // first visit: start on the club or nation picked on Mashabiki
+    api("me").then((m) => { if (m && m.nation) { S.nation = m.nation; S.kind = null; renderNations(); } }).catch(() => {});
   await Promise.race([loadCharacters(quality), wait(9000)]);
   backdrop();
   show("menu");
@@ -464,7 +485,7 @@ async function openBoards() {
   const list = $("#board"); list.innerHTML = `<li class="empty">Loading…</li>`;
   try {
     const r = await api(`pk-board?kind=${B.kind}&period=${B.period}`);
-    if (B.kind === "nations") {
+    if (B.kind !== "players") {
       list.innerHTML = r.rows.length ? r.rows.map((n, i) => `
         <li class="${n.nation === S.nation ? "me" : ""}"><span class="pos">${i + 1}</span><span class="flag">${flag(n.nation, 32, 21)}</span>
           <span class="nm"><b>${esc(nationBy(n.nation)?.name || n.nation)}</b><span>${fmt(n.fans)} fan${n.fans === 1 ? "" : "s"} · ${fmt(n.points)} pts · ${fmt(n.wins)}W</span></span>
