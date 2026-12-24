@@ -11,6 +11,9 @@
 //   GET  /api/rush/nation?code=tz          → nation page
 //   POST /api/rush/partner-request { name, kind, phone } → a business asks for an invite
 //   GET  /api/rush/fans                    → the site's top fans by points (packs, weekly credit), and your rank
+//   GET  /api/rush/activity                → the ticker: real card pulls, runs and shootout wins, last 7 days
+//   POST /api/rush/minigame { game, score } → save a site mini-game's points (once per game per day)
+//   POST /api/rush/waitlist { phone }      → join the app launch waitlist
 // Spot Kick online (one-on-one penalty shootouts, decided on the server):
 //   POST /api/rush/pk-queue  { nation }    → join or refresh the shootout queue (poll every ~1.5 s)
 //   POST /api/rush/pk-leave                → leave the queue
@@ -21,6 +24,7 @@
 const { route, send, readJson, requireUser, currentUser, httpError, q, clientIp } = require("../_lib/core");
 const R = require("../_lib/rush");
 const PK = require("../_lib/shootout");
+const SITE = require("../_lib/site");
 
 const actionOf = (req) => {
   if (req.query && req.query.action) return String(req.query.action);
@@ -66,6 +70,7 @@ const GET = {
     }
     return { rows, me };
   },
+  async activity() { return { items: await SITE.activity() }; },
   async nation(req) { return R.nationPage(String(param(req, "code") || "")); },
   async "pk-board"(req) {
     const u = await currentUser(req);
@@ -76,6 +81,10 @@ const GET = {
 };
 
 const POST = {
+  async minigame(req) {
+    const u = await requireUser(req), b = await readJson(req);
+    return SITE.claimGame(u.id, String(b.game || ""), b.score);
+  },
   async nation(req) { const u = await requireUser(req); const { nation } = await readJson(req); await R.fanOf(u.id); await R.checkNation(nation); await R.setNation(u.id, nation); return { nation }; },
   async start(req) { const u = await requireUser(req); const { nation } = await readJson(req); return R.startRun(u.id, nation); },
   async finish(req) {
@@ -92,6 +101,15 @@ const POST = {
     return out;
   },
   async leave(req) { const u = await requireUser(req); await R.leaveQueue(u.id); return { ok: true }; },
+  async waitlist(req) {
+    const b = await readJson(req), phone = String(b.phone || "").replace(/[^0-9+]/g, "").slice(0, 16);
+    if (phone.replace(/\D/g, "").length < 9) throw httpError(400, "Add a phone number");
+    const ip = clientIp(req);
+    const { rows: [n] } = await q("select count(*)::int c from waitlist where ip = $1 and created_at > now() - interval '1 hour'", [ip]);
+    if (n.c >= 5) throw httpError(429, "Thanks, you're on the list already");
+    await q("insert into waitlist (phone, ip) values ($1, $2) on conflict do nothing", [phone, ip]);
+    return { ok: true };
+  },
   async "partner-request"(req) {
     const b = await readJson(req);
     const name = String(b.name || "").trim().slice(0, 80), kind = String(b.kind || "").trim().slice(0, 40);

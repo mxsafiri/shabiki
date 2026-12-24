@@ -401,3 +401,21 @@ create index if not exists pk_points_created on pk_points (created_at);
 -- Business invite requests: the form on the site also records the caller's IP, to limit spam
 alter table partner_requests add column if not exists ip text;
 create index if not exists partner_requests_ip on partner_requests (ip, created_at);
+
+-- Site mini-games (quiz, word scramble, memory): points saved once per game per day (East Africa time)
+create table if not exists minigame_plays (
+  user_id    uuid not null references users(id) on delete cascade,
+  game       text not null,
+  day        date not null,
+  score      integer not null,
+  points     integer not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, game, day)
+);
+
+-- App launch waitlist: phone numbers to text on launch day
+create table if not exists waitlist (
+  phone      text primary key,
+  ip         text,
+  created_at timestamptz not null default now()
+);

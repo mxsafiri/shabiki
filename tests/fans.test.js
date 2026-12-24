@@ -19,8 +19,9 @@ test.before(async () => {
   base = `http://127.0.0.1:${server.address().port}`;
   await cleanupHandles("zzq_");
   await q("delete from partner_requests where ip = '10.9.9.9'");
+  await q("delete from waitlist where ip = '10.9.9.9'");
 });
-test.after(async () => { server.close(); await cleanupHandles("zzq_"); await q("delete from partner_requests where ip = '10.9.9.9'"); await closeDb(); });
+test.after(async () => { server.close(); await cleanupHandles("zzq_"); await q("delete from partner_requests where ip = '10.9.9.9'"); await q("delete from waitlist where ip = '10.9.9.9'"); await closeDb(); });
 
 const call = async (path, { method = "GET", body, cookie } = {}) => {
   const r = await fetch(base + path, { method, headers: { "Content-Type": "application/json", "X-Real-IP": "10.9.9.9", ...(cookie ? { Cookie: cookie } : {}) }, body: body && JSON.stringify(body) });
@@ -46,4 +47,35 @@ test("a business can ask for an invite; bad or repeated requests are refused", a
   assert.equal((await call("/api/rush/partner-request", { method: "POST", body: { name: "x" } })).status, 400);
   for (let i = 0; i < 4; i++) await call("/api/rush/partner-request", { method: "POST", body: { name: "Zzq " + i, kind: "Other", phone: "0712000111" } });
   assert.equal((await call("/api/rush/partner-request", { method: "POST", body: { name: "Zzq more", kind: "Other", phone: "0712000111" } })).status, 429);
+});
+
+test("mini-game points are saved once per game per day, and capped", async () => {
+  const r = await call("/api/auth/password", { method: "POST", body: { mode: "signup", handle: "zzq_games", password: "kariakoo-2027", team: "ke" } });
+  const before = (await q("select points from fans where handle = 'zzq_games'")).rows[0].points;
+  assert.equal((await call("/api/rush/minigame", { method: "POST", body: { game: "quiz", score: 5 } })).status, 401);
+  const quiz = (await call("/api/rush/minigame", { method: "POST", cookie: r.cookie, body: { game: "quiz", score: 99 } })).json;
+  assert.equal(quiz.gained, 60); assert.equal(quiz.points, before + 60);
+  const again = (await call("/api/rush/minigame", { method: "POST", cookie: r.cookie, body: { game: "quiz", score: 5 } })).json;
+  assert.equal(again.gained, 0); assert.equal(again.already, true);
+  assert.equal((await call("/api/rush/minigame", { method: "POST", cookie: r.cookie, body: { game: "scramble", score: 1 } })).json.gained, 20);
+  assert.equal((await call("/api/rush/minigame", { method: "POST", cookie: r.cookie, body: { game: "memory", score: 10 } })).json.gained, 30);
+  assert.equal((await call("/api/rush/minigame", { method: "POST", cookie: r.cookie, body: { game: "bingo", score: 1 } })).status, 400);
+  assert.equal((await q("select points from fans where handle = 'zzq_games'")).rows[0].points, before + 110);
+});
+
+test("the ticker lists real activity only", async () => {
+  const uid = (await q("select user_id from fans where handle = 'zzq_games'")).rows[0].user_id;
+  const design = (await q("select id, name from artifact_designs limit 1")).rows[0];
+  await q("insert into cards (design_id, rarity, claim_no, owner_id, first_claimer_id, source) values ($1, 'legendary', 999999, $2, $2, 'pack')", [design.id, uid]);
+  const items = (await call("/api/rush/activity")).json.items;
+  const mine = items.find((i) => i.handle === "zzq_games");
+  assert.ok(mine); assert.equal(mine.type, "card"); assert.equal(mine.rarity, "legendary"); assert.equal(mine.what, design.name);
+  await q("delete from cards where claim_no = 999999");
+});
+
+test("the waitlist saves a phone once", async () => {
+  assert.equal((await call("/api/rush/waitlist", { method: "POST", body: { phone: "12" } })).status, 400);
+  assert.equal((await call("/api/rush/waitlist", { method: "POST", body: { phone: "+255 700 000 999" } })).status, 200);
+  assert.equal((await call("/api/rush/waitlist", { method: "POST", body: { phone: "+255700000999" } })).status, 200);
+  assert.equal((await q("select count(*)::int c from waitlist where phone = '+255700000999'")).rows[0].c, 1);
 });

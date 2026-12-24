@@ -1941,3 +1941,13 @@ html.game-mode .toasts { top: calc(env(safe-area-inset-top, 0px) + 74px); }
 .offers-empty span { opacity: .85; }
 .offers-empty .btn { margin-top: 8px; }
 .lb-row.lb-empty, .lb-row.lb-gap { justify-content: center; text-align: center; display: flex; border-style: dashed; background: transparent; color: var(--muted); }
+
+/* League tabs */
+.lb-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 0 auto 10px; max-width: 760px; }
+.lb-note { text-align: center; font-size: 13px; font-weight: 600; opacity: .65; margin: 0 0 22px; }
+.avatar.avatar-flag { background: var(--white); font-size: 22px; line-height: 1; }
+.pod .avatar.avatar-flag { font-size: 40px; }
+.ticker-item small { opacity: .55; font-weight: 500; margin-left: 4px; }
+@media (max-width: 520px) { .lb-tabs { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; } .lb-tabs .chip { flex: none; } }
+#play > .ticker { border-radius: 999px; margin: 0 auto 28px; max-width: 1100px; border: 0; }
+#play > .ticker .ticker-track { padding: 10px 0; }

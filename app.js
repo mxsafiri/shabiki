@@ -141,6 +141,15 @@
     if (why) toast(`<b>+${n} pts</b> · ${esc(why)}`);
   }
 
+  // Mini-game points are saved by the server, once per game per day
+  async function claimGame(game, score, why) {
+    if (!state.account) return toast("Sign in to save your points");
+    try {
+      const r = await api("rush/minigame", { game, score });
+      if (r.gained) { setPoints(r.points, why); loadLeaderboard("overall"); }
+      else if (r.already) toast("Today's points are saved. Play for fun!");
+    } catch (err) { toast(esc(err.message)); }
+  }
   // Points come back from the server after an action: show the change, bump the HUD
   function setPoints(total, why) {
     const before = state.points, n = total - state.points; state.points = total; save();
@@ -851,7 +860,7 @@
           else if (+b.dataset.k === k) b.classList.add("wrong");
         });
         results[i] = ok;
-        if (ok) { score++; addPoints(20, "Correct answer"); }
+        if (ok) score++;
         i++;
         setTimeout(show, 1100);
       };
@@ -865,7 +874,8 @@
     };
     const finish = () => {
       const msg = score === 5 ? "Certified super fan. 👑" : score >= 3 ? "Solid! You know your football." : "Hmm… are you sure you're a real fan? 👀";
-      if (score === 5) { confetti(100); addPoints(50, "Perfect quiz bonus"); }
+      if (score === 5) confetti(100);
+      claimGame("quiz", score, `Quiz ${score}/5`);
       panel.innerHTML = `<div class="game-result"><div class="big">${score}/5</div><p>${msg}</p>
         <p class="next-step">Next: your free pack.</p>
         <div class="row-btns"><a href="#packs" class="btn btn-primary">Claim free pack</a><button class="btn btn-ghost" id="again">Play again</button></div></div>`;
@@ -882,7 +892,7 @@
     const used = [];
     const draw = (state_ = "") => {
       panel.innerHTML = `
-        <div class="q-top"><span class="eyebrow">Unscramble the football word</span><span class="q-timer">+40 pts</span></div>
+        <div class="q-top"><span class="eyebrow">Unscramble the football word</span><span class="q-timer">+20 pts</span></div>
         <p class="scramble-hint">Hint: <b>${esc(item.hint)}</b></p>
         <div class="answer-row ${state_}">${item.w.split("").map((_, k) => `<span class="slot">${used[k] !== undefined ? letters[used[k]] : ""}</span>`).join("")}</div>
         <div class="scramble-letters">${letters.map((l, k) => `<button class="tile" data-i="${k}" ${used.includes(k) ? "disabled" : ""}>${l}</button>`).join("")}</div>
@@ -897,7 +907,7 @@
           const guess = used.map(k => letters[k]).join("");
           if (guess === item.w) {
             draw("ok");
-            confetti(60); addPoints(40, `Solved “${item.w}”`);
+            confetti(60); claimGame("scramble", 1, `Solved “${item.w}”`);
             panel.insertAdjacentHTML("beforeend", `<div class="row-btns"><button class="btn btn-primary" id="sc-next">Next word →</button></div>`);
             $$(".tile", panel).forEach(x => x.disabled = true);
             $("#sc-next").addEventListener("click", startScramble);
@@ -933,10 +943,9 @@
         a.classList.add("matched"); c.classList.add("matched"); open = []; matched++;
         if (matched === MEMORY_ICONS.length) {
           const secs = Math.round((Date.now() - start) / 1000);
-          const pts = Math.max(20, 80 - Math.max(0, moves - 8) * 4);
           setTimeout(() => {
-            confetti(80); addPoints(pts, `Memory match in ${moves} moves`);
-            panel.innerHTML = `<div class="game-result"><div class="big">${moves}</div><p>moves in ${secs}s · +${pts} pts</p>
+            confetti(80); claimGame("memory", moves, `Memory match in ${moves} moves`);
+            panel.innerHTML = `<div class="game-result"><div class="big">${moves}</div><p>moves in ${secs}s</p>
               <div class="row-btns"><button class="btn btn-primary" id="again">Play again</button></div></div>`;
             $("#again").addEventListener("click", startMemory);
           }, 500);
@@ -973,35 +982,90 @@
   });
 
   // Real fans only, from the server: points from packs and weekly credit
-  let lbRows = null;
-  async function loadLeaderboard() {
-    try { lbRows = await api("rush/fans"); } catch { lbRows = { rows: [], me: null }; }
+  // ---------- League: four real tables from the server ----------
+  const NATION_INFO = { tz: ["Tanzania", "🇹🇿"], ke: ["Kenya", "🇰🇪"], ug: ["Uganda", "🇺🇬"], ng: ["Nigeria", "🇳🇬"], gh: ["Ghana", "🇬🇭"],
+    za: ["South Africa", "🇿🇦"], ma: ["Morocco", "🇲🇦"], sn: ["Senegal", "🇸🇳"], eg: ["Egypt", "🇪🇬"], cm: ["Cameroon", "🇨🇲"] };
+  const nationName = c => (NATION_INFO[c] || [(teamById[c] || {}).name || ""])[0];
+  const flagOf = c => (NATION_INFO[c] || [, ""])[1];
+  const LB = { tab: "overall", data: {}, at: {} };
+  let lbRows = null;   // the Overall table, also used for your rank in the menu
+  const LB_NOTE = { overall: "All time · packs, games and weekly credit", rush: "This week · best run", pk: "This week · live shootouts", nations: "This week · battle win 3, draw 1" };
+  const LB_EMPTY = { overall: "No fans ranked yet. Rip a pack and be the first.", rush: "No runs this week. Be the first.", pk: "No live shootouts this week.", nations: "No nation has played this week." };
+  async function fetchLeague(tab) {
+    const myHandle = state.account && state.account.handle;
+    if (tab === "overall") {
+      const d = await api("rush/fans"); lbRows = d;
+      return { me: d.me && { name: d.me.handle, sub: nationName(d.me.team), value: d.me.points, me: true, rank: d.me.rank },
+        rows: d.rows.map(f => ({ name: f.handle, sub: nationName(f.team), value: f.points, me: f.me })), unit: "pts" };
+    }
+    if (tab === "rush") {
+      const d = await api("rush/board?kind=players&period=week");
+      return { unit: "best", rows: d.rows.map(f => ({ name: f.handle, sub: `${flagOf(f.nation)} ${nationName(f.nation)} · ${f.runs} run${f.runs === 1 ? "" : "s"}`, value: f.best, me: f.handle === myHandle })) };
+    }
+    if (tab === "pk") {
+      const d = await api("rush/pk-board?kind=players&period=week");
+      return { unit: "pts", rows: d.rows.map(f => ({ name: f.handle, sub: `${flagOf(f.nation)} ${nationName(f.nation)} · ${f.wins}W ${f.played - f.wins}L`, value: f.points, me: f.me })) };
+    }
+    const [rush, pk] = await Promise.all([api("rush/board?kind=nations&period=week"), api("rush/pk-board?kind=nations&period=week")]);
+    const P = Object.fromEntries(pk.rows.map(r => [r.nation, r]));
+    const rows = rush.rows.map(n => ({ n, k: P[n.nation] || { per_fan: 0, played: 0 } }))
+      .filter(x => x.n.runs || x.n.w + x.n.d + x.n.l || x.k.played)
+      .sort((x, y) => y.n.points - x.n.points || y.k.per_fan - x.k.per_fan || y.n.avg - x.n.avg)
+      .map(({ n, k }) => ({ name: nationName(n.nation), flag: flagOf(n.nation), nation: true, value: n.points,
+        sub: `${n.w}W ${n.d}D ${n.l}L${k.played ? ` · Spot Kick ${k.per_fan}/fan` : ""}`, me: state.account && state.account.team === n.nation }));
+    return { unit: "pts", rows };
+  }
+  async function loadLeaderboard(tab = LB.tab, force = true) {
+    if (!force && LB.data[tab] && Date.now() - LB.at[tab] < 30000) return renderLeaderboard();
+    try { LB.data[tab] = await fetchLeague(tab); LB.at[tab] = Date.now(); }
+    catch { LB.data[tab] = LB.data[tab] || { rows: [], unit: "pts" }; }
+    if (tab !== "overall" && !lbRows) fetchLeague("overall").catch(() => {});
     renderLeaderboard();
   }
   function renderLeaderboard() {
-    const pod = $("#podium"), list = $("#lb-list");
-    if (!lbRows) { pod.innerHTML = ""; list.innerHTML = `<li class="lb-row lb-empty">Loading…</li>`; return; }
-    const rows = lbRows.rows, me = lbRows.me;
-    lastRank = me ? me.rank : 0;
-    if (!rows.length) { pod.innerHTML = ""; list.innerHTML = `<li class="lb-row lb-empty">No fans ranked yet. Rip a pack and be the first.</li>`; return; }
+    const tab = LB.tab, d = LB.data[tab], pod = $("#podium"), list = $("#lb-list");
+    $$(".lb-tabs .chip").forEach(c => c.classList.toggle("on", c.dataset.lb === tab));
+    $("#lb-note").textContent = LB_NOTE[tab];
+    lastRank = lbRows && lbRows.me ? lbRows.me.rank : 0;
+    if (!d) { pod.innerHTML = ""; list.innerHTML = `<li class="lb-row lb-empty">Loading…</li>`; return; }
+    const rows = d.rows;
+    if (!rows.length) { pod.innerHTML = ""; list.innerHTML = `<li class="lb-row lb-empty">${LB_EMPTY[tab]}</li>`; return; }
+    const label = f => f.nation ? `${f.flag} ${esc(f.name)}` : f.me ? "You" : "@" + esc(f.name);
+    const face = (f, place) => f.nation ? `<span class="avatar avatar-flag">${f.flag}</span>`
+      : `<span class="avatar" style="background:${AVATAR_COLORS[place % AVATAR_COLORS.length]}">${place === 1 ? '<span class="crown">👑</span>' : ""}${esc(f.name[0].toUpperCase())}</span>`;
     const top = rows.slice(0, 3), order = [top[1], top[0], top[2]];
     pod.innerHTML = order.map((f, k) => {
       if (!f) return "<div></div>";
       const place = [2, 1, 3][k];
-      return `<div class="pod p${place}">
-        <span class="avatar" style="background:${AVATAR_COLORS[place % AVATAR_COLORS.length]}">${place === 1 ? '<span class="crown">👑</span>' : ""}${esc(f.handle[0].toUpperCase())}</span>
-        <b>${f.me ? "You!" : "@" + esc(f.handle)}</b>
-        <span class="pts">${fmt(f.points)} pts</span>
-        <div class="pod-block"><span class="pod-no">${place}</span><small>${["", "Top fan", "Runner-up", "Third"][place]}</small></div>
-      </div>`;
+      return `<div class="pod p${place}">${face(f, place)}<b>${label(f)}</b><span class="pts">${fmt(f.value)} ${d.unit}</span>
+        <div class="pod-block"><span class="pod-no">${place}</span></div></div>`;
     }).join("");
     const row = (f, rank) => `<li class="lb-row ${f.me ? "me" : ""}">
-        <span class="rank">${rank}</span>${avatar(f.handle)}
-        <span class="name">${f.me ? "You" : "@" + esc(f.handle)}<small>${esc((teamById[f.team] || {}).name || "")}</small></span>
-        <span class="score">${fmt(f.points)}</span></li>`;
+        <span class="rank">${rank}</span>${f.nation ? `<span class="avatar avatar-flag">${f.flag}</span>` : avatar(f.name)}
+        <span class="name">${label(f)}<small>${esc(f.sub || "")}</small></span>
+        <span class="score">${fmt(f.value)}</span></li>`;
     const out = rows.slice(3, 10).map((f, k) => row(f, k + 4));
-    if (me && me.rank > 10) out.push(`<li class="lb-row lb-gap">…</li>`, row({ ...me, me: true }, me.rank));
+    if (d.me && d.me.rank > 10) out.push(`<li class="lb-row lb-gap">…</li>`, row(d.me, d.me.rank));
     list.innerHTML = out.join("");
+  }
+  $$(".lb-tabs .chip").forEach(c => c.addEventListener("click", () => { LB.tab = c.dataset.lb; renderLeaderboard(); loadLeaderboard(LB.tab, false); }));
+
+  // ---------- Ticker: real things fans did this week ----------
+  const ago = t => { const m = Math.max(1, Math.round((Date.now() - new Date(t)) / 60000)); return m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
+  async function loadTicker() {
+    let items = [];
+    try { items = (await api("rush/activity")).items; } catch { /* no ticker */ }
+    const box = $("#ticker");
+    if (!items.length) { box.hidden = true; return; }
+    const html = items.map(it => {
+      const who = `<b>@${esc(it.handle)}</b>`, when = ` <small>${ago(it.at)}</small>`;
+      if (it.type === "card") return `${who} pulled <span class="r" style="background:${RARITY_COLOR[it.rarity]}">${RARITY[it.rarity].label.toUpperCase()}</span> ${esc(it.what)}${it.n <= 10 ? ` №${it.n}` : ""}${when}`;
+      if (it.type === "run") return `${who} ran ${fmt(it.score)} for ${flagOf(it.nation)}${when}`;
+      return `${who} won a shootout ${it.us}–${it.them} for ${flagOf(it.nation)}${when}`;
+    }).map(h => `<span class="ticker-item">${h}</span>`);
+    let line = html.slice(); while (line.length < 8) line = line.concat(html);
+    $("#ticker-track").innerHTML = line.join("") + line.join("");   // doubled for a seamless loop
+    box.hidden = false;
   }
 
   // ---------- Fan account & profile ----------
@@ -1352,13 +1416,15 @@
   setInterval(tick, 1000); tick();
 
   // ---------- Waitlist ----------
-  $("#waitlist-form").addEventListener("submit", e => {
+  $("#waitlist-form").addEventListener("submit", async e => {
     e.preventDefault();
+    const f = e.currentTarget, btn = f.querySelector("button");
+    btn.disabled = true;
+    try { await api("rush/waitlist", { phone: $("#waitlist-phone").value }); }
+    catch (err) { btn.disabled = false; return toast(esc(err.message)); }
     state.waitlist = true; save();
-    const f = e.currentTarget;
-    f.innerHTML = `<p style="font-weight:700;font-size:18px">🎉 You're on the list! Look out for an SMS on launch day.</p>`;
+    f.innerHTML = `<p style="font-weight:700;font-size:18px">🎉 You're on the list. We'll text you on launch day.</p>`;
     confetti(100);
-    addPoints(25, "Joined the waitlist");
   });
 
   // ---------- Boot ----------
@@ -1383,7 +1449,7 @@
   }
   renderHero();
   renderPlayers();
-  loadLeaderboard();
+  loadLeaderboard(); loadTicker();
   startScreen();
   refreshAll();
   routeFromHash();

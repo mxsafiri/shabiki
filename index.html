@@ -117,9 +117,12 @@
       <button type="button" class="title-skip" id="title-skip">Skip ›</button>
     </section>
 
-    <!-- ============ TICKER ============ -->
+    <!-- ============ TICKER: real activity from the last 7 days ============ -->
 
     <section id="play" class="section section-cream">
+      <div class="ticker" id="ticker" aria-label="Live activity" hidden>
+        <div class="ticker-track" id="ticker-track"></div>
+      </div>
       <div class="section-head">
         <span class="eyebrow">Every week</span>
         <h2>Are you a super fan? <span class="hl">Claim it.</span></h2>
@@ -284,10 +287,16 @@
     <!-- ============ LEADERBOARD ============ -->
     <section id="leaderboard" class="section section-mint">
       <div class="section-head">
-        <span class="eyebrow">Top fans</span>
-        <h2>The <span class="hl">leaderboard</span></h2>
-        <p class="sub">Points from packs and weekly credit.</p>
+        <span class="eyebrow">League</span>
+        <h2>The <span class="hl">league</span></h2>
       </div>
+      <div class="lb-tabs" role="tablist" aria-label="League tables">
+        <button class="chip on" data-lb="overall" role="tab">Overall</button>
+        <button class="chip" data-lb="rush" role="tab">Stadium Rush</button>
+        <button class="chip" data-lb="pk" role="tab">Spot Kick</button>
+        <button class="chip" data-lb="nations" role="tab">Nations</button>
+      </div>
+      <p class="lb-note" id="lb-note"></p>
       <div class="podium" id="podium"></div>
       <ol class="lb-list" id="lb-list"></ol>
     </section>
