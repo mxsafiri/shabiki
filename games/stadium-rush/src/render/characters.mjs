@@ -104,6 +104,8 @@ function addNumber(model, kit, ghost, charKey) {
   n.renderOrder = 2;
   spine.add(n);
 }
+// Multiplied over the light scanned skin texture: deep to warm brown
+const SKIN_TINTS = ["#6e4d3a", "#5e4130", "#7d5842", "#53392b", "#8a6449", "#634634"];
 const NUM_POS = { player: { y: -0.05, z: -0.15 }, defender: { y: 0.02, z: -0.14 } };   // centre of the upper back, per body
 
 function createReal(kind, kit) {
@@ -125,7 +127,13 @@ function createReal(kind, kit) {
     else if (parts.socks && parts.socks.test(o.name)) col = kit.socks || kit.shirt;
     else if (parts.boots && parts.boots.test(o.name)) col = kit.boots || "#111214";
     if (col) o.material = kitMaterial(o.material, col, { ghost });
-    else if (ghost) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.5; o.material.depthWrite = false; }
+    else if (/_Body/i.test(o.name)) {                // African skin tones: tint the scanned skin, varied by shirt number
+      o.material = o.material.clone(); o.material.color.set(SKIN_TINTS[(kit.number ?? 7) % SKIN_TINTS.length]);
+      if (ghost) { o.material.transparent = true; o.material.opacity = 0.5; o.material.depthWrite = false; }
+    } else if (/hair/i.test(o.name)) {               // black hair
+      o.material = o.material.clone(); o.material.color.set("#2a211c");
+      if (ghost) { o.material.transparent = true; o.material.opacity = 0.5; o.material.depthWrite = false; }
+    } else if (ghost) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.5; o.material.depthWrite = false; }
   });
 
   if (kit.number != null) addNumber(model, kit, ghost, charKey);
