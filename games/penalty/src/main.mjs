@@ -7,6 +7,7 @@ import { pickQuality } from "../../stadium-rush/src/config.mjs";
 import { createAudio } from "../../stadium-rush/src/audio.mjs";
 import { buzz } from "../../stadium-rush/src/device.mjs";
 import { loadCharacters } from "../../stadium-rush/src/render/characters.mjs";
+import { saveForOffline } from "../../stadium-rush/src/offline.mjs";
 import { createScene } from "./scene.mjs";
 import { createShootout, resolveShot, aiShot, aiKeeper, applyScatter } from "./shared/rules.mjs";
 
@@ -21,8 +22,10 @@ const wait = (ms) => new Promise((r) => {
 });
 
 async function api(path, body) {
-  const r = await fetch("/api/rush/" + path, body === undefined ? { credentials: "same-origin" }
-    : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let r;
+  try { r = await fetch("/api/rush/" + path, body === undefined ? { credentials: "same-origin" }
+    : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+  catch (err) { const e = new Error("You're offline. Play the computer for now."); e.offline = true; throw e; }
   let data = {}; try { data = await r.json(); } catch { /* empty */ }
   if (!r.ok) { const e = new Error(data.error || `Request failed (${r.status})`); e.status = r.status; throw e; }
   return data;
@@ -336,7 +339,12 @@ async function joinQueue() {
   $("#q-me").innerHTML = `<span class="flag">${flag(me.code, 64, 42)}</span><b>${esc(me.short)}</b><small>You</small>`;
   $("#q-them").innerHTML = `<span class="flag q-unknown">?</span><b>…</b><small>Finding a fan</small>`;
   $("#q-status").textContent = "Finding a fan to face…";
-  let who; try { who = await api("me"); } catch { who = null; }
+  let who, offline = false; try { who = await api("me"); } catch (e) { who = null; offline = !!e.offline; }
+  if (offline) {
+    $("#q-status").textContent = "You're offline. Play the computer for now.";
+    $("#q-them").innerHTML = `<span class="flag q-unknown">?</span><b>…</b><small>No signal</small>`; $(".sk-vs").classList.remove("searching");
+    $("#q-solo").hidden = false; return;
+  }
   if (!who || !who.signedIn) {
     $("#q-status").textContent = "Sign in to play fans online";
     $("#q-them").innerHTML = `<span class="flag q-unknown">?</span><b>…</b><small>Sign in first</small>`; $(".sk-vs").classList.remove("searching");
@@ -513,3 +521,7 @@ $("#r-boards").addEventListener("click", () => { $("#hud").hidden = true; openBo
   const tick = () => { if (!document.hidden) fetch("/api/rush/ping", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid }) }).catch(() => {}); };
   tick(); setInterval(tick, 60000);
 })();
+
+// Save models, textures and fonts so solo games work with no signal (after the game has loaded)
+if (document.readyState === "complete") setTimeout(saveForOffline, 3000);
+else addEventListener("load", () => setTimeout(saveForOffline, 3000));

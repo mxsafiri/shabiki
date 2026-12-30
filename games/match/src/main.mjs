@@ -7,6 +7,7 @@ import { pickQuality } from "../../stadium-rush/src/config.mjs";
 import { createAudio } from "../../stadium-rush/src/audio.mjs";
 import { buzz } from "../../stadium-rush/src/device.mjs";
 import { loadCharacters } from "../../stadium-rush/src/render/characters.mjs";
+import { saveForOffline } from "../../stadium-rush/src/offline.mjs";
 import { createScene } from "./scene.mjs";
 import { createMatch, FORMATS, DT } from "./shared/engine.mjs";
 
@@ -309,3 +310,7 @@ function frame(now) {
   const tick = () => { if (!document.hidden) fetch("/api/rush/ping", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid }) }).catch(() => {}); };
   tick(); setInterval(tick, 60000);
 })();
+
+// Save models, textures and fonts so solo games work with no signal (after the game has loaded)
+if (document.readyState === "complete") setTimeout(saveForOffline, 3000);
+else addEventListener("load", () => setTimeout(saveForOffline, 3000));

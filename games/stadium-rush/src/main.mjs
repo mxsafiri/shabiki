@@ -8,6 +8,7 @@ import { createHud } from "./hud.mjs";
 import { createInput } from "./input.mjs";
 import { createGame } from "./game.mjs";
 import { loadCharacters } from "./render/characters.mjs";
+import { saveForOffline } from "./offline.mjs";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -17,8 +18,10 @@ const initials = (h) => esc(String(h || "?").slice(0, 2).toUpperCase());
 
 // ---------- API ----------
 async function api(path, body) {
-  const r = await fetch("/api/rush/" + path, body === undefined ? { credentials: "same-origin" }
-    : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let r;
+  try { r = await fetch("/api/rush/" + path, body === undefined ? { credentials: "same-origin" }
+    : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+  catch (err) { const e = new Error("You're offline. Solo runs still work."); e.offline = true; throw e; }
   let data = {}; try { data = await r.json(); } catch { /* empty */ }
   if (!r.ok) { const e = new Error(data.error || `Request failed (${r.status})`); e.status = r.status; e.data = data; throw e; }
   return data;
@@ -145,7 +148,12 @@ async function boot() {
   renderNations();
   // Realistic players load alongside the account; give up waiting after 9 s and use built-in figures meanwhile
   const chars = Promise.race([loadCharacters(quality), new Promise((r) => setTimeout(r, 9000))]);
-  try { S.me = await api("me"); } catch { S.me = { signedIn: false }; }
+  try { S.me = await api("me"); if (S.me.signedIn) localStorage.setItem("rush_me", JSON.stringify(S.me)); }
+  catch (e) {
+    // Offline: remember who they are (name on the shirt, their side), but nothing gets saved
+    let last = null; try { last = JSON.parse(localStorage.getItem("rush_me")); } catch { /* none */ }
+    S.me = e.offline && last ? { ...last, offline: true } : { signedIn: false, offline: !!e.offline };
+  }
   if (S.me.nation && !localStorage.getItem("rush_nation")) { S.nation = S.me.nation; S.kind = null; }
   await chars;
   renderNations(); renderWho(); menuBackdrop();
@@ -180,12 +188,15 @@ async function startSolo() {
   audio.init();
   if (!localStorage.getItem("rush_tut")) return startTutorial(true);
   const me = S.me;
+  if (S.me && S.me.offline && navigator.onLine) { try { S.me = await api("me"); S.me.offline = false; } catch { /* still offline */ } }
   let runId = null, seed = (location.search.match(/[?&]promo=([\w-]+)/) || [])[1] || Math.random().toString(16).slice(2, 14);
-  if (me && me.signedIn && me.fan) {
+  if (me && me.signedIn && me.fan && !me.offline) {
     try { const r = await api("start", { nation: S.nation }); runId = r.runId; seed = r.seed; }
-    catch (e) { toast(e.message); return; }
-  } else toast("Guest run: sign in on Mashabiki to save your score");
-  S.mode = "solo"; S.run = { runId, seed };
+    catch (e) { if (!e.offline) { toast(e.message); return; } }
+  }
+  const offline = me && (me.offline || (me.signedIn && me.fan && !runId));
+  if (!runId) toast(offline ? "Offline run: not saved" : "Guest run: sign in on Mashabiki to save your score");
+  S.mode = "solo"; S.run = { runId, seed, offline };
   hud.setTeams(null); hud.track(null);
   startPlay({ seed, kit: kitFor(S.nation, me && me.fan ? me.fan.handle : ""), onEnd: onSoloEnd });
   countdown(performance.now() + 3000, () => game.go());
@@ -255,7 +266,7 @@ function showResults({ summary, res, err }) {
   const pb = $("#r-pb"); pb.className = "r-pb";
   if (err) pb.textContent = err.data && err.data.reason === "too_fast" ? "This run ended too quickly to verify." : `Not saved: ${err.message}`;
   else if (res) { pb.textContent = res.newBest ? (res.prevBest ? `Previous best ${fmt(res.prevBest)}` : "Your first verified score") : `Personal best ${fmt(res.best)}`; if (res.newBest) pb.classList.add("new"); }
-  else pb.textContent = "Guest run · not saved";
+  else pb.textContent = S.run && S.run.offline ? "Offline run · not saved" : "Guest run · not saved";
   $("#r-rewards").innerHTML = rewardsHtml(res);
   $("#r-table").hidden = true;
   show("results");
@@ -286,6 +297,7 @@ function sideHtml(code, list, size, meHandle, label) {
 async function joinBattle() {
   audio.init();
   const me = S.me;
+  if (!navigator.onLine || (me && me.offline)) { toast("You're offline. Solo runs still work."); return; }
   if (!me || !me.signedIn) { toast("Sign in on Mashabiki to join battles"); setTimeout(() => { location.href = "/#profile"; }, 1200); return; }
   if (!me.fan) { toast("Create your fan profile first"); setTimeout(() => { location.href = "/#profile"; }, 1200); return; }
   S.mode = "battle"; S.match = null;
@@ -531,3 +543,7 @@ boot();
   const tick = () => { if (!document.hidden) fetch("/api/rush/ping", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid }) }).catch(() => {}); };
   tick(); setInterval(tick, 60000);
 })();
+
+// Save models, textures and fonts so solo games work with no signal (after the game has loaded)
+if (document.readyState === "complete") setTimeout(saveForOffline, 3000);
+else addEventListener("load", () => setTimeout(saveForOffline, 3000));

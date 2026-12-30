@@ -13,6 +13,31 @@ const PRECACHE = [
   "/assets/icons/icon-192.png", "/assets/icons/apple-touch-icon.png",
 ];
 
+// Everything the three games need to play with no signal. Saved when a fan first opens a game
+// (the game page asks for it), not on every site visit, so the 4 MB only costs data for players.
+const GAME_FILES = [
+  "/assets/rush/player.glb", "/assets/rush/defender.glb", "/assets/rush/anims.glb",
+  "/assets/rush/tex/pitch_grass.jpg", "/assets/rush/tex/pitch_normal.jpg", "/assets/rush/tex/pitch_rough.jpg",
+];
+const GAME_FONTS = "https://fonts.googleapis.com/css2?family=Unbounded:wght@600..900&family=Inter:wght@400;500;600;700;800&display=swap";
+
+async function saveForOffline() {
+  const assets = await caches.open(ASSETS), fonts = await caches.open(FONTS);
+  const missing = [];
+  for (const u of GAME_FILES) if (!(await assets.match(u))) missing.push(u);
+  await Promise.all(missing.map((u) => fetch(u).then((r) => r.ok && assets.put(u, r)).catch(() => {})));
+  try {
+    let css = await fonts.match(GAME_FONTS);
+    if (!css) { const r = await fetch(GAME_FONTS); if (!r.ok) return; await fonts.put(GAME_FONTS, r.clone()); css = r; }
+    const urls = [...(await css.clone().text()).matchAll(/url\((https:[^)]+)\)/g)].map((m) => m[1]);
+    await Promise.all(urls.map(async (u) => { if (!(await fonts.match(u))) { const r = await fetch(u); if (r.ok) await fonts.put(u, r); } }));
+  } catch { /* fonts fall back to system ones */ }
+}
+
+self.addEventListener("message", (e) => {
+  if (e.data === "save-games") e.waitUntil(saveForOffline().then(() => e.source && e.source.postMessage("games-saved")));
+});
+
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CORE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
@@ -41,7 +66,7 @@ async function staleWhileRevalidate(req, name) {
   const cache = await caches.open(name);
   const hit = await cache.match(req);
   const fresh = fetch(req).then((res) => { if (res && (res.ok || res.type === "opaque") && res.status !== 206) cache.put(req, res.clone()); return res; }).catch(() => null);
-  return hit || (await fresh) || Response.error();
+  return hit || (await fresh) || (await caches.match(req)) || Response.error();
 }
 
 self.addEventListener("fetch", (e) => {
