@@ -592,10 +592,60 @@
     setTimeout(rip, 2200); // auto-rip if they wait
   }
 
-  let revealPoints = 0; // the server's new points total, shown once the cards are out
+  // One card at a time: a face-down stack, tap to flip. Epic and legendary cards charge up first.
+  const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function revealCards(cards) {
+    if (cards.length === 1 && cards[0].rarity === "common" || reduceMotion()) {
+      const best = cards[cards.length - 1].rarity;
+      if (best !== "common") setTimeout(() => fx().sound(best), 200);
+      return revealSummary(cards);
+    }
+    const stage = $("#pack-stage");
+    stage.classList.add("rv-stepping");
+    stage.innerHTML = `<div class="rv-deck">${cards.map((c, i) => `
+      <div class="rv-card rv-${c.rarity}" style="--rc:${RARITY_COLOR[c.rarity]};--i:${cards.length - 1 - i};z-index:${cards.length - i}" data-i="${i}">
+        <span class="rv-rays" aria-hidden="true"></span>
+        <div class="rv-flip">
+          <div class="rv-face rv-down" aria-hidden="true"><span class="rv-back"><svg class="rv-emblem"><use href="#emblem"/></svg><b>Mashabiki</b><i>Ligi Kuu · Pamoja</i></span></div>
+          <div class="rv-face rv-up">${cardHTML(c, { noflip: true })}</div>
+        </div>
+        <div class="rv-tag"><span class="r-tag ${c.rarity}">${RARITY[c.rarity].label}</span><span class="rv-no">№${String(c.serial).padStart(3, "0")}</span></div>
+      </div>`).join("")}</div>
+      <p class="rv-hint" id="rv-hint">Tap the card</p>`;
+    $("#pack-actions").innerHTML = `<button class="btn btn-ghost" id="rv-skip">Show all</button>`;
+    let n = 0, busy = false;
+    const order = cards.map((_, i) => i); // best card is last, already sorted
+    const title = () => $("#pack-modal-title").textContent = `Card ${Math.min(n + 1, cards.length)} of ${cards.length}`;
+    title();
+    const done = () => { stage.removeEventListener("click", next); setTimeout(() => revealSummary(cards), 650); };
+    function next() {
+      if (busy) return;
+      if (n >= cards.length) return done();
+      const i = order[n], c = cards[i], el = stage.querySelector(`.rv-card[data-i="${i}"]`);
+      stage.querySelectorAll(".rv-card.shown:not(.away)").forEach((x) => x.classList.add("away"));
+      busy = true;
+      const big = c.rarity === "epic" || c.rarity === "legendary";
+      if (big) { el.classList.add("charge"); fx().buzz([15, 60, 15, 60, 15]); $("#pack-modal-title").textContent = c.rarity === "legendary" ? "Something's glowing…" : "Ooh…"; }
+      setTimeout(() => {
+        el.classList.remove("charge"); el.classList.add("shown");
+        fx().sound(c.rarity === "common" ? "tear" : c.rarity); fx().buzz({ common: 10, rare: [30], epic: [30, 40, 40], legendary: [30, 40, 60, 40, 90] }[c.rarity]);
+        if (c.rarity === "legendary") { const f = document.createElement("div"); f.className = "legend-flash"; document.body.appendChild(f); setTimeout(() => f.remove(), 1000); confetti(140); }
+        else if (c.rarity === "epic") confetti(60);
+        n++;
+        $("#pack-modal-title").textContent = c.rarity === "legendary" ? "LEGENDARY!" : c.rarity === "epic" ? "Epic pull!" : c.rarity === "rare" ? "Rare!" : `Card ${n} of ${cards.length}`;
+        $("#rv-hint").textContent = n < cards.length ? "Tap for the next card" : "Tap to see your pull";
+        setTimeout(() => { busy = false; }, 450);
+      }, big ? (c.rarity === "legendary" ? 1500 : 950) : 120);
+    }
+    stage.addEventListener("click", next);
+    $("#rv-skip").addEventListener("click", (e) => { e.stopPropagation(); n = cards.length; done(); });
+  }
+
+  let revealPoints = 0; // the server's new points total, shown once the cards are out
+  function revealSummary(cards) {
     const best = cards[cards.length - 1].rarity;
     $("#pack-modal-title").textContent = best === "legendary" ? "🚨 LEGENDARY PULL! 🚨" : best === "epic" ? "Epic pull! 🔥" : "Nice pull!";
+    $("#pack-stage").classList.remove("rv-stepping");
     $("#pack-stage").innerHTML = cards.map((c, i) =>
       `<div class="reveal rv-${c.rarity}" style="animation-delay:${i * .25}s"><span class="rv-glow" aria-hidden="true"></span>${cardHTML(c)}<div class="reveal-label"><span class="r-tag ${c.rarity}">${RARITY[c.rarity].label}</span><span class="rv-no">№${String(c.serial).padStart(3, "0")}</span><b>${tierOf(c.serial).label}</b></div></div>`).join("");
     bindCardInteractions($("#pack-stage"));
@@ -609,13 +659,6 @@
       <a href="/p/${pc}" class="btn btn-ghost">Postcard from ${esc(artById[pc].special ? "the hosts" : artById[pc].nation)} ✉</a>
       <a href="#collection" class="btn btn-ghost" data-close>View my binder</a>
       <a href="#spend" class="btn btn-primary" data-close>Collect Fan Credit</a>`;
-    const sting = { rare: [30], epic: [30, 40, 40], legendary: [30, 40, 60, 40, 90] }[best];
-    if (sting) setTimeout(() => { fx().sound(best); fx().buzz(sting); }, cards.length * 250);
-    if (best === "legendary") {
-      const f = document.createElement("div"); f.className = "legend-flash"; document.body.appendChild(f);
-      setTimeout(() => f.remove(), 1000);
-      confetti(140);
-    } else if (best === "epic") confetti(60);
     const early = cards.filter(c => tierOf(c.serial).mult >= 4).sort((x, y) => x.serial - y.serial)[0];
     if (early && !revealTicket) setTimeout(() => toast(`<b>You're claimer №${early.serial}</b> of ${esc(artById[early.aid].title)}. ${tierOf(early.serial).label}.`), 900);
     setPoints(revealPoints, `Opened ${cards.length} artifact${cards.length > 1 ? "s" : ""}`);
