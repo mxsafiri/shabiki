@@ -147,7 +147,7 @@ export function createScene(canvas, { quality, format }) {
 
   // ---------- Camera ----------
   // Landscape: TV view from the side (pitch runs left-right). Portrait: high behind your team's attack.
-  const cam = { x: 0, z: 0, portrait: false, shake: 0 };
+  const cam = { x: 0, z: 0, portrait: false, shake: 0, promo: /[?&]promo\b/.test(location.search) };
   function resize() {
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (post) post.setSize(w, h);
@@ -217,7 +217,14 @@ export function createScene(canvas, { quality, format }) {
     // Anything within ~21 m of the TV camera is the near stand (beams, front rows): clip it away
     const near = cam.portrait ? 0.1 : 21;
     if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
-    if (cam.portrait) {
+    if (cam.promo && cam.portrait) {
+      // Promo (social video) camera: low and close behind play, slowly orbiting, near-stand visible
+      const a = 0.35 * Math.sin(t * 0.18);
+      camera.position.set(B.x * 0.5 + Math.sin(a) * 11, 5.2, B.z + Math.cos(a) * 11);
+      camera.lookAt(B.x * 0.8, 0.9, B.z - 1.5);
+      if (camera.near !== 0.1) { camera.near = 0.1; camera.updateProjectionMatrix(); }
+      for (const o of nearStand) o.visible = true;
+    } else if (cam.portrait) {
       camera.position.set(cam.x * 0.6 + Math.sin(t * 50) * sh, 15.5, cam.z + 13.5);   // behind team 0's attack (toward -z)
       camera.lookAt(cam.x * 0.75, 0, cam.z - 2.5);
     } else {

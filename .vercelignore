@@ -12,3 +12,5 @@ tests/
 COPY.md
 # Mixamo source models: converted into assets/rush/*.glb, never deployed
 assets/rush/source/
+# Social media source files (stills, story videos): for content work, not the site
+brand-kit/social/
