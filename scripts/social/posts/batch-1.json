@@ -1,0 +1,9 @@
+[
+  { "file": "01-match-day-story.jpg", "layout": "story", "still": "social/match-day-story-1.jpg", "lift": 170, "kicker": "Ligi Kuu · New game", "title": ["Match", "Day"], "line": "4-a-side. Your club. 3 minutes.", "cta": "Kick off" },
+  { "file": "02-full-match-feed.jpg", "layout": "feed", "still": "social/match-day-tv-1.jpg", "crop": { "x": 14, "y": 45, "zoom": 1.25 }, "kicker": "Match Day · 4-a-side", "title": ["Full match.", "Your club."], "line": "Pass. Tackle. Shoot. 3 minutes.", "cta": "Kick off" },
+  { "file": "03-simba-yanga-square.jpg", "layout": "result", "kicker": "Match Day · Game score", "home": { "code": "simba", "name": "Simba", "score": 3 }, "away": { "code": "yanga", "name": "Yanga", "score": 2 }, "line": "4-a-side · 3 minutes · you v the computer", "cta": "Pick your side at" },
+  { "file": "04-spot-kick-story.jpg", "layout": "story", "still": "social/spot-kick-penalty.jpg", "lift": 450, "kicker": "Five kicks. Sudden death.", "title": ["Spot", "Kick"], "cta": "Shoot" },
+  { "file": "04-spot-kick-feed.jpg", "layout": "feed", "still": "social/spot-kick-penalty.jpg", "crop": { "y": 75 }, "stillHeight": 67, "kicker": "Penalty shootout", "title": ["Five kicks.", "No fear."], "cta": "Shoot" },
+  { "file": "05-stadium-rush-story.jpg", "layout": "story", "still": "social/stadium-rush-run.jpg", "lift": 340, "kicker": "Stadium Rush", "title": ["Run the", "pitch."], "line": "Dodge. Collect. Beat the clock.", "cta": "Run" },
+  { "file": "05-stadium-rush-feed.jpg", "layout": "feed", "still": "social/stadium-rush-run.jpg", "crop": { "y": 61 }, "kicker": "Stadium Rush", "title": ["Run the", "pitch."], "line": "Dodge. Collect. Beat the clock.", "cta": "Run" }
+]

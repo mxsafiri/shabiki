@@ -14,3 +14,4 @@ COPY.md
 assets/rush/source/
 # Social media source files (stills, story videos): for content work, not the site
 brand-kit/social/
+social/
