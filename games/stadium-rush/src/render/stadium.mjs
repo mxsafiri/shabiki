@@ -17,7 +17,7 @@ function canvasTex(w, h, draw, { repeat = null, aniso = 8 } = {}) {
   return t;
 }
 
-export function createStadium(renderer, quality, { lanes = true } = {}) {
+export function createStadium(renderer, quality, { lanes = true, boardX = 7.6 } = {}) {   // boardX: how far out the advertising boards stand
   const group = new THREE.Group();
   const moving = new THREE.Group();          // the repeating block
   group.add(moving);
@@ -95,7 +95,7 @@ export function createStadium(renderer, quality, { lanes = true } = {}) {
   // UVs so the texture runs along the length on the inner face
   for (const side of [-1, 1]) for (let k = 0; k < SEGS; k++) {
     const b = new THREE.Mesh(boardGeo, [concrete, boardMat, concrete, concrete, concrete, concrete].map((m, f) => (f === (side < 0 ? 0 : 1) ? boardMat : concrete)));
-    b.position.set(side * 7.6, 0.45, -k * SEG); moving.add(b);
+    b.position.set(side * boardX, 0.45, -k * SEG); moving.add(b);
   }
 
   // Light beams (cheap additive cones) and haze for atmosphere

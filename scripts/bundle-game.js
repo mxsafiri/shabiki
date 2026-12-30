@@ -1,8 +1,8 @@
 // Bundles each game's src/main.mjs (and Three.js) into a single browser module.
-// Games: stadium-rush, penalty (Spot Kick shares Stadium Rush's stadium, players and ball).
+// Games: stadium-rush, penalty, match (Spot Kick and Match share Stadium Rush's stadium, players and ball).
 const path = require("node:path");
 const esbuild = require("esbuild");
-const GAMES = ["stadium-rush", "penalty"];
+const GAMES = ["stadium-rush", "penalty", "match"];
 const entry = (name) => path.join(__dirname, "..", "games", name, "src", "main.mjs");
 const base = { bundle: true, format: "esm", target: ["es2020", "safari15"], legalComments: "none", logLevel: "silent" };
 

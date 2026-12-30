@@ -1,0 +1,39 @@
+/* Mashabiki Match: scoreboard clock, touch stick and buttons, difficulty, final score */
+.mt-board { grid-template-columns: 1fr auto 1fr; grid-template-rows: auto; }
+.mt-clock { font: 800 15px/1 var(--font-display); color: #fff; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.35); min-width: 52px; text-align: center; }
+.mt-clock.late { color: #ffb3b8; }
+
+/* Left thumb: the stick appears where you touch */
+.mt-pad { position: absolute; left: 0; bottom: 0; width: 55%; height: 62%; touch-action: none; }
+.mt-stick { position: absolute; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35);
+  background: rgba(10,18,40,.25); opacity: 0; transition: opacity .15s; pointer-events: none; left: 80px; top: calc(100% - 110px); }
+.mt-stick.on { opacity: 1; }
+.mt-stick i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+@media (pointer: fine) { .mt-pad, .mt-btns { display: none; } }
+
+/* Right thumb: shoot (hold), pass, tackle/sprint */
+.mt-btns { position: absolute; right: calc(14px + var(--safe-r, 0px)); bottom: calc(18px + var(--safe-b, 0px)); width: 196px; height: 176px; touch-action: none; }
+.mt-btn { position: absolute; border-radius: 50%; border: 0; font: 900 12px var(--font-display); letter-spacing: .04em; text-transform: uppercase; color: #0b1530;
+  box-shadow: 0 6px 18px rgba(0,0,0,.4), inset 0 -4px 0 rgba(0,0,0,.18); touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }
+.mt-btn.on { transform: scale(.93); filter: brightness(1.1); }
+.mt-shoot { right: 0; bottom: 0; width: 92px; height: 92px; background: var(--yellow); }
+.mt-shoot span { position: relative; z-index: 1; }
+.mt-power { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: rgba(228,35,43,.55); transform: scaleY(0); transform-origin: bottom; }
+.mt-pass { right: 100px; bottom: 6px; width: 70px; height: 70px; background: #fff; }
+.mt-tackle { right: 18px; bottom: 102px; width: 66px; height: 66px; background: #19e3ff; font-size: 10.5px; }
+
+.mt-level { display: flex; gap: 6px; padding: 4px; background: rgba(255,255,255,.06); border-radius: 999px; }
+.mt-level button { flex: 1; padding: 10px 0; border: 0; border-radius: 999px; background: transparent; color: #fff; opacity: .7; font: 800 12px var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
+.mt-level button[aria-checked="true"] { background: var(--yellow); color: #0b1530; opacity: 1; }
+
+.mt-final { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 8px 0 14px; }
+.mt-final span { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 800 13px var(--font-body); letter-spacing: .08em; }
+.mt-final output { font: 900 46px/1 var(--font-display); color: var(--yellow); }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+
+/* Landscape phones: tighter top bar */
+@media (orientation: landscape) and (max-height: 500px) {
+  .menu-wrap { padding-top: 10px; }
+  .mt-btns { transform: scale(.88); transform-origin: bottom right; }
+}
+@media (max-width: 440px) { .mt-board .sk-side b { display: none; } .mt-board { padding: 7px 10px; column-gap: 8px; } }

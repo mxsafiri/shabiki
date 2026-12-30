@@ -1081,7 +1081,8 @@
       <span class="ligi-badge"><i class="club-dot" style="background:${teamSwatch(mine)}"></i></span>
       <div class="ligi-info"><small>Your club</small><b>${esc(mine.name)}</b><span>${rank}</span></div>
       <div class="ligi-go"><button type="button" class="btn btn-primary btn-small" data-play="/games/stadium-rush/">Stadium Rush</button>
-        <button type="button" class="btn btn-ghost btn-small" data-play="/games/penalty/">Spot Kick</button></div></div>`;
+        <button type="button" class="btn btn-ghost btn-small" data-play="/games/penalty/">Spot Kick</button>
+        <button type="button" class="btn btn-ghost btn-small" data-play="/games/match/">Match Day</button></div></div>`;
   }
   document.addEventListener("click", async e => {
     const p = e.target.closest("#ligi-club [data-play]");
