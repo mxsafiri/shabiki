@@ -2054,3 +2054,7 @@ html.game-mode .toasts { top: calc(env(safe-area-inset-top, 0px) + 74px); }
   .pack-stage:not(.rv-stepping) .reveal-label { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 6px; font-size: 11px; }
   .pack-stage:not(.rv-stepping) .reveal-label .r-tag { font-size: 10px; }
 }
+/* Long club names on cards (Young Africans, Singida Black Stars) */
+.stamp-name.l { font-size: 10cqw; }
+.stamp-name.xl { font-size: 7.6cqw; }
+.stamp-name.xxl { font-size: 6cqw; }

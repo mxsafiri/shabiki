@@ -9,7 +9,24 @@ insert into artifact_designs (id, name, nation) values
   ('ci-tembo', 'The Elephant', 'Ivory Coast'),
   ('eg-ahram', 'The Pyramids', 'Egypt'),
   ('gh-star', 'Black Star', 'Ghana'),
-  ('pamoja', 'Pamoja Shield', 'Kenya · Tanzania · Uganda')
+  ('pamoja', 'Pamoja Shield', 'Kenya · Tanzania · Uganda'),
+  -- Ligi Kuu set: one card per club
+  ('lk-yanga', 'Young Africans', 'Tanzania'),
+  ('lk-simba', 'Simba', 'Tanzania'),
+  ('lk-azam', 'Azam', 'Tanzania'),
+  ('lk-singida', 'Singida Black Stars', 'Tanzania'),
+  ('lk-tra', 'TRA United', 'Tanzania'),
+  ('lk-jkt', 'JKT Tanzania', 'Tanzania'),
+  ('lk-pamba', 'Pamba Jiji', 'Tanzania'),
+  ('lk-coastal', 'Coastal Union', 'Tanzania'),
+  ('lk-dodoma', 'Dodoma Jiji', 'Tanzania'),
+  ('lk-namungo', 'Namungo', 'Tanzania'),
+  ('lk-mashujaa', 'Mashujaa', 'Tanzania'),
+  ('lk-fountain', 'Fountain Gate', 'Tanzania'),
+  ('lk-mbeya', 'Mbeya City', 'Tanzania'),
+  ('lk-geita', 'Geita Gold', 'Tanzania'),
+  ('lk-kagera', 'Kagera Sugar', 'Tanzania'),
+  ('lk-polisi', 'Polisi Tanzania', 'Tanzania')
 on conflict (id) do update set name = excluded.name, nation = excluded.nation;
 
 insert into claim_counters (design_id, rarity)

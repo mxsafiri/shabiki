@@ -283,20 +283,20 @@
     const a = artById[c.aid] || ARTIFACTS[0], r = RARITY[c.rarity], t = tierOf(c.serial);
     const no = String(c.serial).padStart(3, "0");
     const serial = `${no}/${fmt(r.mint)}`;
-    const label = slabLabel(a.id, "Mashabiki · Road to AFCON 2027", esc(a.title), `${r.label} · #${serial}`, c.rarity === "legendary" ? "GEM MT" : "MINT", GRADE[c.rarity]);
+    const label = slabLabel(a.id, a.club ? "Mashabiki · Ligi Kuu" : "Mashabiki · Road to AFCON 2027", esc(a.title), `${r.label} · #${serial}`, c.rarity === "legendary" ? "GEM MT" : "MINT", GRADE[c.rarity]);
     const flip = opts.noflip ? "" : `tabindex="0" role="button" aria-label="${esc(a.title)}, ${esc(a.nation)}, ${r.label} artifact, claim number ${c.serial}, ${t.label}. Press to flip."`;
     const by = c.claimedBy ? (c.claimedBy === "you" ? "You" : "@" + esc(c.claimedBy)) : "—";
-    const nation = a.nation.includes("·") ? "Pamoja" : a.nation;
+    const nation = a.club ? a.title : a.nation.includes("·") ? "Pamoja" : a.nation;
     return `<div class="card art r-${c.rarity} t-${t.id}" data-uid="${c.uid}" style="--ink:${a.ink}" ${flip}>
       <div class="card-inner">
         <div class="card-face card-front">
           ${label}
           <div class="cardbody"><div class="stamp">
             <div class="stamp-in">
-              <div class="stamp-top"><span class="denom"><small>TZS</small>${fmt(DENOM[c.rarity])}</span><span class="series">Pamoja<br>Series</span></div>
-              <div class="stamp-art${a.img ? " has-img" : ""}">${a.img ? `<img src="${a.img}" alt="${esc(a.nation)} artwork: ${esc(a.title)}" loading="lazy">` : artSVG(a)}${t.mult > 1 ? `<span class="claim-tag"><small>№</small>${no}<em>${t.label}</em></span>` : ""}</div>
-              <div class="stamp-name">${esc(nation)}</div>
-              <div class="stamp-sub">${esc(a.title)}${a.host ? " · Host 2027" : ""}</div>
+              <div class="stamp-top"><span class="denom"><small>TZS</small>${fmt(DENOM[c.rarity])}</span><span class="series">${a.club ? "Ligi Kuu<br>Series" : "Pamoja<br>Series"}</span></div>
+              <div class="stamp-art${a.img ? " has-img" : ""}">${a.img ? `<img src="${a.img}"${a.focus ? ` style="object-position:${a.focus}"` : ""} alt="${a.club ? "Photo of " + esc(a.place) : esc(a.nation) + " artwork: " + esc(a.title)}" loading="lazy">` : artSVG(a)}${t.mult > 1 ? `<span class="claim-tag"><small>№</small>${no}<em>${t.label}</em></span>` : ""}</div>
+              <div class="stamp-name${nation.length > 16 ? " xxl" : nation.length > 13 ? " xl" : nation.length > 9 ? " l" : ""}">${esc(nation)}</div>
+              <div class="stamp-sub">${a.club ? esc(a.place) : esc(a.title) + (a.host ? " · Host 2027" : "")}</div>
             </div>
             <div class="card-shine"></div>
           </div></div>
@@ -656,7 +656,7 @@
       setTimeout(() => { fx().sound("legendary"); fx().buzz([30, 40, 60, 40, 90]); confetti(120); }, 300);
     }
     $("#pack-actions").innerHTML = `
-      <a href="/p/${pc}" class="btn btn-ghost">Postcard from ${esc(artById[pc].special ? "the hosts" : artById[pc].nation)} ✉</a>
+      <a href="/p/${pc}" class="btn btn-ghost">Postcard from ${esc(artById[pc].club ? artById[pc].place : artById[pc].special ? "the hosts" : artById[pc].nation)} ✉</a>
       <a href="#collection" class="btn btn-ghost" data-close>View my binder</a>
       <a href="#spend" class="btn btn-primary" data-close>Collect Fan Credit</a>`;
     const early = cards.filter(c => tierOf(c.serial).mult >= 4).sort((x, y) => x.serial - y.serial)[0];

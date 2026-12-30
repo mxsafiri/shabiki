@@ -17,7 +17,7 @@
   let credits = {};
 
   document.documentElement.style.setProperty("--accent", a.ink || "#006b45");
-  document.title = `Postcards from ${a.nation} · Mashabiki`;
+  document.title = `Postcards from ${a.club ? a.place : a.nation} · Mashabiki`;
 
   const stampHTML = (art, label) => `<span class="stamp" style="--s-bg:${art.bg[0]}"><span class="stamp-in">${
     art.img ? `<img src="/${art.img}" alt="" loading="lazy" />` : artSVG(art)}<span class="cc">${esc(art.code)}</span>${label ? `<span class="denom">${esc(label)}</span>` : ""}</span></span>`;
@@ -28,9 +28,9 @@
   }
 
   function render() {
-    $("#pc-stamp").innerHTML = stampHTML(a, "2027");
+    $("#pc-stamp").innerHTML = stampHTML(a, a.club ? "Ligi Kuu" : "2027");
     $("#pc-eyebrow").textContent = a.special ? "Greetings from the hosts" : "Greetings from";
-    $("#pc-title").textContent = a.special ? "East Africa" : a.nation;
+    $("#pc-title").textContent = a.club ? a.title : a.special ? "East Africa" : a.nation;
     $("#pc-lore").textContent = a.lore;
 
     $("#pc-rail").innerHTML = ids.map((pid, i) => {
@@ -39,7 +39,7 @@
         <div class="pc-flip">
           <div class="pc-face pc-front">
             <div class="pc-photo-wrap"><div class="pc-photo" style="background-image:url('/assets/places/${pid}.jpg')"></div></div>
-            <span class="pc-postmark">Road to<br>2027<br>${esc(p.where.split(",")[0])}</span>
+            <span class="pc-postmark">${a.club ? "Ligi<br>Kuu<br>" : "Road to<br>2027<br>"}${esc(p.where.split(",")[0])}</span>
             ${stampHTML(a)}
             <div class="pc-greet"><i>Greetings from</i><b>${esc(p.name)}</b><small>${esc(p.where)} · ${esc(p.caption)}</small></div>
           </div>
@@ -53,7 +53,7 @@
     }).join("");
     $("#pc-dots").innerHTML = ids.map((_, i) => `<i class="${i === current ? "on" : ""}"></i>`).join("");
 
-    $("#pc-others").innerHTML = ARTIFACTS.map((x) => `<a class="pc-other ${x.id === id ? "on" : ""}" href="/p/${x.id}">${stampHTML(x)}<span>${esc(x.special ? "Hosts" : x.nation)}</span></a>`).join("");
+    $("#pc-others").innerHTML = ARTIFACTS.map((x) => `<a class="pc-other ${x.id === id ? "on" : ""}" href="/p/${x.id}">${stampHTML(x)}<span>${esc(x.club ? x.title : x.special ? "Hosts" : x.nation)}</span></a>`).join("");
   }
 
   function renderCredits() {
