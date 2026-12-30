@@ -1813,8 +1813,9 @@ html.game-mode .me-settings {
 .me-row input[type=checkbox]:checked { background: var(--mint); }
 .me-row input[type=checkbox]:checked::after { transform: translateX(22px); }
 .me-row input[type=checkbox]:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
-.me-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
-.me-actions .btn { font-size: 13px; padding-left: 8px; padding-right: 8px; }
+.me-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 6px; }
+.me-actions .btn { font-size: 12px; padding-left: 8px; padding-right: 8px; white-space: normal; line-height: 1.2; min-width: 0; }
+#offers-more[hidden] { display: none !important; }
 #radio-slot-me { color: var(--ink); }
 /* Title screen on a phone held sideways: mark left, buttons right */
 @media (orientation: landscape) and (max-height: 500px) {
