@@ -1099,6 +1099,29 @@
 
   // ---------- Ticker: real things fans did this week ----------
   const ago = t => { const m = Math.max(1, Math.round((Date.now() - new Date(t)) / 60000)); return m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
+  // Live counter: this browser says it's here about once a minute; the hero shows who's live
+  function visitorId() {
+    try {
+      let v = localStorage.getItem("msb_vid");
+      if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^A-Za-z0-9_-]/g, ""); localStorage.setItem("msb_vid", v); }
+      return v;
+    } catch { return ""; }
+  }
+  async function pulseTick() {
+    if (document.hidden) return;
+    const vid = visitorId();
+    if (vid) await api("rush/ping", { vid }).catch(() => {});
+    const p = await api("rush/pulse").catch(() => null), box = $("#pulse");
+    if (!p || !box) return;
+    $("#pulse-live").textContent = fmt(Math.max(1, p.live));
+    $("#pulse-all").textContent = fmt(p.visitors);
+    box.hidden = false;
+  }
+  function startPulse() {
+    pulseTick(); setInterval(pulseTick, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) pulseTick(); });
+  }
+
   async function loadTicker() {
     let items = [];
     try { items = (await api("rush/activity")).items; } catch { /* no ticker */ }
@@ -1496,7 +1519,7 @@
   }
   renderHero();
   renderPlayers();
-  loadLeaderboard(); loadTicker();
+  loadLeaderboard(); loadTicker(); startPulse();
   startScreen();
   refreshAll();
   routeFromHash();

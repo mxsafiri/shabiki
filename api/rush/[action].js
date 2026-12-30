@@ -13,6 +13,8 @@
 //   GET  /api/rush/fans                    → the site's top fans by points (packs, weekly credit), and your rank
 //   GET  /api/rush/activity                → the ticker: real card pulls, runs and shootout wins, last 7 days
 //   POST /api/rush/minigame { game, score } → save a site mini-game's points (once per game per day)
+//   GET  /api/rush/pulse                   → live counter: browsers live now, ever, fans, games played
+//   POST /api/rush/ping { vid }            → this browser is here (about once a minute)
 //   POST /api/rush/waitlist { phone }      → join the app launch waitlist
 // Spot Kick online (one-on-one penalty shootouts, decided on the server):
 //   POST /api/rush/pk-queue  { nation }    → join or refresh the shootout queue (poll every ~1.5 s)
@@ -71,6 +73,7 @@ const GET = {
     return { rows, me };
   },
   async activity() { return { items: await SITE.activity() }; },
+  async pulse() { return SITE.pulse(); },
   async nation(req) { return R.nationPage(String(param(req, "code") || "")); },
   async "pk-board"(req) {
     const u = await currentUser(req);
@@ -101,6 +104,10 @@ const POST = {
     return out;
   },
   async leave(req) { const u = await requireUser(req); await R.leaveQueue(u.id); return { ok: true }; },
+  async ping(req) {
+    const b = await readJson(req), u = await currentUser(req).catch(() => null);
+    return { ok: await SITE.ping(String(b.vid || ""), u && u.id) };
+  },
   async waitlist(req) {
     const b = await readJson(req), phone = String(b.phone || "").replace(/[^0-9+]/g, "").slice(0, 16);
     if (phone.replace(/\D/g, "").length < 9) throw httpError(400, "Add a phone number");

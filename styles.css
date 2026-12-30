@@ -1986,3 +1986,10 @@ html.game-mode .toasts { top: calc(env(safe-area-inset-top, 0px) + 74px); }
 .camp-derby { background: linear-gradient(90deg, #c8102e 0 50%, #0a7d38 50%); opacity: .75; }
 @media (max-width: 520px) { .ligi-grid { grid-template-columns: repeat(2, 1fr); } .ligi-pick { font-size: 13px; } }
 .ligi-go .btn-ghost { background: transparent; }
+
+/* Live counter in the hero */
+.pulse { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 7px 14px; border-radius: 999px;
+  background: rgba(15,26,20,.55); color: #fff; font: 600 13px/1 var(--font-body); backdrop-filter: blur(6px); }
+.pulse b { font-family: var(--font-display); font-weight: 700; color: var(--yellow); }
+.pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgba(25,194,90,.7); animation: pulse-ring 1.8s infinite; }
+@keyframes pulse-ring { 70% { box-shadow: 0 0 0 9px rgba(25,194,90,0); } 100% { box-shadow: 0 0 0 0 rgba(25,194,90,0); } }

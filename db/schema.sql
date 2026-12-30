@@ -419,3 +419,13 @@ create table if not exists waitlist (
   ip         text,
   created_at timestamptz not null default now()
 );
+
+-- Live counter: one row per browser (a random id kept on the device, no personal data).
+-- "Live now" = seen in the last 2 minutes; "tapped in" = every browser that has ever opened Mashabiki.
+create table if not exists visitors (
+  id         text primary key,
+  user_id    uuid references users(id) on delete set null,
+  first_seen timestamptz not null default now(),
+  last_seen  timestamptz not null default now()
+);
+create index if not exists visitors_last_seen on visitors (last_seen);

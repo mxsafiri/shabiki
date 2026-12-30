@@ -505,3 +505,11 @@ $("#b-period").addEventListener("click", (e) => { const t = e.target.closest("[d
 $("#b-back").addEventListener("click", () => show("menu"));
 $("#btn-boards").addEventListener("click", openBoards);
 $("#r-boards").addEventListener("click", () => { $("#hud").hidden = true; openBoards(); });
+
+// Live counter: tell Mashabiki this browser is here, about once a minute while the game is open
+(function livePing() {
+  let vid = ""; try { vid = localStorage.getItem("msb_vid") || ""; if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^A-Za-z0-9_-]/g, ""); localStorage.setItem("msb_vid", vid); } } catch {}
+  if (!vid) return;
+  const tick = () => { if (!document.hidden) fetch("/api/rush/ping", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid }) }).catch(() => {}); };
+  tick(); setInterval(tick, 60000);
+})();

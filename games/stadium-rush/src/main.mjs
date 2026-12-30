@@ -523,3 +523,11 @@ $("#btn-battle").addEventListener("click", joinBattle);
 window.addEventListener("beforeunload", () => { if (S.mode === "battle" && !S.match) navigator.sendBeacon && fetch("/api/rush/leave", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: "{}" }); });
 
 boot();
+
+// Live counter: tell Mashabiki this browser is here, about once a minute while the game is open
+(function livePing() {
+  let vid = ""; try { vid = localStorage.getItem("msb_vid") || ""; if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^A-Za-z0-9_-]/g, ""); localStorage.setItem("msb_vid", vid); } } catch {}
+  if (!vid) return;
+  const tick = () => { if (!document.hidden) fetch("/api/rush/ping", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid }) }).catch(() => {}); };
+  tick(); setInterval(tick, 60000);
+})();

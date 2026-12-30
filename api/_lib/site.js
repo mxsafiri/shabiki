@@ -51,4 +51,22 @@ async function activity() {
     : { type: r.type, at: r.at, handle: r.handle, what: r.what, rarity: r.rarity, n: r.n });
 }
 
-module.exports = { GAMES, claimGame, activity };
+// Live counter. A browser pings about once a minute while a page is open.
+async function ping(vid, userId) {
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(vid || "")) return false;
+  await q(`insert into visitors (id, user_id) values ($1, $2)
+           on conflict (id) do update set last_seen = now(), user_id = coalesce($2, visitors.user_id)
+           where visitors.last_seen < now() - interval '20 seconds'`, [vid, userId || null]);
+  return true;
+}
+async function pulse() {
+  const { rows: [r] } = await q(`select
+      (select count(*) from visitors where last_seen > now() - interval '2 minutes')::int live,
+      (select count(*) from visitors)::int visitors,
+      (select count(*) from fans)::int fans,
+      ((select count(*) from rush_runs where status = 'finished') + (select count(*) from pk_points)
+        + (select count(*) from minigame_plays))::int plays`);
+  return r;
+}
+
+module.exports = { GAMES, claimGame, activity, ping, pulse };

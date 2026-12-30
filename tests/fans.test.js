@@ -79,3 +79,15 @@ test("the waitlist saves a phone once", async () => {
   assert.equal((await call("/api/rush/waitlist", { method: "POST", body: { phone: "+255700000999" } })).status, 200);
   assert.equal((await q("select count(*)::int c from waitlist where phone = '+255700000999'")).rows[0].c, 1);
 });
+
+test("live counter: a browser ping counts as live and as tapped in, once", async () => {
+  await q("delete from visitors where id like 'zzqvisit%'");
+  const before = (await call("/api/rush/pulse")).json;
+  assert.equal((await call("/api/rush/ping", { method: "POST", body: { vid: "zzqvisit-0001" } })).json.ok, true);
+  await call("/api/rush/ping", { method: "POST", body: { vid: "zzqvisit-0001" } });
+  assert.equal((await call("/api/rush/ping", { method: "POST", body: { vid: "bad id!" } })).json.ok, false);
+  const after = (await call("/api/rush/pulse")).json;
+  assert.equal(after.visitors, before.visitors + 1);
+  assert.ok(after.live >= 1); assert.equal(typeof after.fans, "number"); assert.equal(typeof after.plays, "number");
+  await q("delete from visitors where id like 'zzqvisit%'");
+});
