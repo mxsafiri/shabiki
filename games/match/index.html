@@ -62,11 +62,11 @@
     <div class="sk-banner" id="mt-banner" hidden></div>
     <p class="sk-hint" id="mt-hint"></p>
     <!-- Touch controls -->
-    <div class="mt-pad" id="mt-pad" aria-hidden="true"><div class="mt-stick" id="mt-stick"><i id="mt-knob"></i></div></div>
+    <div class="mt-pad" id="mt-pad" aria-hidden="true"><div class="mt-stick" id="mt-stick"><b class="mt-arrows"></b><i id="mt-knob"></i></div><span class="mt-pad-tip">Move</span></div>
     <div class="mt-btns" id="mt-btns">
-      <button type="button" class="mt-btn mt-shoot" id="mt-shoot" aria-label="Shoot (hold for power)"><span>Shoot</span><i class="mt-power" id="mt-power"></i></button>
-      <button type="button" class="mt-btn mt-pass" id="mt-pass" aria-label="Pass">Pass</button>
-      <button type="button" class="mt-btn mt-tackle" id="mt-tackle" aria-label="Tackle or switch player">Tackle</button>
+      <button type="button" class="mt-btn mt-shoot" id="mt-shoot" aria-label="Shoot (hold for power), or tackle"><span id="mt-shoot-l">Shoot</span><i class="mt-power" id="mt-power"></i></button>
+      <button type="button" class="mt-btn mt-pass" id="mt-pass" aria-label="Pass, or switch player"><span id="mt-pass-l">Pass</span></button>
+      <button type="button" class="mt-btn mt-tackle" id="mt-sprint" aria-label="Sprint (hold)">Sprint</button>
     </div>
   </div>
 
@@ -94,7 +94,7 @@
         <button class="btn btn-ghost btn-xl" id="btn-online" disabled><span class="btn-k">Online · vs a fan</span>Coming soon</button>
       </div>
       <ul class="controls-hint sk-how">
-        <li><b>Phone:</b> left thumb moves. Pass, Shoot (hold for power), Tackle.</li>
+        <li><b>Phone:</b> joystick bottom left. With the ball: Pass, Shoot (hold for power). Without: Switch, Tackle. Hold Sprint to run faster.</li>
         <li><b>Keyboard:</b> arrows or WASD move · J pass · K shoot (hold) · L tackle · Shift sprint.</li>
       </ul>
       <p class="fine">3 minutes. Turn your phone sideways for the TV view.</p>

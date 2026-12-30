@@ -45,7 +45,6 @@ const S = {
   level: Number(localStorage.getItem("mt_level") ?? 1), m: null, playing: false, paused: false,
   record: JSON.parse(localStorage.getItem("mt_record") || '{"w":0,"d":0,"l":0,"gf":0,"ga":0}'),
 };
-if (/[?&]debug\b/.test(location.search)) window.__mt = { S, scene };
 
 function show(id) { for (const s of ["menu", "pause", "result"]) $("#" + s).hidden = s !== id; $("#hud").hidden = id !== null; }
 
@@ -131,7 +130,9 @@ const hint = (html) => { $("#mt-hint").innerHTML = html; };
 
 // ---------- Input ----------
 // The stick gives a screen direction (jx right, jy up); the camera decides what that means on the pitch.
-const IN = { jx: 0, jy: 0, keys: new Set(), pass: false, shoot: false, power: 0, charging: false, chargeT: 0, tackle: false, sprint: false };
+const IN = { jx: 0, jy: 0, keys: new Set(), pass: false, shoot: false, power: 0, charging: false, chargeT: 0, tackle: false, switch: false, sprint: false };
+if (/[?&]debug\b/.test(location.search)) window.__mt = { S, scene, IN };
+const haveBall = () => { const m = S.m; return !!m && m.ball.owner >= 0 && m.ball.owner === m.controlled[0]; };
 function pitchInput() {
   let jx = IN.jx, jy = IN.jy;
   const k = IN.keys;
@@ -142,23 +143,29 @@ function pitchInput() {
   return scene.cam.portrait ? { mx: jx, mz: -jy } : { mx: -jy, mz: -jx };
 }
 
-// Stick: appears wherever the left thumb lands
+// Joystick: always on screen bottom left. A thumb anywhere on the left side grabs it there;
+// if the thumb lands on the stick itself it pushes from the centre at once.
 const pad = $("#mt-pad"), stick = $("#mt-stick"), knob = $("#mt-knob");
 let stickId = null, sx = 0, sy = 0;
-pad.addEventListener("pointerdown", (e) => {
-  if (stickId !== null) return;
-  stickId = e.pointerId; sx = e.clientX; sy = e.clientY; pad.setPointerCapture(e.pointerId);
-  stick.style.left = sx + "px"; stick.style.top = sy + "px"; stick.classList.add("on");
-  audio.init();
-});
-pad.addEventListener("pointermove", (e) => {
-  if (e.pointerId !== stickId) return;
-  let dx = e.clientX - sx, dy = e.clientY - sy; const l = Math.hypot(dx, dy), R = 48;
+const R = 52;
+function stickMove(x, y) {
+  let dx = x - sx, dy = y - sy; const l = Math.hypot(dx, dy);
   if (l > R) { dx *= R / l; dy *= R / l; }
   knob.style.transform = `translate(${dx}px, ${dy}px)`;
-  IN.jx = dx / R; IN.jy = -dy / R;
+  const live = l / R > 0.12;                                      // small dead zone in the middle
+  IN.jx = live ? dx / R : 0; IN.jy = live ? -dy / R : 0;
+}
+pad.addEventListener("pointerdown", (e) => {
+  if (stickId !== null) return;
+  stickId = e.pointerId; pad.setPointerCapture(e.pointerId);
+  const home = stick.getBoundingClientRect(), hx = home.left + home.width / 2, hy = home.top + home.height / 2;
+  if (Math.hypot(e.clientX - hx, e.clientY - hy) < R * 1.4) { sx = hx; sy = hy; }      // on the stick: push from its centre
+  else { sx = e.clientX; sy = e.clientY; const pr = pad.getBoundingClientRect(); stick.style.left = (sx - pr.left) + "px"; stick.style.top = (sy - pr.top) + "px"; }
+  stick.classList.add("on"); stickMove(e.clientX, e.clientY);
+  audio.init();
 });
-const stickUp = (e) => { if (e.pointerId !== stickId) return; stickId = null; IN.jx = IN.jy = 0; knob.style.transform = ""; stick.classList.remove("on"); };
+pad.addEventListener("pointermove", (e) => { if (e.pointerId === stickId) stickMove(e.clientX, e.clientY); });
+const stickUp = (e) => { if (e.pointerId !== stickId) return; stickId = null; IN.jx = IN.jy = 0; knob.style.transform = ""; stick.classList.remove("on"); stick.style.left = stick.style.top = ""; };
 pad.addEventListener("pointerup", stickUp); pad.addEventListener("pointercancel", stickUp);
 
 // Buttons
@@ -167,11 +174,13 @@ function bindBtn(el, down, up) {
   const off = (e) => { if (!el.classList.contains("on")) return; el.classList.remove("on"); up && up(); };
   el.addEventListener("pointerup", off); el.addEventListener("pointerleave", off); el.addEventListener("pointercancel", off);
 }
-const startCharge = () => { IN.charging = true; IN.chargeT = 0; };
+// With the ball the big button shoots (hold for power) and the white one passes;
+// without it they tackle and switch to the teammate nearest the ball.
+const startCharge = () => { if (!haveBall()) { IN.tackle = true; return; } IN.charging = true; IN.chargeT = 0; };
 const releaseShot = () => { if (!IN.charging) return; IN.charging = false; IN.power = Math.min(1, 0.25 + IN.chargeT / 0.9); IN.shoot = true; $("#mt-power").style.transform = "scaleY(0)"; };
 bindBtn($("#mt-shoot"), startCharge, releaseShot);
-bindBtn($("#mt-pass"), () => { IN.pass = true; });
-bindBtn($("#mt-tackle"), () => { IN.tackle = true; IN.sprint = true; }, () => { IN.sprint = false; });
+bindBtn($("#mt-pass"), () => { if (haveBall()) IN.pass = true; else IN.switch = true; });
+bindBtn($("#mt-sprint"), () => { IN.sprint = true; }, () => { IN.sprint = false; });
 
 addEventListener("keydown", (e) => {
   if (!S.playing) return;
@@ -179,7 +188,7 @@ addEventListener("keydown", (e) => {
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(k)) e.preventDefault();
   if (e.repeat) return;
   IN.keys.add(k); audio.init();
-  if (k === "j" || k === "x") IN.pass = true;
+  if (k === "j" || k === "x") { if (haveBall()) IN.pass = true; else IN.switch = true; }
   if (k === "k" || k === "c" || k === " ") startCharge();
   if (k === "l" || k === "z") IN.tackle = true;
   if (k === "Shift") IN.sprint = true;
@@ -200,7 +209,7 @@ async function kickOff() {
   scene.setTeams(teamKits(S.nation, S.opp), [nationBy(S.nation).kit, nationBy(S.opp).kit, [S.nation, S.opp]]);
   S.demo = false; S.playing = true; S.paused = false; S.ended = false;
   show(null); renderBoard();
-  const tip = matchMedia("(pointer: coarse)").matches ? "Left thumb moves · <b>Pass</b> · hold <b>Shoot</b> · <b>Tackle</b>" : "Move: arrows · <b>J</b> pass · hold <b>K</b> shoot · <b>L</b> tackle";
+  const tip = matchMedia("(pointer: coarse)").matches ? "Joystick moves · <b>Pass</b> · hold <b>Shoot</b>" : "Move: arrows · <b>J</b> pass/switch · hold <b>K</b> shoot · <b>L</b> tackle";
   hint(tip); setTimeout(() => hint(""), 6000);
   banner(`${nationBy(S.nation).short} v ${nationBy(S.opp).short}`, "", "Kick off", 1400);
   audio.whistle && audio.whistle();
@@ -266,17 +275,18 @@ function frame(now) {
       let inputs = [];
       if (S.playing) {
         const d = pitchInput();
-        inputs[0] = { ...d, pass: IN.pass, shoot: IN.shoot, power: IN.power, tackle: IN.tackle, sprint: IN.sprint };
-        IN.pass = IN.shoot = IN.tackle = false;
+        inputs[0] = { ...d, pass: IN.pass, shoot: IN.shoot, power: IN.power, tackle: IN.tackle, switch: IN.switch, sprint: IN.sprint };
+        IN.pass = IN.shoot = IN.tackle = IN.switch = false;
       }
       onEvents(m.step(inputs));
       if (S.demo && m.done) backdrop();
     }
     if (S.playing) {
       renderBoard();
-      // The third button reads Sprint while you have the ball, Tackle when you don't
-      const mine = m.ball.owner >= 0 && m.players[m.ball.owner].team === 0;
-      const tb = $("#mt-tackle"); const want = mine ? "Sprint" : "Tackle"; if (tb.textContent !== want) tb.textContent = want;
+      // Button labels follow what they do right now
+      const mine = haveBall();
+      const sl = mine ? "Shoot" : "Tackle", pl = mine ? "Pass" : "Switch";
+      if ($("#mt-shoot-l").textContent !== sl) { $("#mt-shoot-l").textContent = sl; $("#mt-pass-l").textContent = pl; $("#mt-btns").classList.toggle("def", !mine); }
     }
   }
   scene.draw(S.m || { players: [], ball: { x: 0, y: 0, z: 0, owner: -1 }, controlled: [-1, -1], phase: "kickoff" }, dt, now / 1000);

@@ -111,6 +111,12 @@ export function createScene(canvas, { quality, format }) {
   const stadium = createStadium(renderer, quality, { lanes: false, boardX: F.hw + 1.6 });
   stadium.tunnel.visible = false;
   scene.add(stadium.group);
+  // The near (+x) stand sits between the TV camera and the pitch: hide its roof, walls and steps in the
+  // landscape view (the camera is "in" that stand). Crowd heads stay below the camera's sight line.
+  const nearStand = [];
+  { const box = new THREE.Box3(), c = new THREE.Vector3();
+    stadium.group.updateMatrixWorld(true);
+    stadium.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) { box.setFromObject(o).getCenter(c); if (c.x > 9.5 && box.min.x > 9) nearStand.push(o); } }); }
   scene.add(chalkLines(F), buildBoards(F));
 
   const goals = [-1, 1].map((s) => { const g = buildGoal(F.goalHw * 2, F.goalH); g.group.position.z = s * F.hl; g.group.rotation.y = s < 0 ? 0 : Math.PI; scene.add(g.group); return g; });
@@ -146,7 +152,7 @@ export function createScene(canvas, { quality, format }) {
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (post) post.setSize(w, h);
     cam.portrait = h > w;
-    camera.fov = cam.portrait ? 62 : 46; camera.updateProjectionMatrix();
+    camera.fov = cam.portrait ? 60 : 26; camera.updateProjectionMatrix();
   }
   window.addEventListener("resize", resize); resize();
 
@@ -207,12 +213,18 @@ export function createScene(canvas, { quality, format }) {
     cam.x += (tx - cam.x) * k; cam.z += (tz - cam.z) * k;
     cam.shake = Math.max(0, cam.shake - dt * 2);
     const sh = cam.shake * 0.25;
+    for (const o of nearStand) o.visible = cam.portrait;
+    // Anything within ~21 m of the TV camera is the near stand (beams, front rows): clip it away
+    const near = cam.portrait ? 0.1 : 21;
+    if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
     if (cam.portrait) {
       camera.position.set(cam.x * 0.6 + Math.sin(t * 50) * sh, 15.5, cam.z + 13.5);   // behind team 0's attack (toward -z)
       camera.lookAt(cam.x * 0.75, 0, cam.z - 2.5);
     } else {
-      camera.position.set(F.hw + 6.5, 10.5 + Math.sin(t * 50) * sh, cam.z * 0.9);       // side-on, from the +x touchline
-      camera.lookAt(cam.x * 0.3 - 1.2, 0, cam.z);
+      // Broadcast camera: high in the main stand, long lens, pans along the touchline with play
+      const dist = F.hw + 20, hgt = 20 + F.hw * 0.3;
+      camera.position.set(cam.x * 0.35 + dist, hgt + Math.sin(t * 50) * sh, cam.z * 0.92);
+      camera.lookAt(cam.x * 0.6, 0, cam.z);
     }
     goals.forEach((g) => { g.back.position.z = -1.2; });
     if (post) post.render(dt); else renderer.render(scene, camera);

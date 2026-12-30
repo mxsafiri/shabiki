@@ -12,14 +12,45 @@ export const DT = 1 / FPS;
 
 // Formats. Positions are fractions of the pitch from your own goal: z 0 = own goal line, 1 = opponent's;
 // x -1..1 across. "a" is where a player stands when his team has the ball, "d" when defending.
+// kick: the player who takes kick-offs and whom you start with. box: keeper box depth and half-width.
+// Pitches are smaller than real ones (arcade scale) so a match moves quickly on a phone.
 export const FORMATS = {
   4: {
-    hw: 10, hl: 18, goalHw: 2.5, goalH: 2.1, minutes: 3,
+    name: "4-a-side", hw: 10, hl: 18, goalHw: 2.5, goalH: 2.1, minutes: 3, kick: 2, box: [5, 5.5], circle: 3, passMax: 19,
     roles: [
       { role: "GK" },
       { role: "DF", a: [0, 0.38], d: [0, 0.16] },
       { role: "LW", a: [-0.6, 0.74], d: [-0.45, 0.36] },
       { role: "RW", a: [0.6, 0.74], d: [0.45, 0.36] },
+    ],
+  },
+  8: {
+    name: "8-a-side", hw: 16, hl: 27, goalHw: 3, goalH: 2.2, minutes: 4, kick: 7, box: [7, 8], circle: 4.5, passMax: 24,
+    roles: [
+      { role: "GK" },
+      { role: "LB", a: [-0.6, 0.36], d: [-0.5, 0.14] },
+      { role: "CB", a: [0, 0.3], d: [0, 0.1] },
+      { role: "RB", a: [0.6, 0.36], d: [0.5, 0.14] },
+      { role: "LM", a: [-0.75, 0.62], d: [-0.6, 0.32] },
+      { role: "CM", a: [0, 0.55], d: [0, 0.27] },
+      { role: "RM", a: [0.75, 0.62], d: [0.6, 0.32] },
+      { role: "ST", a: [0, 0.82], d: [0, 0.44] },
+    ],
+  },
+  11: {
+    name: "11-a-side", hw: 23, hl: 38, goalHw: 3.66, goalH: 2.44, minutes: 5, kick: 9, box: [9, 11], circle: 6, passMax: 28,
+    roles: [
+      { role: "GK" },
+      { role: "LB", a: [-0.75, 0.38], d: [-0.62, 0.14] },
+      { role: "CB", a: [-0.25, 0.28], d: [-0.22, 0.1] },
+      { role: "CB", a: [0.25, 0.28], d: [0.22, 0.1] },
+      { role: "RB", a: [0.75, 0.38], d: [0.62, 0.14] },
+      { role: "LM", a: [-0.8, 0.63], d: [-0.65, 0.32] },
+      { role: "CM", a: [-0.25, 0.52], d: [-0.22, 0.27] },
+      { role: "CM", a: [0.25, 0.52], d: [0.22, 0.27] },
+      { role: "RM", a: [0.8, 0.63], d: [0.65, 0.32] },
+      { role: "ST", a: [-0.2, 0.83], d: [-0.18, 0.44] },
+      { role: "ST", a: [0.2, 0.8], d: [0.18, 0.44] },
     ],
   },
 };
@@ -62,7 +93,7 @@ export function createMatch({ seed = "kickoff", format = 4, level = 1, humanTeam
     F, players, ball, score: [0, 0], frame: 0, t: 0, phase: "kickoff", phaseT: 0, done: false,
     kickTeam: 0, controlled: [-1, -1], events: [], stats: { shots: [0, 0], passes: [0, 0], tackles: [0, 0] },
   };
-  for (const t of humanTeams) m.controlled[t] = players.find((p) => p.team === t && p.role !== "GK" && p.idx === 2).id;
+  for (const t of humanTeams) m.controlled[t] = players.find((p) => p.team === t && p.role !== "GK" && p.idx === F.kick).id;
   const durationFrames = F.minutes * 60 * FPS;
   const emit = (e) => m.events.push(e);
   const dirOf = (team) => (team === 0 ? -1 : 1);                  // attacking direction along z
@@ -78,8 +109,8 @@ export function createMatch({ seed = "kickoff", format = 4, level = 1, humanTeam
       else { p.x = r.d[0] * HW * 0.8; p.z = -d * (HL * (1 - r.d[1] * 2) * 0.9 + 1.2); }
       p.vx = p.vz = 0; p.fx = 0; p.fz = d; p.stun = 0; p.act = null; p.pickCd = 0;
     }
-    // The kicking team's left winger stands on the ball
-    const k = players.find((p) => p.team === team && p.idx === 2);
+    // The kicking team's forward stands on the ball
+    const k = players.find((p) => p.team === team && p.idx === F.kick);
     k.x = 0; k.z = -dirOf(team) * 0.5;
     Object.assign(ball, { x: 0, y: 0.11, z: 0, vx: 0, vy: 0, vz: 0, owner: k.id, lastTouch: k.id, shotBy: -1, shotRoll: -1 });
     for (const t of [0, 1]) if (m.controlled[t] >= 0) m.controlled[t] = team === t ? k.id : nearestTo(t, 0, 0, true).id;
@@ -121,11 +152,12 @@ export function createMatch({ seed = "kickoff", format = 4, level = 1, humanTeam
     }
     if (!best) return;
     const dx0 = best.x - p.x, dz0 = best.z - p.z, d0 = len(dx0, dz0) || 1;
-    const speed = clamp(d0 * 1.25 + 7, TUNE.passMin, TUNE.passMax);
+    const speed = clamp(d0 * 1.25 + 7, TUNE.passMin, F.passMax);
     const lead = d0 / speed;                                       // aim where the teammate is running
     const tx = best.x + best.vx * lead * 0.8, tz = best.z + best.vz * lead * 0.8;
     const dx = tx - p.x, dz = tz - p.z, d = len(dx, dz) || 1;
-    kickBall(p, (dx / d) * speed, (dz / d) * speed, d > 14 ? 2.2 : 0.4);
+    // Long balls go in the air (over players' heads), short ones along the ground
+    kickBall(p, (dx / d) * speed, (dz / d) * speed, d > 14 ? Math.min(7.5, 1 + (d - 14) * 0.35) : 0.4);
     m.stats.passes[p.team]++;
     emit({ type: "pass", id: p.id, to: best.id });
     if (m.controlled[p.team] >= 0) m.controlled[p.team] = best.role === "GK" ? m.controlled[p.team] : best.id;
@@ -300,7 +332,8 @@ export function createMatch({ seed = "kickoff", format = 4, level = 1, humanTeam
     if (ball.owner === p.id) {
       if (inp.shoot) return shoot(p, clamp(inp.power ?? 0.6, 0, 1), mx);
       if (inp.pass) return pass(p, mx, mz);
-    } else if (inp.tackle) {
+    } else if (inp.switch) switchPlayer(p.team);
+    else if (inp.tackle) {
       const c = ball.owner >= 0 ? players[ball.owner] : null;
       if (c && c.team !== p.team && len(c.x - p.x, c.z - p.z) < TUNE.tackleRange + 0.6) tackle(p);
       else switchPlayer(p.team);
@@ -374,7 +407,7 @@ export function createMatch({ seed = "kickoff", format = 4, level = 1, humanTeam
     // A keeper can only handle it inside his box
     if (best.role === "GK") {
       const d = dirOf(best.team), boxZ = -d * HL;
-      if (Math.abs(ball.z - boxZ) > 5 || Math.abs(ball.x) > F.goalHw + 3) return;
+      if (Math.abs(ball.z - boxZ) > F.box[0] || Math.abs(ball.x) > F.box[1]) return;
     }
     const prevTeam = ball.lastTouch >= 0 ? players[ball.lastTouch].team : -1;
     ball.owner = best.id; ball.lastTouch = best.id; ball.shotBy = -1;
